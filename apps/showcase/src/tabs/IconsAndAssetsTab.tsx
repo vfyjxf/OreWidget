@@ -115,7 +115,11 @@ export function IconsAndAssetsTab() {
           </OreGrid>
         </OreWindow>
 
-        <OreWindow title={`Bespoke 20×20 OreUI Pixel Craft Icons (${bespoke.length} Original Multi-Tone Icons)`} variant="elevated">
+        <OreWindow
+          title={`Bespoke 16×16 Mojang-Style OreUI Pixel Icons (${bespoke.length} Original Multi-Tone UI Icons)`}
+          subtitle="统一 #1E1E1F 像素描边 · 官方色阶对齐 · 覆盖终端、存储、上传下载、通知、调色盘、代码、云同步、标签与魔法棒等高频 UI 场景"
+          variant="elevated"
+        >
           <OreGrid columns="auto-fill" minColumnWidth={116} gap={8}>
             {bespoke.map((name) => (
               <OreSurface
@@ -124,7 +128,7 @@ export function IconsAndAssetsTab() {
                 padding="sm"
                 style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}
               >
-                <OreIcon name={name} size={28} />
+                <OreIcon name={name} size={32} />
                 <span style={{ fontSize: 11, color: 'var(--ore-muted)', textAlign: 'center' }}>{name}</span>
               </OreSurface>
             ))}
