@@ -88,7 +88,7 @@ export function OreSwitch({
 
   const renderedBadge = shape === 'stepped' ? (typeof badge === 'function' ? badge(isChecked) : badge) : null;
   const renderedThumbIcon = locked ? (
-    <OreIcon name="lock" size={size === 'xs' || size === 'sm' ? 10 : size === 'lg' ? 16 : 12} />
+    <OreIcon name="lock" size={size === 'xs' ? 9 : size === 'sm' ? 10 : size === 'lg' ? 14 : 12} />
   ) : typeof thumbIcon === 'function' ? (
     thumbIcon(isChecked)
   ) : (
@@ -106,14 +106,21 @@ export function OreSwitch({
         aria-label={ariaLabel ?? label ?? 'Toggle'}
         disabled={isDisabled}
         onClick={toggle}
-        className={`ore-switch ore-switch--shape-lever${className ? ` ${className}` : ''}`}
+        className={[
+          'ore-switch',
+          'ore-switch--shape-lever',
+          variant !== 'default' ? `ore-switch--${variant}` : '',
+          className ?? '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
       >
         <span className="ore-switch__rocker">
           <span className="ore-switch__rocker-half" data-active={!isChecked ? 'true' : undefined}>
-            {offLabel}
+            <span className="ore-switch__rocker-cap">{offLabel}</span>
           </span>
           <span className="ore-switch__rocker-half ore-switch__rocker-half--on" data-active={isChecked ? 'true' : undefined}>
-            {onLabel}
+            <span className="ore-switch__rocker-cap">{onLabel}</span>
           </span>
         </span>
       </button>
@@ -151,7 +158,7 @@ export function OreSwitch({
           <OreBrick
             as="span"
             tone="neutral"
-            lip={size === 'sm' || size === 'xs' ? 'sm' : size === 'lg' ? 'lg' : 'md'}
+            lip={size === 'lg' ? 'md' : 'sm'}
             led={ledValue}
             className="ore-switch__badge"
           >
@@ -175,7 +182,6 @@ export function OreSwitch({
               <span className="ore-switch__glyph-off" aria-hidden="true" />
             </>
           )}
-          <span className="ore-switch__cast" aria-hidden="true" />
           <OreThumb ridges={size === 'xs' || size === 'sm' ? 1 : 2} className="ore-switch__thumb">
             {renderedThumbIcon}
           </OreThumb>

@@ -126,6 +126,7 @@ export const OreIconButton = forwardRef<HTMLButtonElement, OreIconButtonProps>(f
 export interface OreSegmentOption<T extends string = string> {
   value: T;
   label: string;
+  description?: string;
   icon?: React.ReactNode;
   disabled?: boolean;
 }
@@ -137,6 +138,9 @@ export interface OreSegmentedControlProps<T extends string = string> {
   size?: 'sm' | 'md';
   fullWidth?: boolean;
   activeTone?: OreBrickTone;
+  idleTone?: OreBrickTone;
+  label?: string;
+  description?: string;
   'aria-label'?: string;
 }
 
@@ -147,12 +151,24 @@ export function OreSegmentedControl<T extends string = string>({
   size = 'sm',
   fullWidth = false,
   activeTone = 'primary',
+  idleTone = 'neutral',
+  label,
+  description,
   'aria-label': ariaLabel = 'Segmented control',
 }: OreSegmentedControlProps<T>) {
   const sound = useOreSound();
+  const activeOption = options.find((opt) => opt.value === value);
+  const hasHeader = Boolean(label || description);
+  const hasOptionDesc = Boolean(activeOption?.description);
 
-  return (
-    <OreJoined fullWidth={fullWidth} role="radiogroup" aria-label={ariaLabel} style={{ alignItems: 'stretch' }}>
+  const group = (
+    <OreJoined
+      fullWidth={fullWidth}
+      role="radiogroup"
+      aria-label={label ?? ariaLabel}
+      className={`ore-segmented ore-segmented--${size}`}
+      style={{ alignItems: 'stretch' }}
+    >
       {options.map((opt) => {
         const isActive = opt.value === value;
         return (
@@ -161,15 +177,15 @@ export function OreSegmentedControl<T extends string = string>({
             as="button"
             role="radio"
             aria-checked={isActive}
-            tone={isActive ? activeTone : 'neutral'}
+            tone={isActive ? activeTone : idleTone}
             size={size}
-            lip="sm"
+            lip={size === 'md' ? 'md' : 'sm'}
             interactive
             pressed={isActive}
             disabled={opt.disabled}
             fullWidth={fullWidth}
-            className={isActive ? 'ore-segmented-item--active' : 'ore-segmented-item'}
-            style={{ flex: fullWidth ? 1 : undefined, zIndex: isActive ? 2 : undefined }}
+            className={isActive ? 'ore-segmented-item ore-segmented-item--active' : 'ore-segmented-item'}
+            style={{ flex: fullWidth ? 1 : undefined, zIndex: isActive ? 1 : 2 }}
             onClick={() => {
               if (opt.disabled || isActive) return;
               sound.play('tab');
@@ -182,6 +198,27 @@ export function OreSegmentedControl<T extends string = string>({
         );
       })}
     </OreJoined>
+  );
+
+  if (!hasHeader && !hasOptionDesc) {
+    return group;
+  }
+
+  return (
+    <div className={`ore-segmented-field${fullWidth ? ' ore-segmented-field--full' : ''}`}>
+      {hasHeader && (
+        <div className="ore-segmented-field__head">
+          {label && <div className="ore-segmented-field__label">{label}</div>}
+          {description && <div className="ore-segmented-field__desc">{description}</div>}
+        </div>
+      )}
+      {group}
+      {hasOptionDesc && (
+        <div key={activeOption?.value} className="ore-segmented-field__hint">
+          {activeOption?.description}
+        </div>
+      )}
+    </div>
   );
 }
 

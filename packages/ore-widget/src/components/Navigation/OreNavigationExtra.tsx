@@ -254,7 +254,7 @@ export function OreSidebar({
           data-ancestor={!active && isAncestor ? 'true' : undefined}
           data-depth={depth}
           className={`ore-sidebar__item${depth > 0 ? ' ore-sidebar__item--child' : ''}`}
-          style={!collapsed && depth > 0 ? { paddingLeft: 14 + depth * 22 } : undefined}
+          style={!collapsed && depth > 1 ? { paddingLeft: 10 + (depth - 1) * 14 } : undefined}
           onClick={() => {
             if (item.disabled) return;
             sound.play('tab');
@@ -296,7 +296,9 @@ export function OreSidebar({
         {hasChildren && !collapsed && (
           <div className="ore-sidebar__sub-collapse" data-open={isExpanded ? 'true' : undefined}>
             <div className="ore-sidebar__sub-list">
-              {item.children!.map((child) => renderItem(child, depth + 1))}
+              <div className="ore-sidebar__sub-well">
+                {item.children!.map((child) => renderItem(child, depth + 1))}
+              </div>
             </div>
           </div>
         )}
