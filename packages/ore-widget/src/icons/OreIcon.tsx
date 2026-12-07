@@ -1,7 +1,117 @@
 import React from 'react';
 
-export type OreIconName =
-  | 'chest'
+// Official Mojang OreUI Icons (from Minecraft Wiki Category:Ore UI icon textures)
+import iconAccessibility from '../assets/icons/accessibility.png';
+import iconAccount from '../assets/icons/account.png';
+import iconArrow from '../assets/icons/arrow.png';
+import iconBeehive from '../assets/icons/beehive.png';
+import iconBookQuill from '../assets/icons/book-quill.png';
+import iconBookshelf from '../assets/icons/bookshelf.png';
+import iconChest from '../assets/icons/chest.png';
+import iconCommandBlock from '../assets/icons/command-block.png';
+import iconCompass from '../assets/icons/compass.png';
+import iconConstruction from '../assets/icons/construction.png';
+import iconController from '../assets/icons/controller.png';
+import iconCraftingTable from '../assets/icons/crafting-table.png';
+import iconCreative from '../assets/icons/creative.png';
+import iconEnchantedBook from '../assets/icons/enchanted-book.png';
+import iconEnchantingTable from '../assets/icons/enchanting-table.png';
+import iconEnvelope from '../assets/icons/envelope.png';
+import iconEquipment from '../assets/icons/equipment.png';
+import iconFriends from '../assets/icons/friends.png';
+import iconFurnace from '../assets/icons/furnace.png';
+import iconGallery from '../assets/icons/gallery.png';
+import iconGifts from '../assets/icons/gifts.png';
+import iconHard from '../assets/icons/hard.png';
+import iconItemsCat from '../assets/icons/items-cat.png';
+import iconLanguage from '../assets/icons/language.png';
+import iconLectern from '../assets/icons/lectern.png';
+import iconMarketplace from '../assets/icons/marketplace.png';
+import iconMinecoin from '../assets/icons/minecoin.png';
+import iconNature from '../assets/icons/nature.png';
+import iconNetherPortal from '../assets/icons/nether-portal.png';
+import iconNormal from '../assets/icons/normal.png';
+import iconNoteBlock from '../assets/icons/note-block.png';
+import iconOverworld from '../assets/icons/overworld.png';
+import iconPainting from '../assets/icons/painting.png';
+import iconPeaceful from '../assets/icons/peaceful.png';
+import iconRedstoneLamp from '../assets/icons/redstone-lamp.png';
+import iconSearchRecipe from '../assets/icons/search-recipe.png';
+import iconShulkerBox from '../assets/icons/shulker-box.png';
+import iconStarGold from '../assets/icons/star-gold.png';
+import iconSun from '../assets/icons/sun.png';
+import iconSunset from '../assets/icons/sunset.png';
+import iconSurvival from '../assets/icons/survival.png';
+import iconWorld from '../assets/icons/world.png';
+import iconWrench from '../assets/icons/wrench.png';
+
+// Official Mojang HUD Sprites
+import hudArmor from '../assets/hud/armor.png';
+import hudArmorEmpty from '../assets/hud/armor-empty.png';
+import hudHardcoreHeart from '../assets/hud/hardcore-heart.png';
+import hudHeart from '../assets/hud/heart.png';
+import hudHeartEmpty from '../assets/hud/heart-empty.png';
+import hudHunger from '../assets/hud/hunger.png';
+import hudHungerEmpty from '../assets/hud/hunger-empty.png';
+
+export const ORE_PIXEL_ICON_ASSETS = {
+  // Block & World OreUI Icons
+  chest: iconChest,
+  'crafting-table': iconCraftingTable,
+  'command-block': iconCommandBlock,
+  furnace: iconFurnace,
+  'enchanting-table': iconEnchantingTable,
+  'enchanted-book': iconEnchantedBook,
+  'redstone-lamp': iconRedstoneLamp,
+  'shulker-box': iconShulkerBox,
+  bookshelf: iconBookshelf,
+  lectern: iconLectern,
+  beehive: iconBeehive,
+  'note-block': iconNoteBlock,
+  compass: iconCompass,
+  world: iconWorld,
+  overworld: iconOverworld,
+  'nether-portal': iconNetherPortal,
+  marketplace: iconMarketplace,
+  wrench: iconWrench,
+  accessibility: iconAccessibility,
+  account: iconAccount,
+  controller: iconController,
+  'book-quill': iconBookQuill,
+  sun: iconSun,
+  sunset: iconSunset,
+  friends: iconFriends,
+  envelope: iconEnvelope,
+  gifts: iconGifts,
+  gallery: iconGallery,
+  painting: iconPainting,
+  language: iconLanguage,
+  'star-gold': iconStarGold,
+  minecoin: iconMinecoin,
+  survival: iconSurvival,
+  creative: iconCreative,
+  peaceful: iconPeaceful,
+  normal: iconNormal,
+  hard: iconHard,
+  'search-recipe': iconSearchRecipe,
+  construction: iconConstruction,
+  equipment: iconEquipment,
+  nature: iconNature,
+  'items-cat': iconItemsCat,
+  arrow: iconArrow,
+  // HUD Sprites
+  heart: hudHeart,
+  'heart-empty': hudHeartEmpty,
+  'hardcore-heart': hudHardcoreHeart,
+  armor: hudArmor,
+  'armor-empty': hudArmorEmpty,
+  hunger: hudHunger,
+  'hunger-empty': hudHungerEmpty,
+} as const;
+
+export type OrePixelIconAssetName = keyof typeof ORE_PIXEL_ICON_ASSETS;
+
+export type OreGlyphIconName =
   | 'chest-dim'
   | 'play'
   | 'gear'
@@ -30,78 +140,102 @@ export type OreIconName =
   | 'sparkle'
   | 'layers'
   | 'copy'
-  | 'sun'
   | 'moon'
   | 'sword'
-  | 'pickaxe'
-  | 'heart'
-  | 'heart-empty'
-  | 'armor'
-  | 'armor-empty'
-  | 'hunger'
-  | 'hunger-empty';
+  | 'pickaxe';
 
-export interface OreIconProps extends React.SVGAttributes<SVGSVGElement> {
+export type OreIconName = OrePixelIconAssetName | OreGlyphIconName;
+
+/** Friendly aliases mapping legacy icon names to official Mojang OreUI textures */
+const ASSET_ALIAS: Partial<Record<OreIconName, { src: string; dimmed?: boolean }>> = {
+  'chest-dim': { src: iconChest, dimmed: true },
+  gear: { src: iconWrench },
+  globe: { src: iconWorld },
+  users: { src: iconFriends },
+  star: { src: iconStarGold },
+  crown: { src: iconHard },
+  sparkle: { src: iconEnchantedBook },
+  layers: { src: iconConstruction },
+  sword: { src: iconEquipment },
+  pickaxe: { src: iconSurvival },
+};
+
+export interface OreIconProps {
   name: OreIconName;
+  /** Icon pixel size (defaults to 20px for crisp OreUI visibility) */
   size?: number;
+  /** Dimmed/desaturated visual state (ideal for OFF state in compound OreSwitch badges) */
+  dimmed?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  'aria-label'?: string;
 }
 
 /**
- * Crisp integer-pixel SVG icon set (`shape-rendering="crispEdges"`).
- * Includes authentic multi-tone Minecraft icons (chest, heart, armor, hunger)
- * plus currentColor monochrome UI glyphs for OreUI toolbars and controls.
+ * Authentic Minecraft Bedrock OreUI Icon component.
+ * Renders official Mojang OreUI & HUD pixel-art PNG textures (`image-rendering: pixelated`)
+ * for rich game icons, and crisp integer-pixel SVG glyphs for monochrome toolbar chrome.
  */
-export function OreIcon({ name, size = 16, className, style, ...rest }: OreIconProps) {
-  const is20 = name === 'chest' || name === 'chest-dim';
-  const viewBox = is20 ? '0 0 20 20' : '0 0 16 16';
+export function OreIcon({
+  name,
+  size = 20,
+  dimmed = false,
+  className,
+  style,
+  'aria-label': ariaLabel,
+}: OreIconProps) {
+  const directAsset = (ORE_PIXEL_ICON_ASSETS as Record<string, string>)[name];
+  const alias = ASSET_ALIAS[name];
+  const imgSrc = directAsset ?? alias?.src;
+
+  if (imgSrc) {
+    const isDim = dimmed || Boolean(alias?.dimmed);
+    return (
+      <img
+        src={imgSrc}
+        alt={ariaLabel ?? ''}
+        aria-hidden={ariaLabel ? undefined : true}
+        width={size}
+        height={size}
+        draggable={false}
+        className={`ore-pixel-crisp${className ? ` ${className}` : ''}`}
+        style={{
+          display: 'inline-block',
+          width: size,
+          height: size,
+          objectFit: 'contain',
+          flexShrink: 0,
+          filter: isDim ? 'grayscale(0.8) brightness(0.84) contrast(0.92)' : undefined,
+          ...style,
+        }}
+      />
+    );
+  }
 
   return (
     <svg
       width={size}
       height={size}
-      viewBox={viewBox}
+      viewBox="0 0 16 16"
       fill="none"
       shapeRendering="crispEdges"
       className={`ore-pixel-crisp${className ? ` ${className}` : ''}`}
-      style={{ display: 'inline-block', flexShrink: 0, ...style }}
-      aria-hidden={rest['aria-label'] ? undefined : true}
-      {...rest}
+      style={{
+        display: 'inline-block',
+        flexShrink: 0,
+        opacity: dimmed ? 0.55 : undefined,
+        ...style,
+      }}
+      aria-label={ariaLabel}
+      aria-hidden={ariaLabel ? undefined : true}
     >
-      {renderIconPixels(name)}
+      {renderUiGlyph(name)}
     </svg>
   );
 }
 
-function renderIconPixels(name: OreIconName): React.ReactNode {
+function renderUiGlyph(name: OreIconName): React.ReactNode {
   switch (name) {
-    case 'chest':
-      return (
-        <>
-          <rect x="0" y="0" width="20" height="20" fill="#211307" />
-          <rect x="2" y="2" width="16" height="2" fill="#EBB660" />
-          <rect x="2" y="4" width="16" height="4" fill="#CE903F" />
-          <rect x="2" y="8" width="16" height="2" fill="#472B11" />
-          <rect x="2" y="10" width="16" height="6" fill="#AD742E" />
-          <rect x="2" y="16" width="16" height="2" fill="#82521A" />
-          <rect x="8" y="6" width="4" height="4" fill="#F4F8FC" />
-          <rect x="8" y="10" width="4" height="2" fill="#9FAAB8" />
-          <rect x="8" y="12" width="4" height="2" fill="#472B11" />
-        </>
-      );
-    case 'chest-dim':
-      return (
-        <>
-          <rect x="0" y="0" width="20" height="20" fill="#2E3036" />
-          <rect x="2" y="2" width="16" height="2" fill="#A89A86" />
-          <rect x="2" y="4" width="16" height="4" fill="#8F8270" />
-          <rect x="2" y="8" width="16" height="2" fill="#474038" />
-          <rect x="2" y="10" width="16" height="6" fill="#7A6E5F" />
-          <rect x="2" y="16" width="16" height="2" fill="#61574B" />
-          <rect x="8" y="6" width="4" height="4" fill="#CED4DE" />
-          <rect x="8" y="10" width="4" height="2" fill="#858E9C" />
-          <rect x="8" y="12" width="4" height="2" fill="#474038" />
-        </>
-      );
     case 'play':
       return (
         <>
@@ -110,17 +244,6 @@ function renderIconPixels(name: OreIconName): React.ReactNode {
           <rect x="8" y="4" width="2" height="8" fill="currentColor" />
           <rect x="10" y="5" width="2" height="6" fill="currentColor" />
           <rect x="12" y="7" width="2" height="2" fill="currentColor" />
-        </>
-      );
-    case 'gear':
-      return (
-        <>
-          <rect x="6" y="1" width="4" height="2" fill="currentColor" />
-          <rect x="6" y="13" width="4" height="2" fill="currentColor" />
-          <rect x="1" y="6" width="2" height="4" fill="currentColor" />
-          <rect x="13" y="6" width="2" height="4" fill="currentColor" />
-          <rect x="3" y="3" width="10" height="10" fill="currentColor" />
-          <rect x="6" y="6" width="4" height="4" fill="var(--ore-bg-panel, #313235)" />
         </>
       );
     case 'search':
@@ -241,26 +364,6 @@ function renderIconPixels(name: OreIconName): React.ReactNode {
           <rect x="4" y="12" width="8" height="2" fill="currentColor" />
         </>
       );
-    case 'globe':
-      return (
-        <>
-          <rect x="5" y="2" width="6" height="2" fill="currentColor" />
-          <rect x="5" y="12" width="6" height="2" fill="currentColor" />
-          <rect x="2" y="5" width="2" height="6" fill="currentColor" />
-          <rect x="12" y="5" width="2" height="6" fill="currentColor" />
-          <rect x="4" y="4" width="8" height="1" fill="currentColor" />
-          <rect x="4" y="7" width="8" height="2" fill="currentColor" />
-          <rect x="7" y="3" width="2" height="10" fill="currentColor" />
-        </>
-      );
-    case 'users':
-      return (
-        <>
-          <rect x="5" y="2" width="6" height="6" fill="currentColor" />
-          <rect x="2" y="10" width="12" height="4" fill="currentColor" />
-          <rect x="4" y="9" width="8" height="2" fill="currentColor" />
-        </>
-      );
     case 'lock':
       return (
         <>
@@ -278,29 +381,6 @@ function renderIconPixels(name: OreIconName): React.ReactNode {
           <rect x="10" y="4" width="2" height="3" fill="currentColor" />
           <rect x="3" y="7" width="10" height="7" fill="currentColor" />
           <rect x="7" y="9" width="2" height="3" fill="var(--ore-bg-panel, #313235)" />
-        </>
-      );
-    case 'star':
-      return (
-        <>
-          <rect x="7" y="1" width="2" height="4" fill="#F2C94C" />
-          <rect x="2" y="5" width="12" height="2" fill="#F2C94C" />
-          <rect x="4" y="7" width="8" height="3" fill="#E5AA2E" />
-          <rect x="3" y="10" width="4" height="2" fill="#E5AA2E" />
-          <rect x="9" y="10" width="4" height="2" fill="#E5AA2E" />
-          <rect x="2" y="12" width="3" height="2" fill="#C98A1A" />
-          <rect x="11" y="12" width="3" height="2" fill="#C98A1A" />
-        </>
-      );
-    case 'crown':
-      return (
-        <>
-          <rect x="2" y="4" width="2" height="6" fill="#F2C94C" />
-          <rect x="7" y="3" width="2" height="7" fill="#FFE680" />
-          <rect x="12" y="4" width="2" height="6" fill="#F2C94C" />
-          <rect x="2" y="8" width="12" height="4" fill="#E5AA2E" />
-          <rect x="2" y="12" width="12" height="2" fill="#B57B14" />
-          <rect x="7" y="9" width="2" height="2" fill="#46E8E0" />
         </>
       );
     case 'volume-on':
@@ -344,22 +424,6 @@ function renderIconPixels(name: OreIconName): React.ReactNode {
           <rect x="7" y="7" width="2" height="5" fill="#FFFFFF" />
         </>
       );
-    case 'sparkle':
-      return (
-        <>
-          <rect x="7" y="1" width="2" height="14" fill="currentColor" />
-          <rect x="1" y="7" width="14" height="2" fill="currentColor" />
-          <rect x="5" y="5" width="6" height="6" fill="currentColor" />
-        </>
-      );
-    case 'layers':
-      return (
-        <>
-          <rect x="3" y="3" width="10" height="3" fill="currentColor" />
-          <rect x="2" y="7" width="12" height="2" fill="currentColor" />
-          <rect x="2" y="11" width="12" height="2" fill="currentColor" />
-        </>
-      );
     case 'copy':
       return (
         <>
@@ -367,16 +431,6 @@ function renderIconPixels(name: OreIconName): React.ReactNode {
           <rect x="2" y="4" width="2" height="6" fill="currentColor" />
           <rect x="6" y="6" width="8" height="8" fill="currentColor" />
           <rect x="8" y="8" width="4" height="4" fill="var(--ore-bg-panel, #313235)" />
-        </>
-      );
-    case 'sun':
-      return (
-        <>
-          <rect x="7" y="1" width="2" height="2" fill="currentColor" />
-          <rect x="7" y="13" width="2" height="2" fill="currentColor" />
-          <rect x="1" y="7" width="2" height="2" fill="currentColor" />
-          <rect x="13" y="7" width="2" height="2" fill="currentColor" />
-          <rect x="5" y="5" width="6" height="6" fill="currentColor" />
         </>
       );
     case 'moon':
@@ -389,76 +443,7 @@ function renderIconPixels(name: OreIconName): React.ReactNode {
           <rect x="7" y="4" width="2" height="2" fill="currentColor" />
         </>
       );
-    case 'sword':
-      return (
-        <>
-          <rect x="11" y="2" width="3" height="3" fill="currentColor" />
-          <rect x="9" y="4" width="3" height="3" fill="currentColor" />
-          <rect x="7" y="6" width="3" height="3" fill="currentColor" />
-          <rect x="4" y="8" width="4" height="4" fill="currentColor" />
-          <rect x="2" y="12" width="2" height="2" fill="currentColor" />
-        </>
-      );
-    case 'pickaxe':
-      return (
-        <>
-          <rect x="4" y="2" width="8" height="2" fill="currentColor" />
-          <rect x="10" y="4" width="3" height="4" fill="currentColor" />
-          <rect x="8" y="6" width="2" height="2" fill="currentColor" />
-          <rect x="6" y="8" width="2" height="2" fill="currentColor" />
-          <rect x="4" y="10" width="2" height="2" fill="currentColor" />
-          <rect x="2" y="12" width="2" height="2" fill="currentColor" />
-        </>
-      );
-    case 'heart':
-    case 'heart-empty': {
-      const full = name === 'heart';
-      return (
-        <>
-          <rect x="2" y="2" width="5" height="3" fill="#141414" />
-          <rect x="9" y="2" width="5" height="3" fill="#141414" />
-          <rect x="1" y="4" width="14" height="5" fill="#141414" />
-          <rect x="3" y="9" width="10" height="3" fill="#141414" />
-          <rect x="5" y="12" width="6" height="2" fill="#141414" />
-          <rect x="7" y="14" width="2" height="1" fill="#141414" />
-          <rect x="3" y="3" width="4" height="3" fill={full ? '#E62222' : '#4A2628'} />
-          <rect x="9" y="3" width="4" height="3" fill={full ? '#E62222' : '#4A2628'} />
-          <rect x="2" y="5" width="12" height="4" fill={full ? '#D11919' : '#3B1E20'} />
-          <rect x="4" y="9" width="8" height="3" fill={full ? '#B51212' : '#301719'} />
-          <rect x="6" y="12" width="4" height="1" fill={full ? '#8F0E0E' : '#261214'} />
-          {full && <rect x="4" y="4" width="2" height="2" fill="#FF9C9C" />}
-        </>
-      );
-    }
-    case 'armor':
-    case 'armor-empty': {
-      const full = name === 'armor';
-      return (
-        <>
-          <rect x="2" y="1" width="12" height="9" fill="#141414" />
-          <rect x="3" y="10" width="10" height="3" fill="#141414" />
-          <rect x="5" y="13" width="6" height="2" fill="#141414" />
-          <rect x="3" y="2" width="10" height="7" fill={full ? '#CFD9E6' : '#3A3E47'} />
-          <rect x="4" y="9" width="8" height="3" fill={full ? '#9AA7B8' : '#2E323B'} />
-          <rect x="6" y="12" width="4" height="2" fill={full ? '#7B8799' : '#24272E'} />
-          {full && <rect x="4" y="3" width="3" height="3" fill="#FFFFFF" />}
-        </>
-      );
-    }
-    case 'hunger':
-    case 'hunger-empty': {
-      const full = name === 'hunger';
-      return (
-        <>
-          <rect x="5" y="2" width="8" height="7" fill="#141414" />
-          <rect x="3" y="8" width="6" height="5" fill="#141414" />
-          <rect x="2" y="11" width="4" height="3" fill="#141414" />
-          <rect x="6" y="3" width="6" height="5" fill={full ? '#C96D2E' : '#402B1E'} />
-          <rect x="7" y="4" width="3" height="2" fill={full ? '#ED9B58' : '#523828'} />
-          <rect x="4" y="9" width="4" height="3" fill={full ? '#9E4D1B' : '#332217'} />
-          <rect x="3" y="12" width="2" height="1" fill="#E8E4D8" />
-        </>
-      );
-    }
+    default:
+      return <rect x="4" y="4" width="8" height="8" fill="currentColor" />;
   }
 }

@@ -156,17 +156,17 @@ export function OreHudBars({
 }: OreHudBarsProps) {
   return (
     <OreSurface variant="well" padding="md" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      {/* Top Row: Left = Armor stacked above Health, Right = Hunger right-aligned */}
+      {/* Top Row: Left = Armor stacked above Health, Right = Hunger right-aligned (crisp 18px 2x integer pixel scale!) */}
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           <div style={{ display: 'flex', gap: 1 }} aria-label={`Armor ${armor} of 10`}>
             {Array.from({ length: 10 }, (_, i) => (
-              <OreIcon key={i} name={i < armor ? 'armor' : 'armor-empty'} size={14} />
+              <OreIcon key={i} name={i < armor ? 'armor' : 'armor-empty'} size={18} />
             ))}
           </div>
           <div style={{ display: 'flex', gap: 1 }} aria-label={`Health ${health} of 10`}>
             {Array.from({ length: 10 }, (_, i) => (
-              <OreIcon key={i} name={i < health ? 'heart' : 'heart-empty'} size={14} />
+              <OreIcon key={i} name={i < health ? 'heart' : 'heart-empty'} size={18} />
             ))}
           </div>
         </div>
@@ -174,7 +174,7 @@ export function OreHudBars({
         <div style={{ display: 'flex', gap: 1 }} aria-label={`Hunger ${hunger} of 10`}>
           {Array.from({ length: 10 }, (_, i) => {
             const filled = 10 - i <= hunger;
-            return <OreIcon key={i} name={filled ? 'hunger' : 'hunger-empty'} size={14} />;
+            return <OreIcon key={i} name={filled ? 'hunger' : 'hunger-empty'} size={18} />;
           })}
         </div>
       </div>

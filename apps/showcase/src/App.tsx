@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import {
+  ORE_ITEM_SPRITE_ASSETS,
+  ORE_PIXEL_ICON_ASSETS,
   OreAccordion,
   OreBackground,
   OreBadge,
@@ -141,19 +143,8 @@ const INITIAL_INVENTORY: (OreInventoryItem | null)[] = [
   { id: 'h9', sprite: 'oak-chest', name: 'Oak Chest', rarity: 'uncommon', count: 2 },
 ];
 
-const ALL_ICONS: OreIconName[] = [
-  'chest', 'chest-dim', 'play', 'gear', 'search', 'plus', 'minus', 'check', 'close',
-  'chevron-down', 'chevron-up', 'chevron-left', 'chevron-right', 'undo', 'redo', 'trash',
-  'globe', 'users', 'lock', 'unlock', 'star', 'crown', 'volume-on', 'volume-off',
-  'warning', 'info', 'sparkle', 'layers', 'copy', 'sun', 'moon', 'sword', 'pickaxe',
-  'heart', 'armor', 'hunger',
-];
-
-const ALL_SPRITES: OreItemSpriteId[] = [
-  'diamond-sword', 'netherite-pickaxe', 'golden-apple', 'oak-chest', 'emerald', 'diamond',
-  'redstone', 'ender-pearl', 'torch', 'oak-planks', 'crafting-table', 'cobblestone',
-  'iron-ingot', 'grass-block', 'tnt', 'enchanted-book', 'potion-healing', 'compass',
-];
+const ALL_OFFICIAL_ICONS = Object.keys(ORE_PIXEL_ICON_ASSETS) as OreIconName[];
+const ALL_SPRITES = Object.keys(ORE_ITEM_SPRITE_ASSETS) as OreItemSpriteId[];
 
 const ALL_PATTERNS: { id: OreBackgroundPattern; label: string }[] = [
   { id: 'panorama', label: 'Panorama (Animated)' },
@@ -215,8 +206,8 @@ function ShowcaseContent() {
                 value={themeId as 'ore-dark' | 'ore-light'}
                 onChange={(v) => setTheme(v)}
                 options={[
-                  { value: 'ore-dark', label: 'Dark', icon: <OreIcon name="moon" size={12} /> },
-                  { value: 'ore-light', label: 'Light', icon: <OreIcon name="sun" size={12} /> },
+                  { value: 'ore-dark', label: 'Dark', icon: <OreIcon name="sunset" size={16} /> },
+                  { value: 'ore-light', label: 'Light', icon: <OreIcon name="sun" size={16} /> },
                 ]}
               />
               <OreSegmentedControl
@@ -331,7 +322,7 @@ function ShowcaseContent() {
             {
               id: 'base',
               label: 'Base & Hover',
-              icon: <OreIcon name="layers" size={14} />,
+              icon: <OreIcon name="command-block" size={20} />,
               content: (
                 <OreSurface variant="panel" padding="lg">
                   <OreStack gap={20}>
@@ -511,7 +502,7 @@ function ShowcaseContent() {
             {
               id: 'controls',
               label: 'Controls & Forms',
-              icon: <OreIcon name="gear" size={14} />,
+              icon: <OreIcon name="wrench" size={20} />,
               content: (
                 <OreSurface variant="panel" padding="lg">
                   <OreGrid columns="auto-fill" minColumnWidth={380} gap={16} style={{ alignItems: 'start' }}>
@@ -619,7 +610,7 @@ function ShowcaseContent() {
             {
               id: 'inventory',
               label: 'Inventory & HUD',
-              icon: <OreIcon name="chest" size={16} />,
+              icon: <OreIcon name="chest" size={20} />,
               content: (
                 <OreSurface variant="panel" padding="lg">
                   <OreStack gap={20}>
@@ -657,7 +648,7 @@ function ShowcaseContent() {
                                     />
                                   ))}
                                 </div>
-                                <OreIcon name="chevron-right" size={18} />
+                                <OreIcon name="arrow" size={28} />
                                 <OreSlot
                                   size={48}
                                   standalone
@@ -723,7 +714,7 @@ function ShowcaseContent() {
             {
               id: 'screens',
               label: 'Bedrock Screens',
-              icon: <OreIcon name="globe" size={14} />,
+              icon: <OreIcon name="overworld" size={20} />,
               content: (
                 <OreSurface variant="panel" padding="lg">
                   <OreGrid columns="auto-fill" minColumnWidth={460} gap={18} style={{ alignItems: 'start' }}>
@@ -814,7 +805,7 @@ function ShowcaseContent() {
                           {
                             id: 'general',
                             label: 'General',
-                            icon: <OreIcon name="globe" size={14} />,
+                            icon: <OreIcon name="command-block" size={22} />,
                             content: (
                               <div style={{ padding: 14 }}>
                                 <OreStack gap={12}>
@@ -841,7 +832,7 @@ function ShowcaseContent() {
                           {
                             id: 'advanced',
                             label: 'Advanced',
-                            icon: <OreIcon name="layers" size={14} />,
+                            icon: <OreIcon name="furnace" size={22} />,
                             content: (
                               <div style={{ padding: 14 }}>
                                 <OreStack gap={12}>
@@ -862,7 +853,7 @@ function ShowcaseContent() {
                           {
                             id: 'cheats',
                             label: 'Cheats',
-                            icon: <OreIcon name="crown" size={14} />,
+                            icon: <OreIcon name="enchanting-table" size={22} />,
                             content: (
                               <div style={{ padding: 14 }}>
                                 <OreStack gap={12}>
@@ -886,12 +877,12 @@ function ShowcaseContent() {
             {
               id: 'assets',
               label: 'Icons & Assets',
-              icon: <OreIcon name="sparkle" size={14} />,
+              icon: <OreIcon name="enchanted-book" size={20} />,
               content: (
                 <OreSurface variant="panel" padding="lg">
                   <OreStack gap={20}>
                     <OreWindow
-                      title={`OreItemSprite (${ALL_SPRITES.length} Hand-Crafted Pixel Sprites)`}
+                      title={`OreItemSprite (${ALL_SPRITES.length} Official Mojang 16×16 Item & Block Sprites)`}
                       variant="elevated"
                       headerRight={
                         <OreSwitch
@@ -901,7 +892,7 @@ function ShowcaseContent() {
                         />
                       }
                     >
-                      <OreGrid columns="auto-fill" minColumnWidth={108} gap={8}>
+                      <OreGrid columns="auto-fill" minColumnWidth={110} gap={8}>
                         {ALL_SPRITES.map((id) => (
                           <OreSurface
                             key={id}
@@ -916,17 +907,17 @@ function ShowcaseContent() {
                       </OreGrid>
                     </OreWindow>
 
-                    <OreWindow title={`OreIcon (${ALL_ICONS.length} Crisp UI Icons)`} variant="elevated">
-                      <OreGrid columns="auto-fill" minColumnWidth={96} gap={8}>
-                        {ALL_ICONS.map((name) => (
+                    <OreWindow title={`OreIcon (${ALL_OFFICIAL_ICONS.length} Official Mojang OreUI & HUD Pixel Textures)`} variant="elevated">
+                      <OreGrid columns="auto-fill" minColumnWidth={108} gap={8}>
+                        {ALL_OFFICIAL_ICONS.map((name) => (
                           <OreSurface
                             key={name}
                             variant="well"
                             padding="sm"
                             style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}
                           >
-                            <OreIcon name={name} size={20} />
-                            <span style={{ fontSize: 11, color: 'var(--ore-muted)' }}>{name}</span>
+                            <OreIcon name={name} size={28} />
+                            <span style={{ fontSize: 11, color: 'var(--ore-muted)', textAlign: 'center' }}>{name}</span>
                           </OreSurface>
                         ))}
                       </OreGrid>

@@ -151,7 +151,7 @@ export function OreSegmentedControl<T extends string = string>({
   const sound = useOreSound();
 
   return (
-    <OreJoined fullWidth={fullWidth} role="radiogroup" aria-label={ariaLabel}>
+    <OreJoined fullWidth={fullWidth} role="radiogroup" aria-label={ariaLabel} style={{ alignItems: 'flex-end' }}>
       {options.map((opt) => {
         const isActive = opt.value === value;
         return (
@@ -162,10 +162,11 @@ export function OreSegmentedControl<T extends string = string>({
             aria-checked={isActive}
             tone={isActive ? activeTone : 'neutral'}
             size={size}
-            lip={size === 'sm' ? 'sm' : 'md'}
+            lip={isActive ? 'none' : 'sm'}
             interactive
             disabled={opt.disabled}
             fullWidth={fullWidth}
+            className={isActive ? 'ore-segmented-item--active' : undefined}
             style={{ flex: fullWidth ? 1 : undefined, zIndex: isActive ? 2 : undefined }}
             onClick={() => {
               if (opt.disabled || isActive) return;

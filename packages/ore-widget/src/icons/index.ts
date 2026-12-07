@@ -1,5 +1,5 @@
-export { OreIcon } from './OreIcon';
-export type { OreIconName, OreIconProps } from './OreIcon';
+export { ORE_PIXEL_ICON_ASSETS, OreIcon } from './OreIcon';
+export type { OreGlyphIconName, OreIconName, OreIconProps, OrePixelIconAssetName } from './OreIcon';
 
-export { OreItemSprite } from './OreItemSprite';
+export { ORE_ITEM_SPRITE_ASSETS, OreItemSprite } from './OreItemSprite';
 export type { OreItemSpriteId, OreItemSpriteProps } from './OreItemSprite';

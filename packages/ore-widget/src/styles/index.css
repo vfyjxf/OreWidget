@@ -1198,7 +1198,8 @@
 }
 
 /* ==========================================================================
-   L2/L3 NAVIGATION: Seamless Single-Row Horizontal Tabs & Flush Vertical Sidebar Tabs
+   L2/L3 NAVIGATION: Authentic Mojang Bedrock OreUI Horizontal & Vertical Tabs
+   (Modeled directly from Bedrock Create New World & Inbox reference screenshots!)
    ========================================================================== */
 .ore-tabs--horizontal .ore-tabs__list {
   display: flex;
@@ -1208,7 +1209,7 @@
   scrollbar-width: none;
   align-items: flex-end;
   gap: 0;
-  padding-left: 0;
+  padding: 0;
   margin-bottom: -2px;
   position: relative;
   z-index: 2;
@@ -1220,16 +1221,15 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
+  gap: 8px;
+  padding: 8px 16px;
+  margin-top: 4px;
   margin-left: -2px;
-  background: var(--ore-bg-header);
+  background: var(--ore-bg-inset);
   color: var(--ore-muted);
   border: 2px solid var(--ore-outer-frame);
   border-bottom: 2px solid var(--ore-outer-frame);
-  box-shadow:
-    inset 0 2px 0 var(--ore-panel-top-hi),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -1241,29 +1241,20 @@
   margin-left: 0;
 }
 .ore-tabs--horizontal .ore-tabs__tab:hover:not([data-active='true']) {
-  background: var(--ore-bg-elevated);
+  background: var(--ore-bg-header);
   color: var(--ore-ink);
 }
 .ore-tabs--horizontal .ore-tabs__tab[data-active='true'] {
+  margin-top: 0;
+  padding-top: 10px;
+  padding-bottom: 10px;
   background: var(--ore-bg-panel);
   color: var(--ore-ink);
-  padding-top: 11px;
-  padding-bottom: 11px;
   border-bottom-color: var(--ore-bg-panel);
   box-shadow: inset 0 2px 0 var(--ore-panel-top-hi);
   z-index: 3;
 }
-/* Active tab top emerald accent bar (crisp, zero collision with panel below!) */
-.ore-tabs--horizontal .ore-tabs__tab[data-active='true']::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 3px;
-  background: var(--ore-led-on);
-}
-/* Seamless bottom cover hiding panel top highlight line directly under active tab */
+/* Seamless bottom bridge covering panel's top 2px highlight line directly beneath active tab */
 .ore-tabs--horizontal .ore-tabs__tab[data-active='true']::after {
   content: '';
   position: absolute;
@@ -1278,6 +1269,7 @@
   z-index: 1;
 }
 
+/* Authentic Bedrock Vertical Sidebar Rail (Create New World / Inbox exact match) */
 .ore-tabs--vertical {
   display: flex;
   align-items: stretch;
@@ -1285,24 +1277,25 @@
 .ore-tabs--vertical .ore-tabs__list {
   display: flex;
   flex-direction: column;
-  width: 164px;
+  width: 184px;
   flex-shrink: 0;
-  padding: 6px 0 6px 6px;
-  gap: 2px;
-  background: var(--ore-bg-inset);
+  padding: 0;
+  gap: 0;
+  background: var(--ore-bg-panel);
   border-right: 2px solid var(--ore-outer-frame);
 }
 .ore-tabs--vertical .ore-tabs__tab {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
-  width: calc(100% + 2px);
-  padding: 9px 12px;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 14px;
   background: transparent;
-  color: var(--ore-muted);
-  border: 2px solid transparent;
-  border-right: none;
+  color: var(--ore-ink-secondary);
+  border: none;
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -1310,21 +1303,39 @@
   cursor: pointer;
 }
 .ore-tabs--vertical .ore-tabs__tab:hover:not([data-active='true']) {
-  background: var(--ore-bg-elevated);
+  background: var(--ore-bg-header);
   color: var(--ore-ink);
 }
 .ore-tabs--vertical .ore-tabs__tab[data-active='true'] {
-  background: var(--ore-bg-panel);
+  background: var(--ore-bg-elevated);
   color: var(--ore-ink);
-  border-color: var(--ore-outer-frame);
-  border-right: 2px solid var(--ore-bg-panel);
-  box-shadow: inset 4px 0 0 var(--ore-led-on);
+  border-top-color: var(--ore-outer-frame);
+  border-bottom-color: var(--ore-outer-frame);
+  box-shadow: inset 0 2px 0 var(--ore-panel-top-hi);
   z-index: 2;
+}
+.ore-tabs--vertical .ore-tabs__tab:first-child[data-active='true'] {
+  border-top-color: transparent;
 }
 .ore-tabs--vertical .ore-tabs__panel {
   flex: 1;
   min-width: 0;
-  background: var(--ore-bg-panel);
+  background: var(--ore-bg-inset);
+}
+
+/* Bedrock OreUI Segmented Control: sunken active option with centered white bottom bar! */
+.ore-segmented-item--active {
+  margin-top: 4px;
+}
+.ore-segmented-item--active .ore-brick__cap::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 28px;
+  height: 2px;
+  transform: translateX(-50%);
+  background: #ffffff;
 }
 
 /* Minecraft Purple Double-Bordered Tooltip */

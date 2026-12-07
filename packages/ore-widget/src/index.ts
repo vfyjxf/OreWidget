@@ -58,9 +58,16 @@ export type {
   OreTrackProps,
 } from './base';
 
-// Pixel Icons & Item Sprites
-export { OreIcon, OreItemSprite } from './icons';
-export type { OreIconName, OreIconProps, OreItemSpriteId, OreItemSpriteProps } from './icons';
+// Pixel Icons & Item Sprites (Official Mojang OreUI + Vanilla Textures)
+export { ORE_ITEM_SPRITE_ASSETS, ORE_PIXEL_ICON_ASSETS, OreIcon, OreItemSprite } from './icons';
+export type {
+  OreGlyphIconName,
+  OreIconName,
+  OreIconProps,
+  OreItemSpriteId,
+  OreItemSpriteProps,
+  OrePixelIconAssetName,
+} from './icons';
 
 // L2: Atomic OreUI Controls & Navigation
 export { OreButton, OreIconButton, OreSegmentedControl } from './components/Button/OreButton';
