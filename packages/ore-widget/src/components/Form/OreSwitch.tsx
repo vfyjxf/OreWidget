@@ -4,8 +4,9 @@ import { OreIcon } from '../../icons';
 import { useOreSound } from '../../audio/OreSoundProvider';
 import type { OreHoverStyle } from '../../theme/types';
 
-export type OreSwitchSize = 'sm' | 'md' | 'lg';
+export type OreSwitchSize = 'xs' | 'sm' | 'md' | 'lg';
 export type OreSwitchVariant = 'default' | 'hardcore' | 'realms' | 'redstone' | 'gold';
+export type OreSwitchShape = 'stepped' | 'flush' | 'labeled' | 'lever';
 
 const VARIANT_LED_COLOR: Record<OreSwitchVariant, string | undefined> = {
   default: undefined,
@@ -24,17 +25,25 @@ export interface OreSwitchProps {
   locked?: boolean;
   size?: OreSwitchSize;
   variant?: OreSwitchVariant;
+  /**
+   * 4 distinct OreUI switch forms:
+   * - 'stepped' (default): Classic Bedrock taller thumb over recessed | / O track
+   * - 'flush': Sleek flat-rail switch with thumb flush inside border (ideal for dense forms/tables)
+   * - 'labeled': Wide track showing explicit ON / OFF (or custom onLabel/offLabel) text
+   * - 'lever': Tactile dual-half OreUI rocker switch
+   */
+  shape?: OreSwitchShape;
+  onLabel?: string;
+  offLabel?: string;
   label?: string;
   description?: string;
   fullWidth?: boolean;
   /**
-   * Optional left icon badge fused seamlessly to the stepped switch track
-   * (e.g. Chest ON / OFF icon with embedded bottom LED indicator strip!).
+   * Optional left icon badge fused seamlessly to the stepped switch track.
    */
   badge?: React.ReactNode | ((checked: boolean) => React.ReactNode);
-  /** Show 2px LED indicator inside the fused badge bottom lip when ON */
   badgeLed?: boolean;
-  /** Optional icon rendered right inside the thumb cap (e.g. Hardcore Heart on Hardcore toggle!) */
+  /** Optional icon rendered right inside the thumb cap (e.g. Hardcore Heart) */
   thumbIcon?: React.ReactNode | ((checked: boolean) => React.ReactNode);
   hoverStyle?: OreHoverStyle;
   forceHover?: OreHoverStyle;
@@ -42,11 +51,6 @@ export interface OreSwitchProps {
   className?: string;
 }
 
-/**
- * Authentic Minecraft Bedrock OreUI Stepped Toggle Switch.
- * Supports 3 sizes (`sm | md | lg`), 5 semantic variants (`default | hardcore | realms | redstone | gold`),
- * locked state, custom thumb icons, and optional fused left OreBrick icon badge with bottom LED strip.
- */
 export function OreSwitch({
   checked: controlledChecked,
   defaultChecked = false,
@@ -55,6 +59,9 @@ export function OreSwitch({
   locked = false,
   size = 'md',
   variant = 'default',
+  shape = 'stepped',
+  onLabel = 'ON',
+  offLabel = 'OFF',
   label,
   description,
   fullWidth = false,
@@ -79,9 +86,9 @@ export function OreSwitch({
     onChange?.(next);
   };
 
-  const renderedBadge = typeof badge === 'function' ? badge(isChecked) : badge;
+  const renderedBadge = shape === 'stepped' ? (typeof badge === 'function' ? badge(isChecked) : badge) : null;
   const renderedThumbIcon = locked ? (
-    <OreIcon name="lock" size={size === 'sm' ? 10 : size === 'lg' ? 16 : 12} />
+    <OreIcon name="lock" size={size === 'xs' || size === 'sm' ? 10 : size === 'lg' ? 16 : 12} />
   ) : typeof thumbIcon === 'function' ? (
     thumbIcon(isChecked)
   ) : (
@@ -90,55 +97,91 @@ export function OreSwitch({
 
   const ledValue = badgeLed && isChecked ? (VARIANT_LED_COLOR[variant] ?? true) : false;
 
-  const control = (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={isChecked}
-      aria-label={ariaLabel ?? label ?? 'Toggle'}
-      disabled={isDisabled}
-      onClick={toggle}
-      data-ore-hover={hoverStyle}
-      data-force-hover={forceHover}
-      className={[
-        'ore-switch',
-        `ore-switch--${size}`,
-        variant !== 'default' ? `ore-switch--${variant}` : '',
-        renderedBadge ? 'ore-switch--has-badge' : '',
-        className ?? '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      {/* Razor-sharp stepped white silhouette backing layer for H2 / focus-visible */}
-      <span className="ore-switch__contour" aria-hidden="true">
-        {renderedBadge && <span className="ore-switch__contour-badge" />}
-        <span className="ore-switch__contour-track" />
-        <span className="ore-switch__contour-thumb" />
-      </span>
+  const control =
+    shape === 'lever' ? (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={isChecked}
+        aria-label={ariaLabel ?? label ?? 'Toggle'}
+        disabled={isDisabled}
+        onClick={toggle}
+        className={`ore-switch ore-switch--shape-lever${className ? ` ${className}` : ''}`}
+      >
+        <span className="ore-switch__rocker">
+          <span className="ore-switch__rocker-half" data-active={!isChecked ? 'true' : undefined}>
+            {offLabel}
+          </span>
+          <span className="ore-switch__rocker-half ore-switch__rocker-half--on" data-active={isChecked ? 'true' : undefined}>
+            {onLabel}
+          </span>
+        </span>
+      </button>
+    ) : (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={isChecked}
+        aria-label={ariaLabel ?? label ?? 'Toggle'}
+        disabled={isDisabled}
+        onClick={toggle}
+        data-ore-hover={hoverStyle}
+        data-force-hover={forceHover}
+        className={[
+          'ore-switch',
+          `ore-switch--${size}`,
+          shape !== 'stepped' ? `ore-switch--shape-${shape}` : '',
+          variant !== 'default' ? `ore-switch--${variant}` : '',
+          locked ? 'ore-switch--locked' : '',
+          renderedBadge ? 'ore-switch--has-badge' : '',
+          className ?? '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        {shape === 'stepped' && (
+          <span className="ore-switch__contour" aria-hidden="true">
+            {renderedBadge && <span className="ore-switch__contour-badge" />}
+            <span className="ore-switch__contour-track" />
+            <span className="ore-switch__contour-thumb" />
+          </span>
+        )}
 
-      {renderedBadge && (
-        <OreBrick
-          as="span"
-          tone="neutral"
-          lip={size === 'sm' ? 'sm' : size === 'lg' ? 'lg' : 'md'}
-          led={ledValue}
-          className="ore-switch__badge"
-        >
-          {renderedBadge}
-        </OreBrick>
-      )}
+        {renderedBadge && (
+          <OreBrick
+            as="span"
+            tone="neutral"
+            lip={size === 'sm' || size === 'xs' ? 'sm' : size === 'lg' ? 'lg' : 'md'}
+            led={ledValue}
+            className="ore-switch__badge"
+          >
+            {renderedBadge}
+          </OreBrick>
+        )}
 
-      <OreTrack active={isChecked} className="ore-switch__track">
-        <span className="ore-switch__glyph-on" aria-hidden="true" />
-        <span className="ore-switch__glyph-off" aria-hidden="true" />
-        <span className="ore-switch__cast" aria-hidden="true" />
-        <OreThumb ridges={size === 'sm' ? 1 : 2} className="ore-switch__thumb">
-          {renderedThumbIcon}
-        </OreThumb>
-      </OreTrack>
-    </button>
-  );
+        <OreTrack active={isChecked} className="ore-switch__track">
+          {shape === 'labeled' ? (
+            <>
+              <span className="ore-switch__text ore-switch__text--on" aria-hidden="true">
+                {onLabel}
+              </span>
+              <span className="ore-switch__text ore-switch__text--off" aria-hidden="true">
+                {offLabel}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="ore-switch__glyph-on" aria-hidden="true" />
+              <span className="ore-switch__glyph-off" aria-hidden="true" />
+            </>
+          )}
+          <span className="ore-switch__cast" aria-hidden="true" />
+          <OreThumb ridges={size === 'xs' || size === 'sm' ? 1 : 2} className="ore-switch__thumb">
+            {renderedThumbIcon}
+          </OreThumb>
+        </OreTrack>
+      </button>
+    );
 
   if (!label && !description) {
     return control;
@@ -148,7 +191,7 @@ export function OreSwitch({
     <div className={`ore-switch-field${fullWidth ? ' ore-switch-field--full' : ''}`}>
       <div style={{ minWidth: 0 }}>
         {label && (
-          <div style={{ fontSize: size === 'sm' ? 12 : size === 'lg' ? 14 : 13, fontWeight: 600, color: 'var(--ore-ink)' }}>
+          <div style={{ fontSize: size === 'xs' || size === 'sm' ? 12 : size === 'lg' ? 14 : 13, fontWeight: 600, color: 'var(--ore-ink)' }}>
             {label}
           </div>
         )}

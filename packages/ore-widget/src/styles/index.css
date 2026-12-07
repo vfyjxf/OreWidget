@@ -820,6 +820,12 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+.ore-switch--locked:disabled {
+  opacity: 0.78;
+}
+.ore-switch--locked .ore-switch__thumb .ore-thumb__cap {
+  color: var(--ore-ink);
+}
 
 .ore-switch__badge {
   position: relative;
@@ -939,7 +945,59 @@
   transform: translateX(28px);
 }
 
-/* Switch Size Variants: sm (46x30), md (58x40 default), lg (72x48) */
+/* Switch Size Variants: xs (36x22), sm (46x30), md (58x40 default), lg (72x48) */
+.ore-switch--xs {
+  height: 22px;
+}
+.ore-switch--xs .ore-switch__track {
+  width: 36px;
+  height: 20px;
+}
+.ore-switch--xs .ore-switch__thumb {
+  top: -4px;
+  left: -2px;
+  width: 18px;
+  height: 22px;
+}
+.ore-switch--xs .ore-switch__thumb .ore-thumb__lip {
+  height: 3px;
+}
+.ore-switch--xs .ore-switch__thumb .ore-thumb__grip {
+  width: 2px;
+  height: 6px;
+}
+.ore-switch--xs[aria-checked='true'] .ore-switch__thumb {
+  transform: translateX(18px);
+}
+.ore-switch--xs .ore-switch__glyph-on {
+  left: 7px;
+  top: 4px;
+  height: 7px;
+}
+.ore-switch--xs .ore-switch__glyph-off {
+  right: 4px;
+  top: 4px;
+  width: 6px;
+  height: 7px;
+}
+.ore-switch--xs .ore-switch__cast {
+  left: 16px;
+}
+.ore-switch--xs[aria-checked='true'] .ore-switch__cast {
+  left: 14px;
+}
+.ore-switch--xs .ore-switch__contour-track {
+  width: 40px;
+  height: 24px;
+}
+.ore-switch--xs .ore-switch__contour-thumb {
+  width: 22px;
+  height: 26px;
+}
+.ore-switch--xs[aria-checked='true'] .ore-switch__contour-thumb {
+  transform: translateX(18px);
+}
+
 .ore-switch--sm {
   height: 30px;
 }
@@ -1081,6 +1139,226 @@
 }
 .ore-switch--lg[aria-checked='true'] .ore-switch__contour-thumb {
   transform: translateX(34px);
+}
+
+/* Switch Shape 2: Flush (placed AFTER xs/sm/lg so thumb always sits flush inside recessed rail!) */
+.ore-switch--shape-flush {
+  height: 28px;
+  align-items: center;
+}
+.ore-switch--shape-flush .ore-switch__track {
+  width: 54px;
+  height: 28px;
+  box-shadow: inset 0 2px 0 var(--ore-tr-off-top);
+}
+.ore-switch--shape-flush[aria-checked='true'] .ore-switch__track {
+  box-shadow: inset 0 2px 0 var(--ore-tr-on-top);
+}
+.ore-switch--shape-flush .ore-switch__thumb {
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-right: 2px solid var(--ore-ctrl-border);
+}
+.ore-switch--shape-flush[aria-checked='true'] .ore-switch__thumb {
+  transform: translateX(26px);
+  border-right: none;
+  border-left: 2px solid var(--ore-ctrl-border);
+}
+.ore-switch--shape-flush .ore-switch__thumb .ore-thumb__lip {
+  height: 3px;
+}
+.ore-switch--shape-flush .ore-switch__thumb .ore-thumb__grip {
+  height: 8px;
+}
+.ore-switch--shape-flush .ore-switch__glyph-on {
+  top: 50%;
+  left: 11px;
+  height: 10px;
+  transform: translateY(-50%);
+}
+.ore-switch--shape-flush .ore-switch__glyph-off {
+  top: 50%;
+  right: 7px;
+  width: 8px;
+  height: 10px;
+  transform: translateY(-50%);
+}
+.ore-switch--shape-flush .ore-switch__cast {
+  display: none;
+}
+.ore-switch--shape-flush.ore-switch--sm {
+  height: 22px;
+}
+.ore-switch--shape-flush.ore-switch--sm .ore-switch__track {
+  width: 42px;
+  height: 22px;
+}
+.ore-switch--shape-flush.ore-switch--sm .ore-switch__thumb {
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+}
+.ore-switch--shape-flush.ore-switch--sm .ore-switch__thumb .ore-thumb__lip {
+  height: 2px;
+}
+.ore-switch--shape-flush.ore-switch--sm .ore-switch__thumb .ore-thumb__grip {
+  height: 6px;
+}
+.ore-switch--shape-flush.ore-switch--sm[aria-checked='true'] .ore-switch__thumb {
+  transform: translateX(20px);
+}
+.ore-switch--shape-flush.ore-switch--sm .ore-switch__glyph-on {
+  left: 8px;
+  height: 8px;
+}
+.ore-switch--shape-flush.ore-switch--sm .ore-switch__glyph-off {
+  right: 5px;
+  width: 7px;
+  height: 8px;
+}
+.ore-switch--shape-flush.ore-switch--lg {
+  height: 34px;
+}
+.ore-switch--shape-flush.ore-switch--lg .ore-switch__track {
+  width: 68px;
+  height: 34px;
+}
+.ore-switch--shape-flush.ore-switch--lg .ore-switch__thumb {
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+}
+.ore-switch--shape-flush.ore-switch--lg .ore-switch__thumb .ore-thumb__lip {
+  height: 4px;
+}
+.ore-switch--shape-flush.ore-switch--lg .ore-switch__thumb .ore-thumb__grip {
+  height: 10px;
+}
+.ore-switch--shape-flush.ore-switch--lg[aria-checked='true'] .ore-switch__thumb {
+  transform: translateX(34px);
+}
+.ore-switch--shape-flush.ore-switch--lg .ore-switch__glyph-on {
+  left: 14px;
+  height: 12px;
+}
+.ore-switch--shape-flush.ore-switch--lg .ore-switch__glyph-off {
+  right: 9px;
+  width: 10px;
+  height: 12px;
+}
+.ore-switch--shape-flush:focus-visible .ore-switch__track {
+  box-shadow: 0 0 0 2px var(--ore-contour-white);
+}
+
+/* Switch Shape 3: Labeled (wide track so ON/OFF/DAY/NIGHT sit cleanly centered with zero thumb overlap) */
+.ore-switch--shape-labeled {
+  height: 32px;
+  align-items: center;
+}
+.ore-switch--shape-labeled .ore-switch__track {
+  width: 90px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+}
+.ore-switch--shape-labeled .ore-switch__thumb {
+  top: -3px;
+  left: -2px;
+  width: 28px;
+  height: 32px;
+}
+.ore-switch--shape-labeled .ore-switch__thumb .ore-thumb__lip {
+  height: 4px;
+}
+.ore-switch--shape-labeled[aria-checked='true'] .ore-switch__thumb {
+  transform: translateX(60px);
+}
+.ore-switch--shape-labeled .ore-switch__text {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  user-select: none;
+}
+.ore-switch--shape-labeled .ore-switch__text--on {
+  left: 2px;
+  color: #ffffff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+  opacity: 0;
+}
+.ore-switch--shape-labeled[aria-checked='true'] .ore-switch__text--on {
+  opacity: 1;
+}
+.ore-switch--shape-labeled .ore-switch__text--off {
+  right: 2px;
+  color: var(--ore-tr-off-glyph);
+  opacity: 1;
+}
+.ore-switch--shape-labeled[aria-checked='true'] .ore-switch__text--off {
+  opacity: 0;
+}
+.ore-switch--shape-labeled .ore-switch__cast {
+  display: none;
+}
+.ore-switch--shape-labeled:focus-visible .ore-switch__track {
+  box-shadow: 0 0 0 2px var(--ore-contour-white);
+}
+
+/* Switch Shape 4: Lever / Rocker (Minecraft Redstone Rocker Plate) */
+.ore-switch--shape-lever {
+  height: 34px;
+  align-items: center;
+}
+.ore-switch__rocker {
+  display: inline-flex;
+  align-items: stretch;
+  height: 32px;
+  border: 2px solid var(--ore-ctrl-border);
+  background: var(--ore-ctrl-border);
+  overflow: hidden;
+}
+.ore-switch__rocker-half {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--ore-bg-inset);
+  color: var(--ore-muted);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+.ore-switch__rocker-half[data-active='true'] {
+  background: var(--ore-b-neutral-face);
+  color: var(--ore-ink);
+  box-shadow:
+    inset 0 0 0 2px var(--ore-b-neutral-rim),
+    inset 0 -3px 0 var(--ore-b-neutral-lip-mid);
+}
+.ore-switch__rocker-half--on[data-active='true'] {
+  background: var(--ore-b-primary-face);
+  color: #ffffff;
+  box-shadow:
+    inset 0 0 0 2px var(--ore-b-primary-rim),
+    inset 0 -3px 0 var(--ore-b-primary-lip-mid);
+}
+.ore-switch--shape-lever:hover:not(:disabled) .ore-switch__rocker {
+  box-shadow: 0 0 0 2px var(--ore-contour-white);
+}
+.ore-switch--shape-lever:focus-visible .ore-switch__rocker {
+  box-shadow: 0 0 0 2px var(--ore-contour-white);
 }
 
 /* Switch Semantic Track Variants (hardcore crimson, realms purple, redstone, gold) */
@@ -1300,6 +1578,98 @@
 .ore-input-shell[data-error='true'] {
   border-color: var(--ore-danger);
 }
+.ore-input-shell--sm {
+  min-height: 28px;
+  padding: 0 8px;
+}
+.ore-input-shell--sm .ore-input-native {
+  font-size: 12px;
+  padding: 4px 0;
+}
+.ore-input-shell--lg {
+  min-height: 44px;
+  padding: 0 12px;
+}
+.ore-input-shell--lg .ore-input-native {
+  font-size: 14.5px;
+  padding: 10px 0;
+}
+
+.ore-checkbox--sm {
+  width: 18px;
+  height: 18px;
+}
+.ore-checkbox--lg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Form Group Fieldset & Settings Row */
+.ore-fieldset {
+  background: var(--ore-bg-panel);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow:
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    inset 0 -4px 0 var(--ore-panel-bot-sh);
+}
+.ore-fieldset__legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--ore-bg-header);
+  border-bottom: 2px solid var(--ore-panel-bot-sh);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.ore-form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ore-rule);
+}
+.ore-form-row:last-child {
+  border-bottom: none;
+}
+
+/* Dropzone (Resource Pack / .mcworld Upload Well) */
+.ore-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 16px;
+  background: var(--ore-bg-inset);
+  border: 2px dashed var(--ore-rule);
+  box-shadow: inset 0 2px 0 var(--ore-input-top-sh);
+  text-align: center;
+  cursor: pointer;
+}
+.ore-dropzone:hover,
+.ore-dropzone[data-dragging='true'],
+.ore-dropzone:focus-visible {
+  border-color: var(--ore-contour-white);
+  background: var(--ore-bg-header);
+}
+
+/* Keybind Cap Recorder */
+.ore-keybind-listening .ore-brick__cap {
+  animation: ore-keybind-pulse 800ms steps(2) infinite;
+}
+@keyframes ore-keybind-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 2px var(--ore-contour-white);
+  }
+  50% {
+    box-shadow: inset 0 0 0 2px var(--ore-b-primary-rim);
+  }
+}
+
 .ore-input-native {
   flex: 1;
   width: 100%;
@@ -1484,6 +1854,44 @@
 .ore-slider--danger .ore-slider__fill {
   background: var(--ore-b-danger-face);
   box-shadow: inset 0 2px 0 var(--ore-b-danger-rim);
+}
+
+/* Slider Value Readout Pill (crisp high contrast in both Dark & Light modes!) */
+.ore-slider__value {
+  font-weight: 600;
+  background: var(--ore-bg-inset);
+  border: 2px solid var(--ore-outer-frame);
+  color: var(--ore-led-on);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ore-slider--accent .ore-slider__value {
+  color: var(--ore-b-accent-rim);
+}
+.ore-slider--realms .ore-slider__value {
+  color: var(--ore-b-realms-rim);
+}
+.ore-slider--gold .ore-slider__value {
+  color: var(--ore-b-gold-rim);
+}
+.ore-slider--danger .ore-slider__value {
+  color: var(--ore-b-danger-rim);
+}
+[data-ore-mode='light'] .ore-slider__value {
+  background: var(--ore-bg-elevated);
+  color: #1e5a12;
+}
+[data-ore-mode='light'] .ore-slider--accent .ore-slider__value {
+  color: #16487d;
+}
+[data-ore-mode='light'] .ore-slider--realms .ore-slider__value {
+  color: #5a22a8;
+}
+[data-ore-mode='light'] .ore-slider--gold .ore-slider__value {
+  color: #8a5200;
+}
+[data-ore-mode='light'] .ore-slider--danger .ore-slider__value {
+  color: #9b1c20;
 }
 
 /* Discrete Block-Stepped Slider Mode */

@@ -3,12 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import {
   OreButton,
+  OreColorPicker,
   OreIcon,
   OreInventory,
   OreModal,
+  OreNumberInput,
   OreSelect,
   OreSwitch,
   OreTabs,
+  OreTagInput,
   OreThemeProvider,
   createOreTheme,
   useOreTheme,
@@ -145,5 +148,32 @@ describe('@ore-widget/react core library', () => {
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports standalone switch shapes and advanced form controls (NumberInput, TagInput, ColorPicker)', () => {
+    const onNum = vi.fn();
+    const onTag = vi.fn();
+    const onColor = vi.fn();
+    render(
+      <OreThemeProvider>
+        <OreSwitch shape="flush" aria-label="Flush Toggle" />
+        <OreSwitch shape="lever" aria-label="Lever Toggle" />
+        <OreNumberInput label="Ticks" value={20} onChange={onNum} />
+        <OreTagInput label="Tags" defaultTags={['pvp']} onChange={onTag} />
+        <OreColorPicker label="Dye" defaultValue="#3C8527" onChange={onColor} />
+      </OreThemeProvider>
+    );
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Flush Toggle' }));
+    expect(screen.getByRole('switch', { name: 'Flush Toggle' })).toHaveAttribute('aria-checked', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Increment' }));
+    expect(onNum).toHaveBeenCalledWith(21);
+
+    fireEvent.click(screen.getByRole('button', { name: '+ realms' }));
+    expect(onTag).toHaveBeenCalledWith(['pvp', 'realms']);
+
+    fireEvent.click(screen.getByRole('button', { name: /Diamond #2CC7BF/i }));
+    expect(onColor).toHaveBeenCalledWith('#2CC7BF');
   });
 });

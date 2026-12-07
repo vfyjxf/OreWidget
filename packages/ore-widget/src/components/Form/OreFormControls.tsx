@@ -6,7 +6,8 @@ import { useOreSound } from '../../audio/OreSoundProvider';
 /* ==========================================================================
    OreInput & OreTextarea
    ========================================================================== */
-export interface OreInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface OreInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
+  size?: 'sm' | 'md' | 'lg';
   label?: string;
   hint?: string;
   error?: string;
@@ -17,7 +18,7 @@ export interface OreInputProps extends React.InputHTMLAttributes<HTMLInputElemen
 }
 
 export const OreInput = forwardRef<HTMLInputElement, OreInputProps>(function OreInput(
-  { label, hint, error, prefixIcon, suffix, clearable = false, onClear, value, className, id, ...rest },
+  { size = 'md', label, hint, error, prefixIcon, suffix, clearable = false, onClear, value, className, id, ...rest },
   ref
 ) {
   const autoId = useId();
@@ -31,7 +32,10 @@ export const OreInput = forwardRef<HTMLInputElement, OreInputProps>(function Ore
           {label}
         </label>
       )}
-      <div className="ore-input-shell" data-error={error ? 'true' : undefined}>
+      <div
+        className={`ore-input-shell${size !== 'md' ? ` ore-input-shell--${size}` : ''}`}
+        data-error={error ? 'true' : undefined}
+      >
         {prefixIcon && <span style={{ display: 'inline-flex', color: 'var(--ore-muted)' }}>{prefixIcon}</span>}
         <input ref={ref} id={inputId} value={value} className="ore-input-native" {...rest} />
         {clearable && hasValue && (
@@ -105,6 +109,7 @@ export const OreTextarea = forwardRef<HTMLTextAreaElement, OreTextareaProps>(fun
    OreCheckbox
    ========================================================================== */
 export interface OreCheckboxProps {
+  size?: 'sm' | 'md' | 'lg';
   checked?: boolean;
   defaultChecked?: boolean;
   indeterminate?: boolean;
@@ -115,6 +120,7 @@ export interface OreCheckboxProps {
 }
 
 export function OreCheckbox({
+  size = 'md',
   checked: controlled,
   defaultChecked = false,
   indeterminate = false,
@@ -135,6 +141,8 @@ export function OreCheckbox({
     onChange?.(next);
   };
 
+  const glyphSize = size === 'sm' ? 10 : size === 'lg' ? 15 : 12;
+
   return (
     <label className="ore-check-row" data-disabled={disabled ? 'true' : undefined}>
       <button
@@ -143,12 +151,12 @@ export function OreCheckbox({
         aria-checked={indeterminate ? 'mixed' : isChecked}
         disabled={disabled}
         onClick={toggle}
-        className="ore-checkbox"
+        className={`ore-checkbox${size !== 'md' ? ` ore-checkbox--${size}` : ''}`}
       >
         {indeterminate ? (
-          <OreIcon name="minus" size={12} />
+          <OreIcon name="minus" size={glyphSize} />
         ) : isChecked ? (
-          <OreIcon name="check" size={12} />
+          <OreIcon name="check" size={glyphSize} />
         ) : null}
       </button>
       {(label || description) && (
@@ -360,15 +368,10 @@ export function OreSlider({
         <div className="ore-slider__header">
           <span className="ore-field__label">{label}</span>
           <span
+            className="ore-slider__value"
             style={{
               fontSize: size === 'sm' ? 11 : 12,
-              fontWeight: 600,
               padding: size === 'sm' ? '1px 6px' : '2px 8px',
-              background: 'var(--ore-bg-inset)',
-              border: '2px solid var(--ore-outer-frame)',
-              color: tone === 'primary' ? 'var(--ore-led-on)' : BLOCK_TONE_VARS[tone].rim,
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
             }}
           >
             {formatValue(val)}
@@ -523,14 +526,10 @@ export function OreRangeSlider({
         <div className="ore-slider__header">
           <span className="ore-field__label">{label}</span>
           <span
+            className="ore-slider__value"
             style={{
               fontSize: 12,
-              fontWeight: 600,
               padding: '2px 8px',
-              background: 'var(--ore-bg-inset)',
-              border: '2px solid var(--ore-outer-frame)',
-              color: tone === 'primary' ? 'var(--ore-led-on)' : BLOCK_TONE_VARS[tone].rim,
-              whiteSpace: 'nowrap',
             }}
           >
             {formatValue([low, high])}
@@ -686,6 +685,7 @@ export interface OreSelectOption<T extends string = string> {
 }
 
 export interface OreSelectProps<T extends string = string> {
+  size?: 'sm' | 'md' | 'lg';
   options: OreSelectOption<T>[];
   value: T;
   onChange: (value: T) => void;
@@ -695,6 +695,7 @@ export interface OreSelectProps<T extends string = string> {
 }
 
 export function OreSelect<T extends string = string>({
+  size = 'md',
   options,
   value,
   onChange,
@@ -734,6 +735,7 @@ export function OreSelect<T extends string = string>({
         <OreBrick
           as="button"
           tone="neutral"
+          size={size}
           fullWidth
           interactive
           disabled={disabled}

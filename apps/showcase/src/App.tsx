@@ -11,9 +11,14 @@ import {
   OreBrick,
   OreButton,
   OreCheckbox,
+  OreColorPicker,
+  OreCommandInput,
   OreCounterStepper,
   OreDivider,
+  OreDropzone,
+  OreFieldset,
   OreFocusBrackets,
+  OreFormRow,
   OreGrid,
   OreHeaderBar,
   OreHotbar,
@@ -25,10 +30,14 @@ import {
   OreItemSprite,
   OreItemTooltipCard,
   OreJoined,
+  OreKeybindInput,
   OreModal,
+  OreMultiSelect,
+  OreNumberInput,
   OreProgressBar,
   OreRadioGroup,
   OreRangeSlider,
+  OreRating,
   OreSegmentedControl,
   OreSelect,
   OreSlider,
@@ -40,6 +49,7 @@ import {
   OreSurface,
   OreSwitch,
   OreTabs,
+  OreTagInput,
   OreTextarea,
   OreThemeProvider,
   OreTileButton,
@@ -206,6 +216,10 @@ function ShowcaseContent() {
   const [fovStep, setFovStep] = useState(70);
   const [sleepPct, setSleepPct] = useState(50);
   const [selectedTile, setSelectedTile] = useState<'realms' | 'explore' | 'challenge'>('realms');
+  const [tickRate, setTickRate] = useState(20);
+  const [bannerDye, setBannerDye] = useState('#3C8527');
+  const [enabledPacks, setEnabledPacks] = useState<string[]>(['ore-ui', 'classic-sfx']);
+  const [packRating, setPackRating] = useState(4);
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--ore-bg-page)', color: 'var(--ore-ink)' }}>
@@ -551,158 +565,221 @@ function ShowcaseContent() {
               icon: <OreIcon name="wrench" size={20} />,
               content: (
                 <OreSurface variant="panel" padding="lg">
-                  <OreGrid columns="auto-fill" minColumnWidth={420} gap={16} style={{ alignItems: 'start' }}>
-                    <OreWindow title="Sliders (sm / md / lg · Blocks · Steppers · Dual Range)" variant="elevated">
-                      <OreStack gap={14}>
-                        <OreSlider
-                          size="sm"
-                          tone="accent"
-                          label="Compact Audio Slider (SM + Steppers)"
-                          min={0}
-                          max={100}
-                          step={5}
-                          showSteppers
-                          value={masterVol}
-                          onChange={setMasterVol}
-                          formatValue={(v) => `${v}%`}
-                        />
-                        <OreSlider
-                          size="md"
-                          tone="primary"
-                          variant="blocks"
-                          label="Chunk Distance (MD · Discrete Block Steps)"
-                          min={4}
-                          max={32}
-                          step={4}
-                          value={renderDist}
-                          onChange={setRenderDist}
-                          formatValue={(v) => `${v} Chunks`}
-                        />
-                        <OreSlider
-                          size="lg"
-                          tone="gold"
-                          showSteppers
-                          label="Hero FOV Slider (LG · Gold + Steppers)"
-                          min={30}
-                          max={110}
-                          step={5}
-                          value={fovStep}
-                          onChange={setFovStep}
-                          formatValue={(v) => `${v}°`}
-                        />
-                        <OreRangeSlider
-                          size="md"
-                          tone="realms"
-                          label="Diamond Ore Y-Level Range (Dual Thumb)"
-                          min={-64}
-                          max={64}
-                          step={4}
-                          minGap={8}
-                          value={oreDepthRange}
-                          onChange={setOreDepthRange}
-                          formatValue={([a, b]) => `Y ${a} .. ${b}`}
-                        />
-                        <OreDivider />
-                        <OreStack direction="row" gap={16} wrap align="flex-end">
-                          <OreCounterStepper
+                  <OreStack gap={18}>
+                    {/* ROW 1: Diverse Standalone Switch Shapes & Multi-Size Sliders */}
+                    <OreGrid columns="auto-fill" minColumnWidth={420} gap={16} style={{ alignItems: 'start' }}>
+                      <OreFieldset
+                        legend="Standalone Switch Forms (4 Shapes × 4 Sizes — No Forced Icon Badge)"
+                        icon={<OreIcon name="redstone-lamp" size={18} />}
+                      >
+                        <OreFormRow label="XS / SM Stepped" description="36×22px & 46×30px ultra-compact switches">
+                          <OreStack direction="row" gap={12} align="center">
+                            <OreSwitch size="xs" defaultChecked aria-label="XS Switch" />
+                            <OreSwitch size="sm" defaultChecked aria-label="SM Switch" />
+                          </OreStack>
+                        </OreFormRow>
+                        <OreFormRow label="MD / LG Classic Stepped" description="Pure Bedrock stepped switches without icon chrome">
+                          <OreStack direction="row" gap={12} align="center">
+                            <OreSwitch size="md" defaultChecked aria-label="MD Switch" />
+                            <OreSwitch size="lg" variant="gold" defaultChecked aria-label="LG Gold Switch" />
+                          </OreStack>
+                        </OreFormRow>
+                        <OreFormRow label="Flush Inline Rail (SM / MD / LG)" description="Thumb sits flush inside recessed rail — great for dense forms">
+                          <OreStack direction="row" gap={10} align="center">
+                            <OreSwitch shape="flush" size="sm" defaultChecked aria-label="Flush SM" />
+                            <OreSwitch shape="flush" size="md" variant="realms" defaultChecked aria-label="Flush MD" />
+                            <OreSwitch shape="flush" size="lg" variant="redstone" defaultChecked aria-label="Flush LG" />
+                          </OreStack>
+                        </OreFormRow>
+                        <OreFormRow label="Labeled Track Toggle (ON/OFF · DAY/NIGHT)" description="Explicit status label embedded inside the recessed channel">
+                          <OreStack direction="row" gap={10} align="center">
+                            <OreSwitch shape="labeled" defaultChecked aria-label="Labeled ON OFF" />
+                            <OreSwitch shape="labeled" variant="gold" onLabel="DAY" offLabel="NITE" defaultChecked={false} aria-label="Day Night" />
+                          </OreStack>
+                        </OreFormRow>
+                        <OreFormRow label="Rocker Lever & Special States" description="Dual-half rocker · Hardcore heart thumb · Locked padlock">
+                          <OreStack direction="row" gap={10} align="center" wrap>
+                            <OreSwitch shape="lever" defaultChecked onLabel="YES" offLabel="NO" aria-label="Rocker Lever" />
+                            <OreSwitch variant="hardcore" defaultChecked thumbIcon={<OreIcon name="hardcore-heart" size={16} />} aria-label="Hardcore Toggle" />
+                            <OreSwitch locked checked={false} aria-label="Locked Toggle" />
+                          </OreStack>
+                        </OreFormRow>
+                      </OreFieldset>
+
+                      <OreWindow title="Sliders, Dual-Range & Numeric Steppers" variant="elevated">
+                        <OreStack gap={14}>
+                          <OreSlider
                             size="sm"
-                            label="Sleep % (SM)"
+                            tone="accent"
+                            label="Audio Volume (SM + Steppers)"
                             min={0}
                             max={100}
-                            step={10}
-                            suffix="%"
-                            value={sleepPct}
-                            onChange={setSleepPct}
-                          />
-                          <OreCounterStepper
-                            size="md"
-                            label="Respawn Radius (MD)"
-                            min={0}
-                            max={64}
                             step={5}
-                            suffix="m"
-                            defaultValue={10}
+                            showSteppers
+                            value={masterVol}
+                            onChange={setMasterVol}
+                            formatValue={(v) => `${v}%`}
                           />
-                        </OreStack>
-                        <OreDivider />
-                        <OreInput
-                          label="World Seed"
-                          value={worldSeed}
-                          onChange={(e) => setWorldSeed(e.target.value)}
-                          prefixIcon={<OreIcon name="compass" size={16} />}
-                          clearable
-                          onClear={() => setWorldSeed('')}
-                        />
-                        <OreSelect
-                          label="Difficulty"
-                          value={difficulty}
-                          onChange={setDifficulty}
-                          options={[
-                            { value: 'peaceful', label: 'Peaceful', description: 'No hostile mobs, rapid regen' },
-                            { value: 'easy', label: 'Easy', description: 'Reduced mob damage' },
-                            { value: 'normal', label: 'Normal', description: 'Standard Minecraft survival' },
-                            { value: 'hard', label: 'Hard', description: 'Zombies break doors, starvation lethal' },
-                          ]}
-                        />
-                      </OreStack>
-                    </OreWindow>
-
-                    <OreStack gap={16}>
-                      <OreWindow title="Switches (sm / md / lg · 5 Semantic Variants · Locked)" variant="elevated">
-                        <OreStack gap={12}>
-                          <OreSwitch
-                            size="sm"
-                            fullWidth
-                            defaultChecked
-                            label="Compact Switch (SM)"
-                            description="46×30px dense toolbar & inspector toggle"
-                          />
-                          <OreSwitch
+                          <OreSlider
                             size="md"
-                            fullWidth
-                            defaultChecked
-                            label="Chest Sync (MD · Compound Badge)"
-                            description="Fused OreBrick badge + stepped switch track"
-                            badge={(on) => <OreIcon name={on ? 'chest' : 'chest-dim'} size={20} />}
+                            tone="primary"
+                            variant="blocks"
+                            label="Chunk Distance (MD · Discrete Blocks)"
+                            min={4}
+                            max={32}
+                            step={4}
+                            value={renderDist}
+                            onChange={setRenderDist}
+                            formatValue={(v) => `${v} Chunks`}
                           />
-                          <OreSwitch
-                            size="md"
-                            variant="hardcore"
-                            fullWidth
-                            defaultChecked
-                            label="Hardcore Mode (Crimson + Heart Thumb)"
-                            description="Official Bedrock hardcore toggle aesthetic"
-                            thumbIcon={<OreIcon name="hardcore-heart" size={16} />}
-                          />
-                          <OreSwitch
-                            size="md"
-                            variant="realms"
-                            fullWidth
-                            defaultChecked
-                            label="Realms Cloud Sync (Purple Variant)"
-                            badge={(on) => <OreIcon name="nether-portal" size={20} dimmed={!on} />}
-                          />
-                          <OreSwitch
+                          <OreSlider
                             size="lg"
-                            variant="gold"
-                            fullWidth
-                            defaultChecked
-                            label="Hero Marketplace Pass (LG · Gold)"
-                            description="72×48px chunky accessibility / touch switch"
-                            badge={(on) => <OreIcon name="minecoin" size={24} dimmed={!on} />}
+                            tone="gold"
+                            showSteppers
+                            label="Hero FOV (LG · Gold + Steppers)"
+                            min={30}
+                            max={110}
+                            step={5}
+                            value={fovStep}
+                            onChange={setFovStep}
+                            formatValue={(v) => `${v}°`}
                           />
-                          <OreSwitch
+                          <OreRangeSlider
                             size="md"
-                            locked
-                            checked={false}
-                            fullWidth
-                            label="Daylight Cycle (Locked Cheats State)"
-                            description="Disabled with padlock inside thumb"
+                            tone="realms"
+                            label="Diamond Ore Y-Level Range (Dual Thumb)"
+                            min={-64}
+                            max={64}
+                            step={4}
+                            minGap={8}
+                            value={oreDepthRange}
+                            onChange={setOreDepthRange}
+                            formatValue={([a, b]) => `Y ${a} .. ${b}`}
                           />
                           <OreDivider />
-                          <OreStack direction="row" gap={16} wrap>
-                            <OreCheckbox defaultChecked label="Bonus Chest" />
-                            <OreCheckbox indeterminate label="Partial Pack" />
+                          <OreGrid columns={2} gap={10}>
+                            <OreNumberInput
+                              size="sm"
+                              label="Tick Rate (NumberInput SM)"
+                              min={1}
+                              max={200}
+                              value={tickRate}
+                              onChange={setTickRate}
+                              unit="tps"
+                            />
+                            <OreCounterStepper
+                              size="sm"
+                              label="Players Sleeping (Stepper)"
+                              min={0}
+                              max={100}
+                              step={10}
+                              suffix="%"
+                              value={sleepPct}
+                              onChange={setSleepPct}
+                            />
+                          </OreGrid>
+                        </OreStack>
+                      </OreWindow>
+                    </OreGrid>
+
+                    {/* ROW 2: Rich Inputs, Command Console, Tag Input, Multi-Select, Select Sizes */}
+                    <OreGrid columns="auto-fill" minColumnWidth={420} gap={16} style={{ alignItems: 'start' }}>
+                      <OreStack gap={16}>
+                        <OreWindow title="Text, Command Console, Tag Input & Multi-Select" variant="elevated">
+                          <OreStack gap={14}>
+                            <OreCommandInput
+                              label="Command Block Console (Tab / Enter Autocomplete)"
+                              onSubmit={(cmd) =>
+                                toast.push({ variant: 'goal', eyebrow: 'Command Executed', title: cmd, item: 'redstone' })
+                              }
+                            />
+                            <OreGrid columns={3} gap={8}>
+                              <OreInput size="sm" label="Input SM" defaultValue="Small" />
+                              <OreInput size="md" label="Input MD" defaultValue="Medium" />
+                              <OreInput size="lg" label="Input LG" defaultValue="Large" />
+                            </OreGrid>
+                            <OreTagInput label="World Tags (OreTagInput)" />
+                            <OreMultiSelect
+                              label="Active Resource Packs (OreMultiSelect)"
+                              value={enabledPacks}
+                              onChange={setEnabledPacks}
+                              options={[
+                                { value: 'ore-ui', label: 'Bedrock OreUI Core', icon: <OreIcon name="command-block" size={16} /> },
+                                { value: 'classic-sfx', label: 'Classic UI Sounds', icon: <OreIcon name="note-block" size={16} /> },
+                                { value: 'dark-glass', label: 'Deepslate Dark Glass', icon: <OreIcon name="shulker-box" size={16} /> },
+                                { value: 'lush-biomes', label: 'Lush Biomes Sky', icon: <OreIcon name="overworld" size={16} /> },
+                                { value: 'redstone-hud', label: 'Redstone Power HUD', icon: <OreIcon name="redstone-lamp" size={16} /> },
+                              ]}
+                            />
+                            <OreGrid columns={3} gap={8}>
+                              <OreSelect
+                                size="sm"
+                                label="Select SM"
+                                value={difficulty}
+                                onChange={setDifficulty}
+                                options={[
+                                  { value: 'peaceful', label: 'Peaceful' },
+                                  { value: 'easy', label: 'Easy' },
+                                  { value: 'normal', label: 'Normal' },
+                                  { value: 'hard', label: 'Hard' },
+                                ]}
+                              />
+                              <OreSelect
+                                size="md"
+                                label="Select MD"
+                                value={difficulty}
+                                onChange={setDifficulty}
+                                options={[
+                                  { value: 'peaceful', label: 'Peaceful', description: 'No hostile mobs' },
+                                  { value: 'easy', label: 'Easy', description: 'Reduced damage' },
+                                  { value: 'normal', label: 'Normal', description: 'Standard survival' },
+                                  { value: 'hard', label: 'Hard', description: 'Maximum threat' },
+                                ]}
+                              />
+                              <OreSelect
+                                size="lg"
+                                label="Select LG"
+                                value={difficulty}
+                                onChange={setDifficulty}
+                                options={[
+                                  { value: 'peaceful', label: 'Peaceful', description: 'No hostile mobs' },
+                                  { value: 'easy', label: 'Easy', description: 'Reduced damage' },
+                                  { value: 'normal', label: 'Normal', description: 'Standard survival' },
+                                  { value: 'hard', label: 'Hard', description: 'Maximum threat' },
+                                ]}
+                              />
+                            </OreGrid>
+                          </OreStack>
+                        </OreWindow>
+
+                        <OreWindow title="Resource Pack Uploader (OreDropzone)" variant="elevated">
+                          <OreDropzone />
+                        </OreWindow>
+                      </OreStack>
+
+                      {/* Game-Native Pickers: Dye Color Picker, Keybind Recorder, Rating, Checkboxes, Radio */}
+                      <OreWindow title="Minecraft Dye Picker, Ratings & Keybind Recorder" variant="elevated">
+                        <OreStack gap={14}>
+                          <OreColorPicker
+                            label="Banner / Beacon Dye Swatch (16 MC Dyes + Hex)"
+                            value={bannerDye}
+                            onChange={setBannerDye}
+                          />
+                          <OreDivider />
+                          <OreStack direction="row" gap={20} wrap align="center">
+                            <OreRating label="Marketplace Rating" value={packRating} onChange={setPackRating} />
+                            <OreRating label="Difficulty Hearts" icon="heart" size="sm" defaultValue={3} />
+                          </OreStack>
+                          <OreDivider />
+                          <OreStack gap={8}>
+                            <OreKeybindInput label="Open Inventory" description="Click cap & press any key (Backspace unbinds)" defaultValue="E" />
+                            <OreKeybindInput size="sm" label="Sprint / Boost" defaultValue="CTRL + W" />
+                          </OreStack>
+                          <OreDivider />
+                          <OreStack direction="row" gap={14} wrap align="center">
+                            <OreCheckbox size="sm" defaultChecked label="SM" />
+                            <OreCheckbox size="md" defaultChecked label="MD" />
+                            <OreCheckbox size="lg" indeterminate label="LG Mixed" />
                             <OreCheckbox disabled label="Locked" />
                           </OreStack>
                           <OreRadioGroup
@@ -718,25 +795,25 @@ function ShowcaseContent() {
                           />
                         </OreStack>
                       </OreWindow>
+                    </OreGrid>
 
-                      <OreAccordion
-                        title="Experimental Features & Feedback"
-                        subtitle="OreAccordion · OreBanner · OreSpinner · OreTextarea"
-                        icon={<OreIcon name="enchanted-book" size={18} />}
-                      >
-                        <OreStack gap={10}>
-                          <OreBanner tone="warning" title="Achievements Disabled">
-                            Enabling cheats or experiments disables achievements in this world.
-                          </OreBanner>
-                          <OreTextarea label="Server MOTD" defaultValue="Welcome to OreWidget SMP!" rows={2} />
-                          <OreStack direction="row" gap={12} align="center">
-                            <OreSpinner />
-                            <span style={{ fontSize: 12.5, color: 'var(--ore-muted)' }}>Syncing chunks with Realm...</span>
-                          </OreStack>
+                    <OreAccordion
+                      title="Feedback Banners, Textarea & Loading Indicator"
+                      subtitle="OreAccordion · OreBanner · OreTextarea · OreSpinner"
+                      icon={<OreIcon name="enchanted-book" size={18} />}
+                    >
+                      <OreStack gap={10}>
+                        <OreBanner tone="warning" title="Achievements Disabled">
+                          Enabling cheats or experiments disables achievements in this world.
+                        </OreBanner>
+                        <OreTextarea label="Server MOTD" defaultValue="Welcome to OreWidget SMP!" rows={2} />
+                        <OreStack direction="row" gap={12} align="center">
+                          <OreSpinner />
+                          <span style={{ fontSize: 12.5, color: 'var(--ore-muted)' }}>Syncing chunks with Realm...</span>
                         </OreStack>
-                      </OreAccordion>
-                    </OreStack>
-                  </OreGrid>
+                      </OreStack>
+                    </OreAccordion>
+                  </OreStack>
                 </OreSurface>
               ),
             },

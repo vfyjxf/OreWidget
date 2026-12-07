@@ -91,7 +91,39 @@ export type {
 } from './components/Button/OreButton';
 
 export { OreSwitch } from './components/Form/OreSwitch';
-export type { OreSwitchProps, OreSwitchSize, OreSwitchVariant } from './components/Form/OreSwitch';
+export type {
+  OreSwitchProps,
+  OreSwitchShape,
+  OreSwitchSize,
+  OreSwitchVariant,
+} from './components/Form/OreSwitch';
+
+export {
+  MINECRAFT_DYE_SWATCHES,
+  OreColorPicker,
+  OreCommandInput,
+  OreDropzone,
+  OreFieldset,
+  OreFormRow,
+  OreKeybindInput,
+  OreMultiSelect,
+  OreNumberInput,
+  OreRating,
+  OreTagInput,
+} from './components/Form/OreAdvancedForms';
+export type {
+  OreColorPickerProps,
+  OreCommandInputProps,
+  OreDropzoneProps,
+  OreFieldsetProps,
+  OreFormRowProps,
+  OreKeybindInputProps,
+  OreMultiSelectOption,
+  OreMultiSelectProps,
+  OreNumberInputProps,
+  OreRatingProps,
+  OreTagInputProps,
+} from './components/Form/OreAdvancedForms';
 
 export {
   OreCheckbox,
