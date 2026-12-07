@@ -28,16 +28,18 @@ import { InventoryAndHudTab } from './tabs/InventoryAndHudTab';
 import { CompositionsTab } from './tabs/CompositionsTab';
 import { IconsAndAssetsTab } from './tabs/IconsAndAssetsTab';
 import { ORE_ITEM_SPRITE_ASSETS } from './components/OreItemSprite';
+import { I18nProvider, useI18n } from './i18n';
 
 function ShowcaseContent() {
   const { themeId, setTheme, hoverStyle, setHoverStyle, fontMode, setFontMode, motion, setMotion } = useOreTheme();
+  const { locale, setLocale, bi } = useI18n();
   const sound = useOreSound();
   const toast = useOreToast();
 
   const [activeTab, setActiveTab] = useState('base');
   const [modalOpen, setModalOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [worldName, setWorldName] = useState('Aether Peaks Survival');
+  const [worldName, setWorldName] = useState('Survival World');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -52,25 +54,34 @@ function ShowcaseContent() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--ore-bg-page)', color: 'var(--ore-ink)' }}>
-      {/* Top Sticky OreUI Chrome Header */}
       <div style={{ position: 'sticky', top: 0, zIndex: 40 }}>
         <OreHeaderBar
           title="OreWidget"
-          subtitle="Bedrock OreUI · 68 Components"
+          subtitle={bi('Minecraft OreUI 组件库', 'Minecraft OreUI Components')}
           left={<OreIcon name="chest" size={24} />}
           right={
             <>
               <OreSegmentedControl
-                aria-label="Theme Mode"
-                value={themeId as 'ore-dark' | 'ore-light'}
-                onChange={(v) => setTheme(v)}
+                aria-label={bi('语言', 'Language')}
+                value={locale}
+                onChange={setLocale}
+                activeTone="gold"
                 options={[
-                  { value: 'ore-dark', label: 'Dark', icon: <OreIcon name="sunset" size={16} /> },
-                  { value: 'ore-light', label: 'Light', icon: <OreIcon name="sun" size={16} /> },
+                  { value: 'zh', label: '中文' },
+                  { value: 'en', label: 'EN' },
                 ]}
               />
               <OreSegmentedControl
-                aria-label="Hover Style"
+                aria-label={bi('主题', 'Theme')}
+                value={themeId as 'ore-dark' | 'ore-light'}
+                onChange={(v) => setTheme(v)}
+                options={[
+                  { value: 'ore-dark', label: bi('暗色', 'Dark'), icon: <OreIcon name="sunset" size={16} /> },
+                  { value: 'ore-light', label: bi('亮色', 'Light'), icon: <OreIcon name="sun" size={16} /> },
+                ]}
+              />
+              <OreSegmentedControl
+                aria-label={bi('悬停样式', 'Hover Style')}
                 value={hoverStyle}
                 onChange={(v) => setHoverStyle(v)}
                 activeTone="accent"
@@ -82,13 +93,13 @@ function ShowcaseContent() {
                 ]}
               />
               <OreSegmentedControl
-                aria-label="Motion Style"
+                aria-label={bi('动效', 'Motion')}
                 value={motion}
                 onChange={(v) => setMotion(v)}
                 activeTone="realms"
                 options={[
-                  { value: 'pixel', label: 'Pixel' },
-                  { value: 'smooth', label: 'Smooth' },
+                  { value: 'smooth', label: bi('平滑', 'Smooth') },
+                  { value: 'pixel', label: bi('像素', 'Pixel') },
                 ]}
               />
               <OreButton
@@ -104,46 +115,30 @@ function ShowcaseContent() {
                 tone="neutral"
                 onClick={() => setFontMode(fontMode === 'ui' ? 'pixel' : 'ui')}
               >
-                {fontMode === 'pixel' ? 'Pixel Font' : 'Clean UI'}
+                {fontMode === 'pixel' ? bi('像素字体', 'Pixel Font') : bi('常规字体', 'UI Font')}
               </OreButton>
               <OreIconButton
                 size="sm"
                 tone="neutral"
                 led={sound.enabled}
-                aria-label={sound.enabled ? 'Mute UI Sounds' : 'Enable UI Sounds'}
+                aria-label={sound.enabled ? bi('关闭音效', 'Mute') : bi('开启音效', 'Sound')}
                 icon={<OreIcon name={sound.enabled ? 'volume-on' : 'volume-off'} size={14} />}
                 onClick={() => sound.setEnabled(!sound.enabled)}
               />
-              <OreButton
-                size="sm"
-                tone="primary"
-                iconLeft={<OreIcon name="sparkle" size={14} />}
-                onClick={() =>
-                  toast.push({
-                    variant: 'task',
-                    title: 'Diamonds!',
-                    iconSrc: ORE_ITEM_SPRITE_ASSETS['diamond'],
-                  })
-                }
-              >
-                Advancement
-              </OreButton>
             </>
           }
         />
       </div>
 
-      {/* Hero Panorama Banner */}
       <OreBackground pattern="panorama" dim={0.35} vignette>
-        <div style={{ maxWidth: 1180, margin: '0 auto', padding: '26px 20px' }}>
+        <div style={{ maxWidth: 1180, margin: '0 auto', padding: '24px 20px' }}>
           <OreStack direction="row" justify="space-between" align="center" wrap gap={16}>
-            <div style={{ maxWidth: 650 }}>
+            <div style={{ maxWidth: 640 }}>
               <OreStack direction="row" gap={8} wrap style={{ marginBottom: 10 }}>
-                <OreBadge tone="primary">Bedrock OreUI</OreBadge>
-                <OreBadge tone="accent">68 Components</OreBadge>
-                <OreBadge tone="neutral">Dark + Light Themes</OreBadge>
-                <OreBadge tone="epic">H1–H4 Hover Modes</OreBadge>
-                <OreBadge tone="warning">Motion: {motion === 'smooth' ? 'Smooth' : 'Pixel'}</OreBadge>
+                <OreBadge tone="primary">OreUI</OreBadge>
+                <OreBadge tone="accent">{bi('68 个组件', '68 Components')}</OreBadge>
+                <OreBadge tone="neutral">{themeId === 'ore-dark' ? bi('暗色主题', 'Dark') : bi('亮色主题', 'Light')}</OreBadge>
+                <OreBadge tone="warning">{motion === 'smooth' ? bi('平滑动效', 'Smooth') : bi('像素动效', 'Pixel')}</OreBadge>
               </OreStack>
               <h1
                 style={{
@@ -154,7 +149,7 @@ function ShowcaseContent() {
                   textShadow: '0 2px 0 rgba(0,0,0,0.65)',
                 }}
               >
-                OreWidget Component Library
+                OreWidget
               </h1>
               <p
                 style={{
@@ -164,7 +159,10 @@ function ShowcaseContent() {
                   textShadow: '0 1px 0 rgba(0,0,0,0.6)',
                 }}
               >
-                完整展示 L1 原子原语、按钮、全系表单控件、反馈与浮层、背包 HUD、实装界面组合与官方像素资源库，支持自由组合扩展。
+                {bi(
+                  '基于 React 与 TypeScript 的 Minecraft Bedrock OreUI 组件库示例。',
+                  'Minecraft Bedrock OreUI component library for React & TypeScript.'
+                )}
               </p>
             </div>
 
@@ -176,24 +174,23 @@ function ShowcaseContent() {
                 onClick={() =>
                   toast.push({
                     variant: 'task',
-                    eyebrow: 'WORLD LOADED',
+                    eyebrow: bi('已载入世界', 'World Loaded'),
                     title: worldName,
-                    description: 'Spawned in Overworld · Survival',
+                    description: bi('主世界 · 生存模式', 'Overworld · Survival'),
                     iconSrc: ORE_ITEM_SPRITE_ASSETS['grass-block'],
                   })
                 }
               >
-                PLAY WORLD
+                {bi('进入世界', 'Play World')}
               </OreButton>
               <OreButton tone="stone" size="lg" onClick={() => setModalOpen(true)}>
-                Open Dialog
+                {bi('打开弹窗', 'Open Dialog')}
               </OreButton>
             </OreStack>
           </OreStack>
         </div>
       </OreBackground>
 
-      {/* Main Content 6-Tab Full Gallery */}
       <main style={{ maxWidth: 1180, margin: '0 auto', padding: '20px 20px 56px' }}>
         <OreTabs
           activeId={activeTab}
@@ -201,37 +198,37 @@ function ShowcaseContent() {
           items={[
             {
               id: 'base',
-              label: 'Base & Buttons',
+              label: bi('基础与按钮', 'Base & Buttons'),
               icon: <OreIcon name="command-block" size={18} />,
               content: <BaseAndButtonsTab onOpenModal={() => setModalOpen(true)} />,
             },
             {
               id: 'controls',
-              label: 'Forms',
+              label: bi('表单控件', 'Forms'),
               icon: <OreIcon name="wrench" size={18} />,
               content: <ControlsAndFormsTab />,
             },
             {
               id: 'data',
-              label: 'Data & Menus',
+              label: bi('数据与侧栏', 'Data & Sidebar'),
               icon: <OreIcon name="ui-storage" size={18} />,
               content: <DataAndMenusTab onOpenPalette={() => setPaletteOpen(true)} />,
             },
             {
               id: 'feedback',
-              label: 'Feedback & Nav',
+              label: bi('反馈与导航', 'Feedback & Nav'),
               icon: <OreIcon name="ui-bell" size={18} />,
               content: <FeedbackAndNavTab />,
             },
             {
               id: 'inventory',
-              label: 'Inventory & HUD',
+              label: bi('背包与 HUD', 'Inventory & HUD'),
               icon: <OreIcon name="chest" size={18} />,
               content: <InventoryAndHudTab />,
             },
             {
               id: 'compositions',
-              label: 'Compositions',
+              label: bi('界面示例', 'Compositions'),
               icon: <OreIcon name="overworld" size={18} />,
               content: (
                 <CompositionsTab
@@ -243,7 +240,7 @@ function ShowcaseContent() {
             },
             {
               id: 'assets',
-              label: 'Icons & Assets',
+              label: bi('图标与贴图', 'Icons & Assets'),
               icon: <OreIcon name="enchanted-book" size={18} />,
               content: <IconsAndAssetsTab />,
             },
@@ -251,17 +248,15 @@ function ShowcaseContent() {
         />
       </main>
 
-      {/* Global World Backup Modal */}
       <OreModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title="World Settings Backup"
-        subtitle="OreModal composed from OreWindow + OreBanner + OreButton"
+        title={bi('世界备份', 'World Backup')}
         icon={<OreIcon name="chest" size={20} />}
         footer={
           <>
             <OreButton tone="neutral" onClick={() => setModalOpen(false)}>
-              Cancel
+              {bi('取消', 'Cancel')}
             </OreButton>
             <OreButton
               tone="primary"
@@ -269,77 +264,87 @@ function ShowcaseContent() {
                 setModalOpen(false);
                 toast.push({
                   variant: 'goal',
-                  eyebrow: 'BACKUP SAVED',
+                  eyebrow: bi('备份完成', 'Backup Saved'),
                   title: worldName,
-                  description: 'Exported .mcworld snapshot safely',
+                  description: bi('已导出 .mcworld 文件', 'Exported .mcworld snapshot'),
                   iconSrc: ORE_ITEM_SPRITE_ASSETS['oak-chest'],
                 });
               }}
             >
-              Export World
+              {bi('导出存档', 'Export')}
             </OreButton>
           </>
         }
       >
         <OreStack gap={12}>
           <OreBanner tone="info">
-            Exporting creates a clean snapshot of your terrain chunks, player inventory, and behavior packs.
+            {bi('导出包含区块、背包与资源包配置。', 'Exports chunks, inventory, and pack settings.')}
           </OreBanner>
-          <OreSwitch fullWidth defaultChecked label="Include Resource Packs" />
-          <OreSwitch fullWidth label="Compress NBT Regions" />
+          <OreSwitch fullWidth defaultChecked label={bi('包含资源包', 'Include Resource Packs')} />
+          <OreSwitch fullWidth label={bi('压缩区块数据', 'Compress Region Data')} />
         </OreStack>
       </OreModal>
-      {/* Global Command Palette (⌘K) */}
+
       <OreCommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
+        placeholder={bi('搜索页面或操作...', 'Search pages or actions...')}
         items={[
           {
             id: 'nav-data',
-            label: 'Go to Data & Menus',
-            description: 'Table, StatCard, TreeView, Drawer, DropdownMenu, Stepper',
-            group: 'Navigate',
+            label: bi('前往：数据与侧栏', 'Go to: Data & Sidebar'),
+            group: bi('导航', 'Navigate'),
             icon: <OreIcon name="ui-storage" size={16} />,
             onSelect: () => setActiveTab('data'),
           },
           {
             id: 'nav-inv',
-            label: 'Go to Inventory & HUD',
-            description: 'Survival Inventory, 3×3 Crafting, Chat, Scoreboard, Servers',
-            group: 'Navigate',
+            label: bi('前往：背包与 HUD', 'Go to: Inventory & HUD'),
+            group: bi('导航', 'Navigate'),
             icon: <OreIcon name="chest" size={16} />,
             onSelect: () => setActiveTab('inventory'),
           },
           {
+            id: 'toggle-lang',
+            label: locale === 'zh' ? 'Switch Language to English' : '切换语言为中文',
+            group: bi('偏好', 'Preferences'),
+            icon: <OreIcon name="language" size={16} />,
+            shortcut: 'L',
+            onSelect: () => setLocale(locale === 'zh' ? 'en' : 'zh'),
+          },
+          {
             id: 'toggle-theme',
-            label: `Switch to ${themeId === 'ore-dark' ? 'Light' : 'Dark'} Theme`,
-            description: 'Toggle between OreUI Dark & OreUI Light presets',
-            group: 'Theme',
+            label: themeId === 'ore-dark' ? bi('切换至亮色主题', 'Switch to Light Theme') : bi('切换至暗色主题', 'Switch to Dark Theme'),
+            group: bi('偏好', 'Preferences'),
             icon: <OreIcon name={themeId === 'ore-dark' ? 'sun' : 'sunset'} size={16} />,
             shortcut: 'T',
             onSelect: () => setTheme(themeId === 'ore-dark' ? 'ore-light' : 'ore-dark'),
           },
           {
             id: 'toggle-motion',
-            label: `Switch Motion to ${motion === 'pixel' ? 'Modern Smooth' : 'Retro Pixel'}`,
-            description: 'Toggle between stepped pixel frames and fluid cubic-bezier spring motion',
-            group: 'Motion',
+            label: motion === 'smooth' ? bi('切换至像素动效', 'Switch to Pixel Motion') : bi('切换至平滑动效', 'Switch to Smooth Motion'),
+            group: bi('偏好', 'Preferences'),
             icon: <OreIcon name="ui-trending" size={16} />,
             shortcut: 'M',
             onSelect: () => setMotion(motion === 'pixel' ? 'smooth' : 'pixel'),
           },
           {
             id: 'push-toast',
-            label: 'Trigger Challenge Advancement Toast',
-            description: 'Test official 9-slice Minecraft advancement toast',
-            group: 'Action',
+            label: bi('触发成就提示', 'Trigger Toast'),
+            group: bi('操作', 'Actions'),
             icon: <OreIcon name="challenge" size={16} />,
-            onSelect: () => toast.push({ variant: 'challenge', title: 'Cover Me in Debris', iconSrc: ORE_ITEM_SPRITE_ASSETS['netherite-pickaxe'] }),
+            onSelect: () =>
+              toast.push({
+                variant: 'challenge',
+                eyebrow: bi('挑战完成', 'Challenge Complete'),
+                title: bi('残骸覆身', 'Cover Me in Debris'),
+                iconSrc: ORE_ITEM_SPRITE_ASSETS['netherite-pickaxe'],
+              }),
           },
           {
             id: 'open-backup',
-            label: 'Open World Backup Dialog',
-            group: 'Action',
+            label: bi('打开备份弹窗', 'Open Backup Dialog'),
+            group: bi('操作', 'Actions'),
             icon: <OreIcon name="ui-backup" size={16} />,
             onSelect: () => setModalOpen(true),
           },
@@ -351,12 +356,14 @@ function ShowcaseContent() {
 
 export function App() {
   return (
-    <OreSoundProvider defaultEnabled={false}>
-      <OreThemeProvider defaultTheme="ore-dark" defaultHoverStyle="lift">
-        <OreToastProvider>
-          <ShowcaseContent />
-        </OreToastProvider>
-      </OreThemeProvider>
-    </OreSoundProvider>
+    <I18nProvider defaultLocale="zh">
+      <OreSoundProvider defaultEnabled={false}>
+        <OreThemeProvider defaultTheme="ore-dark" defaultHoverStyle="lift" defaultMotion="smooth">
+          <OreToastProvider>
+            <ShowcaseContent />
+          </OreToastProvider>
+        </OreThemeProvider>
+      </OreSoundProvider>
+    </I18nProvider>
   );
 }

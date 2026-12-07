@@ -27,10 +27,11 @@ import {
   OreWindow,
   useOreToast,
 } from '@ore-widget/react';
-
 import { ORE_ITEM_SPRITE_ASSETS } from '../components/OreItemSprite';
+import { useI18n } from '../i18n';
 
 export function ControlsAndFormsTab() {
+  const { bi } = useI18n();
   const toast = useOreToast();
   const [masterVol, setMasterVol] = useState(80);
   const [renderDist, setRenderDist] = useState(16);
@@ -49,72 +50,75 @@ export function ControlsAndFormsTab() {
   const [packRating, setPackRating] = useState(4);
   const [searchSeed, setSearchSeed] = useState('-48291044312');
 
+  const difficultyOptions = [
+    { value: 'peaceful' as const, label: bi('和平', 'Peaceful'), description: bi('无敌对生物', 'No hostile mobs') },
+    { value: 'easy' as const, label: bi('简单', 'Easy'), description: bi('较低伤害', 'Reduced damage') },
+    { value: 'normal' as const, label: bi('普通', 'Normal'), description: bi('标准难度', 'Standard') },
+    { value: 'hard' as const, label: bi('困难', 'Hard'), description: bi('最高伤害', 'Maximum threat') },
+  ];
+
   return (
     <OreSurface variant="panel" padding="lg">
       <OreStack gap={18}>
-        {/* ROW 1: Complete Switch Variants (4 Shapes × 4 Sizes × 5 Track Tones + Optional Badge) & Sliders */}
         <OreGrid columns="auto-fill" minColumnWidth={420} gap={16} style={{ alignItems: 'start' }}>
-          <OreFieldset
-            legend="OreSwitch — 4 Shapes × 4 Sizes × 5 Track Variants"
-            icon={<OreIcon name="redstone-lamp" size={18} />}
-          >
-            <OreFormRow label="XS / SM Stepped" description="36×22px & 46×30px ultra-compact switches">
+          <OreFieldset legend={bi('开关 (OreSwitch)', 'Switches (OreSwitch)')} icon={<OreIcon name="redstone-lamp" size={18} />}>
+            <OreFormRow label={bi('紧凑尺寸', 'Compact')} description="XS / SM">
               <OreStack direction="row" gap={12} align="center">
-                <OreSwitch size="xs" defaultChecked aria-label="XS Switch" />
-                <OreSwitch size="sm" defaultChecked aria-label="SM Switch" />
+                <OreSwitch size="xs" defaultChecked aria-label="XS" />
+                <OreSwitch size="sm" defaultChecked aria-label="SM" />
               </OreStack>
             </OreFormRow>
-            <OreFormRow label="MD / LG Classic Stepped" description="Pure Bedrock stepped switches without icon chrome">
+            <OreFormRow label={bi('标准与大号', 'Standard & Large')} description="MD / LG">
               <OreStack direction="row" gap={12} align="center">
-                <OreSwitch size="md" defaultChecked aria-label="MD Switch" />
-                <OreSwitch size="lg" variant="gold" defaultChecked aria-label="LG Gold Switch" />
+                <OreSwitch size="md" defaultChecked aria-label="MD" />
+                <OreSwitch size="lg" variant="gold" defaultChecked aria-label="LG" />
               </OreStack>
             </OreFormRow>
-            <OreFormRow label="Flush Inline Rail (SM / MD / LG)" description="Thumb sits flush inside recessed rail — great for dense forms">
+            <OreFormRow label={bi('平轨样式', 'Flush')} description="SM / MD / LG">
               <OreStack direction="row" gap={10} align="center">
                 <OreSwitch shape="flush" size="sm" defaultChecked aria-label="Flush SM" />
                 <OreSwitch shape="flush" size="md" variant="realms" defaultChecked aria-label="Flush MD" />
                 <OreSwitch shape="flush" size="lg" variant="redstone" defaultChecked aria-label="Flush LG" />
               </OreStack>
             </OreFormRow>
-            <OreFormRow label="Labeled Track Toggle (ON/OFF · DAY/NITE)" description="Explicit status label embedded inside the recessed channel">
+            <OreFormRow label={bi('带标签轨道', 'Labeled')} description="ON / OFF">
               <OreStack direction="row" gap={10} align="center">
-                <OreSwitch shape="labeled" defaultChecked aria-label="Labeled ON OFF" />
-                <OreSwitch shape="labeled" variant="gold" onLabel="DAY" offLabel="NITE" defaultChecked={false} aria-label="Day Night" />
+                <OreSwitch shape="labeled" defaultChecked aria-label="Labeled" />
+                <OreSwitch shape="labeled" variant="gold" onLabel={bi('昼', 'DAY')} offLabel={bi('夜', 'NITE')} defaultChecked={false} aria-label="Day Night" />
               </OreStack>
             </OreFormRow>
-            <OreFormRow label="Rocker Lever & Special States" description="Dual-half rocker · Hardcore heart thumb · Locked padlock">
+            <OreFormRow label={bi('翘板与特殊状态', 'Rocker & States')} description={bi('翘板 / 极限 / 锁定', 'Lever / Hardcore / Locked')}>
               <OreStack direction="row" gap={10} align="center" wrap>
-                <OreSwitch shape="lever" defaultChecked onLabel="YES" offLabel="NO" aria-label="Rocker Lever" />
-                <OreSwitch variant="hardcore" defaultChecked thumbIcon={<OreIcon name="hardcore-heart" size={16} />} aria-label="Hardcore Toggle" />
-                <OreSwitch locked checked={false} aria-label="Locked Toggle" />
+                <OreSwitch shape="lever" defaultChecked onLabel={bi('是', 'YES')} offLabel={bi('否', 'NO')} aria-label="Lever" />
+                <OreSwitch variant="hardcore" defaultChecked thumbIcon={<OreIcon name="hardcore-heart" size={16} />} aria-label="Hardcore" />
+                <OreSwitch locked checked={false} aria-label="Locked" />
               </OreStack>
             </OreFormRow>
-            <OreFormRow label="Optional Compound Badge Composition" description="Stepped switch optionally fused with an OreBrick badge + LED">
+            <OreFormRow label={bi('徽章组合', 'Badge')} description={bi('图标砖块 + 开关', 'Icon brick + switch')}>
               <OreStack direction="row" gap={10} align="center" wrap>
                 <OreSwitch
                   size="sm"
                   defaultChecked
-                  aria-label="Compound Chest Sync"
+                  aria-label="Chest Switch"
                   badge={(on) => <OreIcon name={on ? 'chest' : 'chest-dim'} size={16} />}
                 />
                 <OreSwitch
                   size="md"
                   variant="realms"
                   defaultChecked
-                  aria-label="Compound Realms Sync"
+                  aria-label="Realms Switch"
                   badge={<OreIcon name="nether-portal" size={18} />}
                 />
               </OreStack>
             </OreFormRow>
           </OreFieldset>
 
-          <OreWindow title="OreSlider · OreRangeSlider · OreNumberInput · OreCounterStepper" variant="elevated">
+          <OreWindow title={bi('滑块与数值', 'Sliders & Numbers')} variant="elevated">
             <OreStack gap={13}>
               <OreSlider
                 size="sm"
                 tone="accent"
-                label="Audio Volume (SM · Accent + Steppers)"
+                label={bi('主音量', 'Master Volume')}
                 min={0}
                 max={100}
                 step={5}
@@ -127,19 +131,19 @@ export function ControlsAndFormsTab() {
                 size="md"
                 tone="primary"
                 variant="blocks"
-                label="Chunk Distance (MD · Primary Discrete Blocks)"
+                label={bi('渲染距离', 'Render Distance')}
                 min={4}
                 max={32}
                 step={4}
                 value={renderDist}
                 onChange={setRenderDist}
-                formatValue={(v) => `${v} Chunks`}
+                formatValue={(v) => bi(`${v} 区块`, `${v} Chunks`)}
               />
               <OreSlider
                 size="lg"
                 tone="gold"
                 showSteppers
-                label="Hero FOV (LG · Gold + Steppers)"
+                label={bi('视野范围', 'FOV')}
                 min={30}
                 max={110}
                 step={5}
@@ -150,19 +154,19 @@ export function ControlsAndFormsTab() {
               <OreSlider
                 size="sm"
                 tone="danger"
-                label="TNT Blast Cap (SM · Danger Tone)"
+                label={bi('爆炸半径上限', 'Blast Limit')}
                 min={0}
                 max={100}
                 step={10}
                 value={dangerLimit}
                 onChange={setDangerLimit}
-                formatValue={(v) => `${v} Blocks`}
+                formatValue={(v) => bi(`${v} 格`, `${v} Blocks`)}
               />
               <OreGrid columns={2} gap={10}>
                 <OreRangeSlider
                   size="sm"
                   tone="realms"
-                  label="Diamond Ore Y-Level"
+                  label={bi('矿石高度范围', 'Ore Y-Range')}
                   min={-64}
                   max={64}
                   step={4}
@@ -174,7 +178,7 @@ export function ControlsAndFormsTab() {
                 <OreRangeSlider
                   size="sm"
                   tone="primary"
-                  label="Mob Spawn Radius"
+                  label={bi('刷新半径', 'Spawn Radius')}
                   min={0}
                   max={128}
                   step={8}
@@ -186,203 +190,123 @@ export function ControlsAndFormsTab() {
               </OreGrid>
               <OreDivider />
               <OreGrid columns={3} gap={8}>
-                <OreNumberInput
-                  size="sm"
-                  label="Tick Rate (SM)"
-                  min={1}
-                  max={200}
-                  value={tickRate}
-                  onChange={setTickRate}
-                  unit="tps"
-                />
-                <OreNumberInput
-                  size="md"
-                  label="Max Mobs (MD)"
-                  min={10}
-                  max={500}
-                  step={8}
-                  value={maxEntities}
-                  onChange={setMaxEntities}
-                  unit="mob"
-                />
-                <OreCounterStepper
-                  size="sm"
-                  label="Players Sleep"
-                  min={0}
-                  max={100}
-                  step={10}
-                  suffix="%"
-                  value={sleepPct}
-                  onChange={setSleepPct}
-                />
+                <OreNumberInput size="sm" label={bi('刻速率', 'Tick Rate')} min={1} max={200} value={tickRate} onChange={setTickRate} unit="tps" />
+                <OreNumberInput size="md" label={bi('实体上限', 'Max Mobs')} min={10} max={500} step={8} value={maxEntities} onChange={setMaxEntities} />
+                <OreCounterStepper size="sm" label={bi('跳过夜晚比例', 'Sleep %')} min={0} max={100} step={10} suffix="%" value={sleepPct} onChange={setSleepPct} />
               </OreGrid>
             </OreStack>
           </OreWindow>
         </OreGrid>
 
-        {/* ROW 2: Rich Inputs, Command Console, Tag Input, Multi-Select, Select Sizes, Textarea & Dropzone */}
         <OreGrid columns="auto-fill" minColumnWidth={420} gap={16} style={{ alignItems: 'start' }}>
           <OreStack gap={16}>
-            <OreWindow title="OreCommandInput · OreInput (States & Sizes) · OreTagInput · OreMultiSelect" variant="elevated">
+            <OreWindow title={bi('输入框与选择器', 'Inputs & Selects')} variant="elevated">
               <OreStack gap={14}>
                 <OreCommandInput
-                  label="Command Block Console (Tab / Enter Autocomplete)"
+                  label={bi('指令输入', 'Command Input')}
                   onSubmit={(cmd) =>
-                    toast.push({ variant: 'goal', eyebrow: 'Command Executed', title: cmd, iconSrc: ORE_ITEM_SPRITE_ASSETS['redstone'] })
+                    toast.push({ variant: 'goal', eyebrow: bi('已执行', 'Executed'), title: cmd, iconSrc: ORE_ITEM_SPRITE_ASSETS['redstone'] })
                   }
                 />
                 <OreGrid columns={3} gap={8}>
-                  <OreInput size="sm" label="Input SM" defaultValue="Small" />
-                  <OreInput size="md" label="Input MD" defaultValue="Medium" />
-                  <OreInput size="lg" label="Input LG" defaultValue="Large" />
+                  <OreInput size="sm" label="SM" defaultValue={bi('小号', 'Small')} />
+                  <OreInput size="md" label="MD" defaultValue={bi('中号', 'Medium')} />
+                  <OreInput size="lg" label="LG" defaultValue={bi('大号', 'Large')} />
                 </OreGrid>
                 <OreGrid columns={2} gap={8}>
                   <OreInput
-                    label="Clearable + Prefix"
+                    label={bi('世界种子', 'World Seed')}
                     prefixIcon={<OreIcon name="compass" size={16} />}
                     value={searchSeed}
                     onChange={(e) => setSearchSeed(e.target.value)}
                     clearable
                     onClear={() => setSearchSeed('')}
-                    hint="Negative or alphanumeric world seed"
+                    hint={bi('数字或文本种子', 'Numeric or text seed')}
                   />
                   <OreInput
-                    label="Validation Error State"
-                    defaultValue="invalid port: 99999"
-                    error="Port must be between 1024 and 65535"
+                    label={bi('端口校验', 'Port Validation')}
+                    defaultValue="99999"
+                    error={bi('端口需在 1024–65535 之间', 'Port must be 1024–65535')}
                   />
                 </OreGrid>
-                <OreTagInput label="World Tags (OreTagInput)" />
+                <OreTagInput label={bi('标签输入', 'Tags')} />
                 <OreMultiSelect
-                  label="Active Resource Packs (OreMultiSelect)"
+                  label={bi('已启用资源包', 'Resource Packs')}
                   value={enabledPacks}
                   onChange={setEnabledPacks}
                   options={[
-                    { value: 'ore-ui', label: 'Bedrock OreUI Core', icon: <OreIcon name="command-block" size={16} /> },
-                    { value: 'classic-sfx', label: 'Classic UI Sounds', icon: <OreIcon name="note-block" size={16} /> },
-                    { value: 'dark-glass', label: 'Deepslate Dark Glass', icon: <OreIcon name="shulker-box" size={16} /> },
-                    { value: 'lush-biomes', label: 'Lush Biomes Sky', icon: <OreIcon name="overworld" size={16} /> },
-                    { value: 'redstone-hud', label: 'Redstone Power HUD', icon: <OreIcon name="redstone-lamp" size={16} /> },
+                    { value: 'ore-ui', label: 'OreUI Core', icon: <OreIcon name="command-block" size={16} /> },
+                    { value: 'classic-sfx', label: bi('经典音效', 'Classic SFX'), icon: <OreIcon name="note-block" size={16} /> },
+                    { value: 'dark-glass', label: bi('深板岩玻璃', 'Dark Glass'), icon: <OreIcon name="shulker-box" size={16} /> },
+                    { value: 'lush-biomes', label: bi('茂盛天空', 'Lush Sky'), icon: <OreIcon name="overworld" size={16} /> },
                   ]}
                 />
                 <OreGrid columns={3} gap={8}>
-                  <OreSelect
-                    size="sm"
-                    label="Select SM"
-                    value={difficulty}
-                    onChange={setDifficulty}
-                    options={[
-                      { value: 'peaceful', label: 'Peaceful' },
-                      { value: 'easy', label: 'Easy' },
-                      { value: 'normal', label: 'Normal' },
-                      { value: 'hard', label: 'Hard' },
-                    ]}
-                  />
-                  <OreSelect
-                    size="md"
-                    label="Select MD"
-                    value={difficulty}
-                    onChange={setDifficulty}
-                    options={[
-                      { value: 'peaceful', label: 'Peaceful', description: 'No hostile mobs' },
-                      { value: 'easy', label: 'Easy', description: 'Reduced damage' },
-                      { value: 'normal', label: 'Normal', description: 'Standard survival' },
-                      { value: 'hard', label: 'Hard', description: 'Maximum threat' },
-                    ]}
-                  />
-                  <OreSelect
-                    size="lg"
-                    label="Select LG"
-                    value={difficulty}
-                    onChange={setDifficulty}
-                    options={[
-                      { value: 'peaceful', label: 'Peaceful', description: 'No hostile mobs' },
-                      { value: 'easy', label: 'Easy', description: 'Reduced damage' },
-                      { value: 'normal', label: 'Normal', description: 'Standard survival' },
-                      { value: 'hard', label: 'Hard', description: 'Maximum threat' },
-                    ]}
-                  />
+                  <OreSelect size="sm" label={bi('难度 SM', 'Select SM')} value={difficulty} onChange={setDifficulty} options={difficultyOptions.map(({ value, label }) => ({ value, label }))} />
+                  <OreSelect size="md" label={bi('难度 MD', 'Select MD')} value={difficulty} onChange={setDifficulty} options={difficultyOptions} />
+                  <OreSelect size="lg" label={bi('难度 LG', 'Select LG')} value={difficulty} onChange={setDifficulty} options={difficultyOptions} />
                 </OreGrid>
               </OreStack>
             </OreWindow>
 
-            <OreWindow title="OreTextarea & OreDropzone (Pack Uploader)" variant="elevated">
+            <OreWindow title={bi('多行文本与上传区', 'Textarea & Dropzone')} variant="elevated">
               <OreStack gap={12}>
                 <OreGrid columns={2} gap={10}>
-                  <OreTextarea
-                    label="Server MOTD"
-                    defaultValue="Welcome to OreWidget SMP!"
-                    hint="Shown in server browser"
-                    rows={2}
-                  />
-                  <OreTextarea
-                    label="JSON Manifest Error"
-                    defaultValue='{"format_version": 2'
-                    error="Unexpected end of JSON input"
-                    rows={2}
-                  />
+                  <OreTextarea label={bi('服务器标语', 'Server MOTD')} defaultValue={bi('欢迎来到生存服务器', 'Welcome to Survival SMP')} rows={2} />
+                  <OreTextarea label={bi('配置校验', 'JSON Check')} defaultValue='{"format_version": 2' error={bi('JSON 格式错误', 'Invalid JSON')} rows={2} />
                 </OreGrid>
                 <OreDropzone />
               </OreStack>
             </OreWindow>
           </OreStack>
 
-          {/* Right Column: Game-Native Pickers, Checkboxes, BOTH Radio Variants */}
-          <OreWindow title="OreColorPicker · OreRating · OreKeybindInput · OreCheckbox · OreRadioGroup" variant="elevated">
+          <OreWindow title={bi('拾色、评分、快捷键与勾选', 'Pickers, Keybind & Checks')} variant="elevated">
             <OreStack gap={14}>
-              <OreColorPicker
-                label="Banner / Beacon Dye Swatch (16 Official MC Dyes + Hex)"
-                value={bannerDye}
-                onChange={setBannerDye}
-              />
+              <OreColorPicker label={bi('染料拾色器', 'Dye Color Picker')} value={bannerDye} onChange={setBannerDye} />
               <OreDivider />
               <OreStack direction="row" gap={18} wrap align="center">
-                <OreRating label="Star Rating (MD)" value={packRating} onChange={setPackRating} />
-                <OreRating label="Hearts (SM)" icon="heart" size="sm" defaultValue={3} />
-                <OreRating label="Hero Stars (LG)" size="lg" defaultValue={5} />
+                <OreRating label={bi('星级', 'Stars')} value={packRating} onChange={setPackRating} />
+                <OreRating label={bi('心形', 'Hearts')} icon="heart" size="sm" defaultValue={3} />
+                <OreRating label={bi('大号', 'Large')} size="lg" defaultValue={5} />
               </OreStack>
               <OreDivider />
               <OreStack gap={8}>
-                <OreKeybindInput label="Open Inventory (MD)" description="Click cap & press any key (Backspace unbinds)" defaultValue="E" />
-                <OreKeybindInput size="sm" label="Sprint / Boost (SM)" defaultValue="CTRL + W" />
+                <OreKeybindInput label={bi('打开背包', 'Open Inventory')} description={bi('点击后按任意键录入', 'Click and press a key')} defaultValue="E" />
+                <OreKeybindInput size="sm" label={bi('疾跑', 'Sprint')} defaultValue="CTRL + W" />
               </OreStack>
               <OreDivider />
               <div>
-                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 8 }}>
-                  OreCheckbox (SM · MD · LG Indeterminate · Unchecked · Disabled)
-                </div>
+                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 8 }}>{bi('复选框', 'Checkbox')}</div>
                 <OreStack direction="row" gap={14} wrap align="center">
                   <OreCheckbox size="sm" defaultChecked label="SM" />
                   <OreCheckbox size="md" defaultChecked label="MD" />
-                  <OreCheckbox size="lg" indeterminate label="LG Mixed" />
-                  <OreCheckbox label="Off" />
-                  <OreCheckbox disabled label="Locked" />
+                  <OreCheckbox size="lg" indeterminate label={bi('半选', 'Mixed')} />
+                  <OreCheckbox label={bi('未选', 'Off')} />
+                  <OreCheckbox disabled label={bi('禁用', 'Disabled')} />
                 </OreStack>
               </div>
               <OreDivider />
-              {/* RadioGroup Variant 1: Classic List */}
               <OreRadioGroup
-                label="Chat Visibility (List Variant)"
+                label={bi('聊天显示', 'Chat Visibility')}
                 variant="list"
                 value={chatFilter}
                 onChange={setChatFilter}
                 options={[
-                  { value: 'all', label: 'Shown (All Players)', description: 'Receive global chat & system messages' },
-                  { value: 'friends', label: 'Friends & Party Only', description: 'Hide messages from non-friends' },
-                  { value: 'muted', label: 'Hidden (Commands Only)', description: 'Mute all player chat' },
+                  { value: 'all', label: bi('全部显示', 'All Players'), description: bi('显示玩家聊天与系统通知', 'Chat and system messages') },
+                  { value: 'friends', label: bi('仅好友', 'Friends Only'), description: bi('屏蔽陌生人消息', 'Hide non-friend messages') },
+                  { value: 'muted', label: bi('隐藏', 'Hidden'), description: bi('仅保留指令输出', 'Commands only') },
                 ]}
               />
-              {/* RadioGroup Variant 2: Cards */}
               <OreRadioGroup
-                label="World Type (Card Variant)"
+                label={bi('世界类型', 'World Type')}
                 variant="cards"
                 direction="horizontal"
                 value={worldType}
                 onChange={setWorldType}
                 options={[
-                  { value: 'infinite', label: 'Infinite', description: 'Endless biomes', icon: <OreIcon name="overworld" size={20} /> },
-                  { value: 'flat', label: 'Flat', description: 'Redstone sandbox', icon: <OreIcon name="construction" size={20} /> },
-                  { value: 'old', label: 'Classic', description: '256×256 border', icon: <OreIcon name="compass" size={20} /> },
+                  { value: 'infinite', label: bi('无限', 'Infinite'), description: bi('标准地形', 'Standard'), icon: <OreIcon name="overworld" size={20} /> },
+                  { value: 'flat', label: bi('超平坦', 'Flat'), description: bi('测试建造', 'Sandbox'), icon: <OreIcon name="construction" size={20} /> },
+                  { value: 'old', label: bi('有限', 'Classic'), description: '256×256', icon: <OreIcon name="compass" size={20} /> },
                 ]}
               />
             </OreStack>

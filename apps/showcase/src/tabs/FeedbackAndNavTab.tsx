@@ -14,6 +14,7 @@ import {
   OreItemTooltipCard,
   OreModal,
   OreProgressBar,
+  OreSegmentedControl,
   OreSlider,
   OreSpinner,
   OreStack,
@@ -26,80 +27,68 @@ import {
   OreWindow,
   useOreToast,
 } from '@ore-widget/react';
-import type { OreBadgeTone, OreItemRarity } from '@ore-widget/react';
+import type { OreBadgeTone, OreItemRarity, OreToastSurface } from '@ore-widget/react';
 import { ORE_ITEM_SPRITE_ASSETS } from '../components/OreItemSprite';
-
-const BADGE_TONES: { tone: OreBadgeTone; label: string; icon?: 'sparkle' | 'warning' | 'minecoin' | 'nether-portal' }[] = [
-  { tone: 'neutral', label: 'Neutral · v1.21' },
-  { tone: 'primary', label: 'Primary · Online' },
-  { tone: 'accent', label: 'Accent · Beta' },
-  { tone: 'warning', label: 'Warning · Cheats', icon: 'warning' },
-  { tone: 'danger', label: 'Danger · Hardcore' },
-  { tone: 'epic', label: 'Epic · Realms Plus', icon: 'nether-portal' },
-];
-
-const RARITY_DEMOS: { rarity: OreItemRarity; title: string; enchantments?: string[]; stats?: string[]; lore?: string[] }[] = [
-  { rarity: 'common', title: 'Cobblestone', stats: ['Blast Resistance 6'], lore: ['Abundant overworld stone'] },
-  { rarity: 'uncommon', title: 'Enchanted Book', enchantments: ['Mending I'], lore: ['Apply on an Anvil'] },
-  { rarity: 'rare', title: 'Diamond Sword', enchantments: ['Sharpness V', 'Unbreaking III'], stats: ['+10 Attack Damage'] },
-  { rarity: 'epic', title: 'Netherite Pickaxe', enchantments: ['Efficiency V', 'Fortune III'], stats: ['Fireproof Netherite'] },
-];
+import { useI18n } from '../i18n';
 
 export function FeedbackAndNavTab() {
+  const { bi } = useI18n();
   const toast = useOreToast();
   const [liveProgress, setLiveProgress] = useState(72);
+  const [toastSurface, setToastSurface] = useState<OreToastSurface>('ore');
   const [modalKind, setModalKind] = useState<'none' | 'export' | 'danger' | 'quick'>('none');
   const [deleteConfirm, setDeleteConfirm] = useState('');
-  const [crumbPath, setCrumbPath] = useState<string[]>(['Play', 'Realms', 'Aether SMP', 'World Backups']);
+  const [crumbPath, setCrumbPath] = useState<string[]>(['Play', 'Realms', 'Survival', 'Backups']);
+
+  const badgeTones: { tone: OreBadgeTone; label: string; icon?: 'warning' | 'nether-portal' }[] = [
+    { tone: 'neutral', label: 'v1.21' },
+    { tone: 'primary', label: bi('在线', 'Online') },
+    { tone: 'accent', label: 'Beta' },
+    { tone: 'warning', label: bi('作弊', 'Cheats'), icon: 'warning' },
+    { tone: 'danger', label: bi('极限', 'Hardcore') },
+    { tone: 'epic', label: 'Realms', icon: 'nether-portal' },
+  ];
+
+  const rarityDemos: { rarity: OreItemRarity; title: string; enchantments?: string[]; stats?: string[]; lore?: string[] }[] = [
+    { rarity: 'common', title: bi('圆石', 'Cobblestone'), stats: [bi('爆炸抗性 6', 'Blast Resistance 6')] },
+    { rarity: 'uncommon', title: bi('附魔书', 'Enchanted Book'), enchantments: [bi('经验修补 I', 'Mending I')] },
+    { rarity: 'rare', title: bi('钻石剑', 'Diamond Sword'), enchantments: [bi('锋利 V', 'Sharpness V')], stats: [bi('+10 攻击伤害', '+10 Attack Damage')] },
+    { rarity: 'epic', title: bi('下界合金镐', 'Netherite Pickaxe'), enchantments: [bi('效率 V', 'Efficiency V'), bi('时运 III', 'Fortune III')] },
+  ];
 
   return (
     <OreSurface variant="panel" padding="lg">
       <OreStack gap={18}>
-        {/* ROW 1: Native Advancement Toasts (4 Variants) & Modal Composition Patterns (3) */}
         <OreGrid columns="auto-fill" minColumnWidth={420} gap={16} style={{ alignItems: 'start' }}>
           <OreWindow
-            title="OreToast — All 4 Native Mojang Advancement Variants"
-            subtitle="官方 160×32 9-slice 像素框 (task / goal / challenge / recipe)"
-            icon={<OreIcon name="enchanted-book" size={18} />}
+            title={bi('通知提示 (OreToast)', 'Toast (OreToast)')}
+            icon={<OreIcon name="enchanted-book" size={16} />}
             variant="elevated"
+            headerRight={
+              <OreSegmentedControl
+                aria-label={bi('通知样式', 'Toast Style')}
+                value={toastSurface}
+                onChange={setToastSurface}
+                options={[
+                  { value: 'ore', label: 'OreUI' },
+                  { value: 'classic', label: bi('经典', 'Classic') },
+                ]}
+              />
+            }
           >
             <OreStack gap={12}>
               <OreGrid columns={2} gap={8}>
-                <OreButton
-                  tone="primary"
-                  iconLeft={<OreIcon name="sparkle" size={14} />}
-                  onClick={() =>
-                    toast.push({ variant: 'task', title: 'Diamonds!', iconSrc: ORE_ITEM_SPRITE_ASSETS['diamond'] })
-                  }
-                >
-                  Task (Yellow)
+                <OreButton tone="primary" iconLeft={<OreIcon name="sparkle" size={16} />} onClick={() => toast.push({ surface: toastSurface, variant: 'task', eyebrow: bi('成就达成', 'Advancement'), title: bi('钻石！', 'Diamonds!'), iconSrc: ORE_ITEM_SPRITE_ASSETS['diamond'] })}>
+                  Task
                 </OreButton>
-                <OreButton
-                  tone="accent"
-                  iconLeft={<OreIcon name="compass" size={14} />}
-                  onClick={() =>
-                    toast.push({ variant: 'goal', title: 'Into the Nether', iconSrc: ORE_ITEM_SPRITE_ASSETS['ender-pearl'] })
-                  }
-                >
-                  Goal (Cyan)
+                <OreButton tone="accent" iconLeft={<OreIcon name="compass" size={16} />} onClick={() => toast.push({ surface: toastSurface, variant: 'goal', eyebrow: bi('目标达成', 'Goal'), title: bi('深入下界', 'Into the Nether'), iconSrc: ORE_ITEM_SPRITE_ASSETS['ender-pearl'] })}>
+                  Goal
                 </OreButton>
-                <OreButton
-                  tone="realms"
-                  iconLeft={<OreIcon name="challenge" size={14} />}
-                  onClick={() =>
-                    toast.push({ variant: 'challenge', title: 'Cover Me in Debris', iconSrc: ORE_ITEM_SPRITE_ASSETS['netherite-pickaxe'] })
-                  }
-                >
-                  Challenge (Magenta)
+                <OreButton tone="realms" iconLeft={<OreIcon name="challenge" size={16} />} onClick={() => toast.push({ surface: toastSurface, variant: 'challenge', eyebrow: bi('挑战完成', 'Challenge'), title: bi('残骸覆身', 'Cover Me in Debris'), iconSrc: ORE_ITEM_SPRITE_ASSETS['netherite-pickaxe'] })}>
+                  Challenge
                 </OreButton>
-                <OreButton
-                  tone="stone"
-                  iconLeft={<OreIcon name="crafting-table" size={14} />}
-                  onClick={() =>
-                    toast.push({ variant: 'recipe', title: 'Check your recipe book', iconSrc: ORE_ITEM_SPRITE_ASSETS['crafting-table'] })
-                  }
-                >
-                  Recipe (White)
+                <OreButton tone="stone" iconLeft={<OreIcon name="crafting-table" size={16} />} onClick={() => toast.push({ surface: toastSurface, variant: 'recipe', eyebrow: bi('新配方', 'Recipe'), title: bi('已解锁工作台', 'Crafting Table Unlocked'), iconSrc: ORE_ITEM_SPRITE_ASSETS['crafting-table'] })}>
+                  Recipe
                 </OreButton>
               </OreGrid>
               <OreButton
@@ -107,36 +96,23 @@ export function FeedbackAndNavTab() {
                 fullWidth
                 iconLeft={<OreIcon name="minecoin" size={16} />}
                 onClick={() => {
-                  toast.push({ variant: 'task', title: 'Getting an Upgrade', iconSrc: ORE_ITEM_SPRITE_ASSETS['iron-ingot'] });
-                  toast.push({ variant: 'goal', title: 'Sky is the Limit', iconSrc: ORE_ITEM_SPRITE_ASSETS['emerald'] });
-                  toast.push({ variant: 'challenge', title: 'Uneasy Alliance', iconSrc: ORE_ITEM_SPRITE_ASSETS['golden-apple'] });
-                  toast.push({ variant: 'recipe', title: 'Redstone Repeater', iconSrc: ORE_ITEM_SPRITE_ASSETS['redstone'] });
+                  toast.push({ surface: toastSurface, variant: 'task', eyebrow: bi('成就达成', 'Advancement'), title: bi('获得升级', 'Getting an Upgrade'), iconSrc: ORE_ITEM_SPRITE_ASSETS['iron-ingot'] });
+                  toast.push({ surface: toastSurface, variant: 'goal', eyebrow: bi('目标达成', 'Goal'), title: bi('天空才是极限', 'Sky is the Limit'), iconSrc: ORE_ITEM_SPRITE_ASSETS['emerald'] });
                 }}
               >
-                Fire All 4 Toasts (Stack Demo)
+                {bi('连续触发', 'Stack Demo')}
               </OreButton>
             </OreStack>
           </OreWindow>
 
-          <OreWindow
-            title="OreModal — 3 Real-World Dialog Compositions"
-            subtitle="ESC 关闭 · 背景遮罩 · OreWindow 头部/底部操作区"
-            icon={<OreIcon name="chest" size={18} />}
-            variant="elevated"
-          >
+          <OreWindow title={bi('模态框与加载指示器', 'Modal & Spinner')} icon={<OreIcon name="chest" size={18} />} variant="elevated">
             <OreStack gap={10}>
               <OreGrid columns={3} gap={8}>
-                <OreButton tone="primary" onClick={() => setModalKind('export')}>
-                  Backup Dialog
-                </OreButton>
-                <OreButton tone="danger" iconLeft={<OreIcon name="trash" size={13} />} onClick={() => setModalKind('danger')}>
-                  Delete Confirm
-                </OreButton>
-                <OreButton tone="realms" onClick={() => setModalKind('quick')}>
-                  Quick Picker
-                </OreButton>
+                <OreButton tone="primary" onClick={() => setModalKind('export')}>{bi('备份弹窗', 'Backup')}</OreButton>
+                <OreButton tone="danger" iconLeft={<OreIcon name="trash" size={13} />} onClick={() => setModalKind('danger')}>{bi('危险确认', 'Delete')}</OreButton>
+                <OreButton tone="realms" onClick={() => setModalKind('quick')}>{bi('快捷选择', 'Picker')}</OreButton>
               </OreGrid>
-              <OreDivider label="OreSpinner Sizes (12px · 16px · 24px · 32px)" />
+              <OreDivider label="OreSpinner" />
               <OreSurface variant="well" padding="md">
                 <OreStack direction="row" gap={20} align="center" justify="space-between" wrap>
                   <OreStack direction="row" gap={14} align="center">
@@ -146,7 +122,7 @@ export function FeedbackAndNavTab() {
                     <OreSpinner size={32} />
                   </OreStack>
                   <span style={{ fontSize: 12, color: 'var(--ore-muted)' }}>
-                    4-Block Pixel Spinner · Syncing chunks...
+                    {bi('同步中...', 'Syncing...')}
                   </span>
                 </OreStack>
               </OreSurface>
@@ -154,62 +130,46 @@ export function FeedbackAndNavTab() {
           </OreWindow>
         </OreGrid>
 
-        {/* ROW 2: OreBanner All 4 Tones + OreBadge All 6 Tones */}
         <OreGrid columns="auto-fill" minColumnWidth={420} gap={16} style={{ alignItems: 'start' }}>
-          <OreWindow title="OreBanner — All 4 Semantic Tones + Inline Action" variant="elevated">
+          <OreWindow title={bi('提示横幅 (OreBanner)', 'Banners (OreBanner)')} variant="elevated">
             <OreStack gap={10}>
-              <OreBanner tone="info" title="Bedrock Edition 1.21.50 Ready">
-                Cross-platform multiplayer is enabled on this Realm.
+              <OreBanner tone="info" title={bi('版本就绪', 'Version Ready')}>
+                {bi('当前存档支持跨平台联机。', 'Cross-platform play is enabled.')}
               </OreBanner>
-              <OreBanner
-                tone="success"
-                title="World Backup Verified"
-                action={<OreButton size="xs" tone="primary">Restore</OreButton>}
-              >
-                Snapshot saved cleanly (142.8 MB · SHA-256 matched).
+              <OreBanner tone="success" title={bi('备份完成', 'Backup Verified')} action={<OreButton size="xs" tone="primary">{bi('恢复', 'Restore')}</OreButton>}>
+                {bi('快照已校验通过（142.8 MB）。', 'Snapshot verified (142.8 MB).')}
               </OreBanner>
-              <OreBanner tone="warning" title="Achievements Disabled">
-                Enabling cheats or experimental toggles disables achievements permanently.
+              <OreBanner tone="warning" title={bi('成就已关闭', 'Achievements Disabled')}>
+                {bi('启用作弊后无法获得成就。', 'Enabling cheats disables achievements.')}
               </OreBanner>
-              <OreBanner
-                tone="danger"
-                title="Hardcore World Deletion"
-                action={<OreButton size="xs" tone="danger">Force Wipe</OreButton>}
-              >
-                Deleting this save cannot be undone once confirmed.
+              <OreBanner tone="danger" title={bi('删除存档', 'Delete World')} action={<OreButton size="xs" tone="danger">{bi('删除', 'Wipe')}</OreButton>}>
+                {bi('此操作无法撤销。', 'This action cannot be undone.')}
               </OreBanner>
             </OreStack>
           </OreWindow>
 
-          <OreWindow title="OreBadge (6 Tones) & OreProgressBar (4 Tones + Smooth/Segmented)" variant="elevated">
+          <OreWindow title={bi('徽章与进度条', 'Badges & Progress')} variant="elevated">
             <OreStack gap={14}>
-              <div>
-                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 8 }}>OreBadge Tones &amp; Icon Combinations</div>
-                <OreStack direction="row" gap={8} wrap>
-                  {BADGE_TONES.map((b) => (
-                    <OreBadge
-                      key={b.tone}
-                      tone={b.tone}
-                      icon={b.icon ? <OreIcon name={b.icon} size={13} /> : undefined}
-                    >
-                      {b.label}
-                    </OreBadge>
-                  ))}
-                </OreStack>
-              </div>
+              <OreStack direction="row" gap={8} wrap>
+                {badgeTones.map((b) => (
+                  <OreBadge key={b.tone} tone={b.tone} icon={b.icon ? <OreIcon name={b.icon} size={14} /> : undefined}>
+                    {b.label}
+                  </OreBadge>
+                ))}
+              </OreStack>
 
-              <OreDivider label="OreProgressBar — Official OreUI Bars + In-Game XP & Boss Bars" />
+              <OreDivider label="OreProgressBar" />
 
               <OreStack gap={12}>
-                <OreProgressBar label="OreUI Download (Official 4-Sided Rim)" rightText={`${liveProgress}%`} value={liveProgress} tone="accent" />
-                <OreProgressBar label="OreUI Storage Health (10 Discrete Blocks)" rightText={`${Math.round(liveProgress / 10)}/10 Blocks`} value={liveProgress} tone="health" segments={10} />
-                <OreProgressBar label="OreUI World Sync (Emerald)" rightText={`${liveProgress}%`} value={liveProgress} tone="primary" />
-                <OreProgressBar label="In-Game XP Bar (3-Band Lime · 18 Nubs)" rightText={`${liveProgress}%`} value={liveProgress} tone="xp" />
-                <OreProgressBar label="Wither" value={liveProgress} tone="boss" segments={12} />
+                <OreProgressBar label={bi('下载进度', 'Download')} rightText={`${liveProgress}%`} value={liveProgress} tone="accent" />
+                <OreProgressBar label={bi('存储分段', 'Storage')} rightText={`${Math.round(liveProgress / 10)}/10`} value={liveProgress} tone="health" segments={10} />
+                <OreProgressBar label={bi('世界同步', 'Sync')} rightText={`${liveProgress}%`} value={liveProgress} tone="primary" />
+                <OreProgressBar label={bi('经验条', 'XP')} rightText={`${liveProgress}%`} value={liveProgress} tone="xp" />
+                <OreProgressBar label={bi('凋灵', 'Wither')} value={liveProgress} tone="boss" segments={12} />
                 <OreSlider
                   size="md"
                   tone="primary"
-                  label="Adjust All Progress Bars (Chunky OreUI Slider)"
+                  label={bi('调整进度', 'Value')}
                   min={0}
                   max={100}
                   step={4}
@@ -222,41 +182,36 @@ export function FeedbackAndNavTab() {
           </OreWindow>
         </OreGrid>
 
-        {/* ROW 3: OreTooltip & OreItemTooltipCard (ore vs classic × 4 rarities × 3 placements) */}
-        <OreWindow
-          title="OreTooltip & OreItemTooltipCard — Official OreUI vs Classic Purple × 4 Rarities × 3 Placements"
-          variant="elevated"
-        >
+        <OreWindow title={bi('提示框 (OreTooltip)', 'Tooltips (OreTooltip)')} variant="elevated">
           <OreStack gap={14}>
             <OreStack direction="row" gap={10} wrap align="center">
-              <span style={{ fontSize: 12, color: 'var(--ore-muted)' }}>Interactive Hover Placements:</span>
-              <OreTooltip content="Top-anchored OreUI tooltip with pixel caret" variant="ore" placement="top">
-                <OreButton size="sm" tone="neutral">Hover · Top (OreUI)</OreButton>
+              <OreTooltip content={bi('上方提示框', 'Top tooltip')} variant="ore" placement="top">
+                <OreButton size="sm" tone="neutral">{bi('上方 · OreUI', 'Top · OreUI')}</OreButton>
               </OreTooltip>
-              <OreTooltip content="Bottom-anchored Classic purple tooltip" variant="classic" placement="bottom">
-                <OreButton size="sm" tone="realms">Hover · Bottom (Classic)</OreButton>
+              <OreTooltip content={bi('经典紫边提示框', 'Classic tooltip')} variant="classic" placement="bottom">
+                <OreButton size="sm" tone="realms">{bi('下方 · 经典', 'Bottom · Classic')}</OreButton>
               </OreTooltip>
               <OreTooltip
                 variant="ore"
                 placement="cursor"
                 content={{
-                  title: 'Enchanted Golden Apple',
+                  title: bi('附魔金苹果', 'Enchanted Golden Apple'),
                   rarity: 'epic',
-                  enchantments: ['Absorption IV (2:00)', 'Regeneration II (0:20)'],
-                  stats: ['Fire Resistance I'],
+                  enchantments: [bi('伤害吸收 IV (2:00)', 'Absorption IV (2:00)')],
+                  stats: [bi('防火 I', 'Fire Resistance I')],
                 }}
               >
                 <OreButton size="sm" tone="gold" iconLeft={<OreIcon name="minecoin" size={14} />}>
-                  Hover · Cursor Follow
+                  {bi('跟随鼠标', 'Cursor Follow')}
                 </OreButton>
               </OreTooltip>
             </OreStack>
 
             <OreGrid columns="auto-fill" minColumnWidth={230} gap={12}>
-              {RARITY_DEMOS.map((item, idx) => (
+              {rarityDemos.map((item, idx) => (
                 <OreSurface key={item.rarity} variant="well" padding="md" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <div style={{ fontSize: 11, color: 'var(--ore-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
-                    {idx % 2 === 0 ? 'variant="ore"' : 'variant="classic"'} · rarity="{item.rarity}"
+                    {idx % 2 === 0 ? 'ore' : 'classic'} · {item.rarity}
                   </div>
                   <OreItemTooltipCard
                     variant={idx % 2 === 0 ? 'ore' : 'classic'}
@@ -272,12 +227,10 @@ export function FeedbackAndNavTab() {
           </OreStack>
         </OreWindow>
 
-        {/* ROW 4: Navigation Primitives — OreTabs (with Badge & Disabled), OreAccordion, OreBreadcrumb, Embedded OreHeaderBar & OreWindow Variants */}
         <OreGrid columns="auto-fill" minColumnWidth={420} gap={16} style={{ alignItems: 'start' }}>
-          <OreWindow title="OreTabs (Badges + Disabled) · OreBreadcrumb · Embedded OreHeaderBar" variant="elevated">
+          <OreWindow title={bi('面包屑、标签页与顶栏', 'Breadcrumb, Tabs & Header')} variant="elevated">
             <OreStack gap={14}>
               <div>
-                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>OreBreadcrumb (Click any node to navigate)</div>
                 <OreBreadcrumb
                   items={crumbPath.map((label, idx) => ({
                     label,
@@ -285,13 +238,8 @@ export function FeedbackAndNavTab() {
                   }))}
                 />
                 {crumbPath.length < 4 && (
-                  <OreButton
-                    size="xs"
-                    tone="ghost"
-                    style={{ marginTop: 6 }}
-                    onClick={() => setCrumbPath(['Play', 'Realms', 'Aether SMP', 'World Backups'])}
-                  >
-                    Reset Path
+                  <OreButton size="xs" tone="ghost" style={{ marginTop: 6 }} onClick={() => setCrumbPath(['Play', 'Realms', 'Survival', 'Backups'])}>
+                    {bi('重置路径', 'Reset')}
                   </OreButton>
                 )}
               </div>
@@ -301,29 +249,29 @@ export function FeedbackAndNavTab() {
                 items={[
                   {
                     id: 'inbox',
-                    label: 'Inbox',
+                    label: bi('收件箱', 'Inbox'),
                     icon: <OreIcon name="envelope" size={16} />,
                     badge: <OreBadge tone="primary">3</OreBadge>,
                     content: (
                       <OreSurface variant="well" padding="md">
-                        <div style={{ fontSize: 12.5 }}>You have 3 unread Realm invites from friends.</div>
+                        <div style={{ fontSize: 12.5 }}>{bi('3 条未读邀请。', '3 unread invites.')}</div>
                       </OreSurface>
                     ),
                   },
                   {
                     id: 'invites',
-                    label: 'Invites',
+                    label: bi('邀请', 'Invites'),
                     icon: <OreIcon name="friends" size={16} />,
                     badge: <OreBadge tone="epic">NEW</OreBadge>,
                     content: (
                       <OreSurface variant="well" padding="md">
-                        <div style={{ fontSize: 12.5 }}>Alex invited you to join Deep Dark SMP.</div>
+                        <div style={{ fontSize: 12.5 }}>{bi('Alex 邀请你加入世界。', 'Alex invited you to a world.')}</div>
                       </OreSurface>
                     ),
                   },
                   {
                     id: 'locked',
-                    label: 'Locked Tab',
+                    label: bi('禁用项', 'Disabled'),
                     icon: <OreIcon name="lock" size={13} />,
                     disabled: true,
                     content: <div />,
@@ -332,13 +280,12 @@ export function FeedbackAndNavTab() {
               />
 
               <OreHeaderBar
-                title="Embedded OreHeaderBar"
-                subtitle="Compact panel chrome"
+                title={bi('内嵌顶栏', 'Header Bar')}
                 left={<OreIcon name="command-block" size={20} />}
                 right={
                   <>
                     <OreBadge tone="primary">LIVE</OreBadge>
-                    <OreIconButton size="xs" aria-label="Settings" icon={<OreIcon name="gear" size={12} />} />
+                    <OreIconButton size="xs" aria-label={bi('设置', 'Settings')} icon={<OreIcon name="gear" size={12} />} />
                   </>
                 }
               />
@@ -346,146 +293,105 @@ export function FeedbackAndNavTab() {
           </OreWindow>
 
           <OreStack gap={12}>
-            <OreAccordion
-              title="OreAccordion — Default Open Section"
-              subtitle="Collapsible Bedrock settings drawer"
-              icon={<OreIcon name="wrench" size={18} />}
-              defaultOpen
-            >
+            <OreAccordion title={bi('显示设置', 'Display Settings')} icon={<OreIcon name="wrench" size={18} />} defaultOpen>
               <OreStack gap={10}>
-                <OreSwitch fullWidth defaultChecked label="Fancy Graphics" description="Transparent leaves & cloud depth" />
-                <OreSwitch fullWidth defaultChecked label="Smooth Lighting" description="Soft ambient block occlusion" />
+                <OreSwitch fullWidth defaultChecked label={bi('精致图像', 'Fancy Graphics')} />
+                <OreSwitch fullWidth defaultChecked label={bi('平滑光照', 'Smooth Lighting')} />
               </OreStack>
             </OreAccordion>
 
-            <OreAccordion
-              title="OreAccordion — Resource Pack Order"
-              subtitle="Click header to expand"
-              icon={<OreIcon name="shulker-box" size={18} />}
-            >
+            <OreAccordion title={bi('资源包顺序', 'Resource Pack Order')} icon={<OreIcon name="shulker-box" size={18} />}>
               <OreToolbar>
                 <OreBadge tone="primary">#1 OreUI Core</OreBadge>
                 <OreBadge tone="accent">#2 Classic SFX</OreBadge>
-                <OreButton size="xs" tone="neutral">Reorder</OreButton>
+                <OreButton size="xs" tone="neutral">{bi('排序', 'Reorder')}</OreButton>
               </OreToolbar>
             </OreAccordion>
 
             <OreWindow
-              title="OreWindow with Header Actions, Close & Footer"
-              subtitle='variant="window" · complete chrome'
+              title={bi('标准窗口', 'Window')}
               icon={<OreIcon name="overworld" size={18} />}
-              headerRight={<OreBadge tone="warning">DRAFT</OreBadge>}
-              onClose={() => toast.push({ variant: 'recipe', title: 'Close clicked!', iconSrc: ORE_ITEM_SPRITE_ASSETS['torch'] })}
+              headerRight={<OreBadge tone="warning">{bi('草稿', 'Draft')}</OreBadge>}
+              onClose={() => toast.push({ variant: 'recipe', title: bi('已关闭', 'Closed'), iconSrc: ORE_ITEM_SPRITE_ASSETS['torch'] })}
               footer={
                 <>
-                  <OreButton size="sm" tone="neutral">Discard</OreButton>
-                  <OreButton size="sm" tone="primary">Apply Changes</OreButton>
+                  <OreButton size="sm" tone="neutral">{bi('取消', 'Cancel')}</OreButton>
+                  <OreButton size="sm" tone="primary">{bi('应用', 'Apply')}</OreButton>
                 </>
               }
             >
               <div style={{ fontSize: 12.5, color: 'var(--ore-muted)' }}>
-                OreWindow composes header chrome, body padding, optional close icon button, and right-aligned footer bar.
+                {bi('支持标题栏、关闭按钮与底部操作区。', 'Supports header, close button, and footer actions.')}
               </div>
             </OreWindow>
           </OreStack>
         </OreGrid>
       </OreStack>
 
-      {/* Modal 1: World Backup Export */}
       <OreModal
         open={modalKind === 'export'}
         onClose={() => setModalKind('none')}
-        title="World Settings Backup"
-        subtitle="OreModal composed from OreWindow + OreBanner + OreSwitch"
+        title={bi('世界备份', 'World Backup')}
         icon={<OreIcon name="chest" size={20} />}
         footer={
           <>
-            <OreButton tone="neutral" onClick={() => setModalKind('none')}>Cancel</OreButton>
-            <OreButton
-              tone="primary"
-              onClick={() => {
-                setModalKind('none');
-                toast.push({ variant: 'goal', eyebrow: 'BACKUP SAVED', title: 'Aether Peaks.mcworld', iconSrc: ORE_ITEM_SPRITE_ASSETS['oak-chest'] });
-              }}
-            >
-              Export World
+            <OreButton tone="neutral" onClick={() => setModalKind('none')}>{bi('取消', 'Cancel')}</OreButton>
+            <OreButton tone="primary" onClick={() => { setModalKind('none'); toast.push({ variant: 'goal', title: bi('备份已保存', 'Backup Saved'), iconSrc: ORE_ITEM_SPRITE_ASSETS['oak-chest'] }); }}>
+              {bi('导出', 'Export')}
             </OreButton>
           </>
         }
       >
         <OreStack gap={12}>
-          <OreBanner tone="info">Creates a clean snapshot of terrain chunks, player inventory, and behavior packs.</OreBanner>
-          <OreSwitch fullWidth defaultChecked label="Include Resource Packs" />
-          <OreSwitch fullWidth label="Compress NBT Regions" />
+          <OreBanner tone="info">{bi('导出当前世界的区块与资源包配置。', 'Exports chunks and pack configuration.')}</OreBanner>
+          <OreSwitch fullWidth defaultChecked label={bi('包含资源包', 'Include Resource Packs')} />
         </OreStack>
       </OreModal>
 
-      {/* Modal 2: Destructive Delete Confirmation */}
       <OreModal
         open={modalKind === 'danger'}
         onClose={() => { setModalKind('none'); setDeleteConfirm(''); }}
-        title="Delete World Permanently?"
-        subtitle="Destructive confirmation modal pattern"
+        title={bi('永久删除存档？', 'Delete world permanently?')}
         icon={<OreIcon name="warning" size={18} />}
         maxWidth={440}
         footer={
           <>
-            <OreButton tone="neutral" onClick={() => { setModalKind('none'); setDeleteConfirm(''); }}>Keep World</OreButton>
+            <OreButton tone="neutral" onClick={() => { setModalKind('none'); setDeleteConfirm(''); }}>{bi('保留', 'Keep')}</OreButton>
             <OreButton
               tone="danger"
               disabled={deleteConfirm.toUpperCase() !== 'DELETE'}
               onClick={() => {
                 setModalKind('none');
                 setDeleteConfirm('');
-                toast.push({ variant: 'challenge', eyebrow: 'WORLD WIPED', title: 'Bastion Raid deleted', iconSrc: ORE_ITEM_SPRITE_ASSETS['tnt'] });
+                toast.push({ variant: 'challenge', title: bi('已删除', 'Deleted'), iconSrc: ORE_ITEM_SPRITE_ASSETS['tnt'] });
               }}
             >
-              Delete Forever
+              {bi('确认删除', 'Delete')}
             </OreButton>
           </>
         }
       >
         <OreStack gap={12}>
-          <OreBanner tone="danger">
-            All 214.1 MB of chunks, structures, and player inventories will be erased permanently.
-          </OreBanner>
-          <OreInput
-            label='Type "DELETE" to confirm'
-            placeholder="DELETE"
-            value={deleteConfirm}
-            onChange={(e) => setDeleteConfirm(e.target.value)}
-          />
+          <OreBanner tone="danger">{bi('所有区块和背包数据将被永久删除。', 'All chunks and player data will be erased.')}</OreBanner>
+          <OreInput label={bi('输入 DELETE 确认', 'Type DELETE to confirm')} placeholder="DELETE" value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)} />
         </OreStack>
       </OreModal>
 
-      {/* Modal 3: Compact Quick Dimension Picker */}
-      <OreModal
-        open={modalKind === 'quick'}
-        onClose={() => setModalKind('none')}
-        title="Quick Teleport Destination"
-        icon={<OreIcon name="nether-portal" size={20} />}
-        maxWidth={400}
-      >
+      <OreModal open={modalKind === 'quick'} onClose={() => setModalKind('none')} title={bi('快捷传送', 'Quick Teleport')} icon={<OreIcon name="nether-portal" size={20} />} maxWidth={400}>
         <OreGrid columns={2} gap={10}>
           <OreTileButton
             icon={<OreIcon name="overworld" size={24} />}
-            title="Overworld Spawn"
+            title={bi('主世界出生点', 'Spawn')}
             subtitle="0, 64, 0"
             tone="primary"
-            onClick={() => {
-              setModalKind('none');
-              toast.push({ variant: 'task', title: 'Teleported to Spawn', iconSrc: ORE_ITEM_SPRITE_ASSETS['compass'] });
-            }}
+            onClick={() => { setModalKind('none'); toast.push({ variant: 'task', title: bi('已传送', 'Teleported'), iconSrc: ORE_ITEM_SPRITE_ASSETS['compass'] }); }}
           />
           <OreTileButton
             icon={<OreIcon name="nether-portal" size={24} />}
-            title="Nether Hub"
+            title={bi('下界枢纽', 'Nether Hub')}
             subtitle="-120, 128, 45"
             tone="realms"
-            onClick={() => {
-              setModalKind('none');
-              toast.push({ variant: 'goal', title: 'Entered Nether Hub', iconSrc: ORE_ITEM_SPRITE_ASSETS['ender-pearl'] });
-            }}
+            onClick={() => { setModalKind('none'); toast.push({ variant: 'goal', title: bi('已进入下界', 'Entered Nether'), iconSrc: ORE_ITEM_SPRITE_ASSETS['ender-pearl'] }); }}
           />
         </OreGrid>
       </OreModal>

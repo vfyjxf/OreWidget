@@ -117,6 +117,9 @@ export function OreItemSprite({
   'aria-label': ariaLabel,
 }: OreItemSpriteProps) {
   const src = ORE_ITEM_SPRITE_ASSETS[item];
+  // 16x16 item sprites snap to integer multiples; oak-chest uses 24x24 icon
+  const nativeBase = item === 'oak-chest' ? 24 : 16;
+  const isIntegerScale = size >= nativeBase && size % nativeBase === 0;
   const img = (
     <img
       src={src}
@@ -125,9 +128,9 @@ export function OreItemSprite({
       width={size}
       height={size}
       draggable={false}
-      className={`ore-pixel-crisp${className ? ` ${className}` : ''}`}
+      className={`${isIntegerScale ? 'ore-pixel-crisp' : 'ore-pixel-smooth'}${className ? ` ${className}` : ''}`}
       style={{
-        display: 'inline-block',
+        display: 'block',
         width: size,
         height: size,
         objectFit: 'contain',
@@ -137,5 +140,14 @@ export function OreItemSprite({
     />
   );
 
-  return enchanted ? <span className="ore-glint">{img}</span> : img;
+  if (!enchanted) return img;
+
+  return (
+    <span
+      className="ore-glint ore-glint--masked"
+      style={{ width: size, height: size, '--ore-glint-mask': `url("${src}")` } as React.CSSProperties}
+    >
+      {img}
+    </span>
+  );
 }

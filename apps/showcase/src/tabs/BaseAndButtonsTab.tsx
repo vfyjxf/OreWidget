@@ -25,24 +25,7 @@ import {
 } from '@ore-widget/react';
 import type { OreBrickTone, OreHoverStyle, OreSurfaceVariant } from '@ore-widget/react';
 import { ORE_ITEM_SPRITE_ASSETS, OreItemSprite } from '../components/OreItemSprite';
-
-const HOVER_MODES: { id: OreHoverStyle; label: string; desc: string }[] = [
-  { id: 'lift', label: 'H1 · Native Lift', desc: '面片与四边亮内框自然提亮，无突兀外框' },
-  { id: 'contour', label: 'H2 · Stepped Contour', desc: 'Bedrock 台阶白边轮廓，紧贴像素外形' },
-  { id: 'thumb', label: 'H3 · Thumb Focus', desc: '徽章稳重、滑块金属提亮 + 底唇 LED 点亮' },
-  { id: 'semantic', label: 'H4 · Semantic Rim', desc: '开态翠绿语义内框，关态银白柔光' },
-];
-
-const SURFACE_VARIANTS: { id: OreSurfaceVariant; label: string; desc: string }[] = [
-  { id: 'window', label: 'window', desc: '主窗口外框' },
-  { id: 'panel', label: 'panel', desc: '内容面板' },
-  { id: 'elevated', label: 'elevated', desc: '抬升卡片层' },
-  { id: 'header', label: 'header', desc: '顶部标题带' },
-  { id: 'footer', label: 'footer', desc: '底部操作栏' },
-  { id: 'well', label: 'well', desc: '内凹深槽' },
-  { id: 'toolbar', label: 'toolbar', desc: '工具条带' },
-  { id: 'card', label: 'card', desc: '轻量内容卡' },
-];
+import { useI18n } from '../i18n';
 
 const ALL_BRICK_TONES: OreBrickTone[] = [
   'primary',
@@ -60,6 +43,7 @@ export interface BaseAndButtonsTabProps {
 }
 
 export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
+  const { bi } = useI18n();
   const toast = useOreToast();
   const [search, setSearch] = useState('');
   const [toolbarChestOn, setToolbarChestOn] = useState(true);
@@ -70,18 +54,35 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
   const [diyActive, setDiyActive] = useState(true);
   const [pageIdx, setPageIdx] = useState(2);
 
+  const hoverModes: { id: OreHoverStyle; label: string; desc: string }[] = [
+    { id: 'lift', label: bi('H1 · 提亮', 'H1 · Lift'), desc: bi('表面与内缘提亮', 'Brightens face and rim') },
+    { id: 'contour', label: bi('H2 · 轮廓', 'H2 · Contour'), desc: bi('2px 白色外描边', '2px white outer outline') },
+    { id: 'thumb', label: bi('H3 · 滑块', 'H3 · Thumb'), desc: bi('提亮滑块与底唇 LED', 'Highlights thumb and LED') },
+    { id: 'semantic', label: bi('H4 · 语义内框', 'H4 · Semantic'), desc: bi('按语义色点亮内缘', 'Tints inner rim by state') },
+  ];
+
+  const surfaceVariants: { id: OreSurfaceVariant; label: string; desc: string }[] = [
+    { id: 'window', label: 'window', desc: bi('窗口', 'Window') },
+    { id: 'panel', label: 'panel', desc: bi('面板', 'Panel') },
+    { id: 'elevated', label: 'elevated', desc: bi('抬升层', 'Elevated') },
+    { id: 'header', label: 'header', desc: bi('顶栏', 'Header') },
+    { id: 'footer', label: 'footer', desc: bi('底栏', 'Footer') },
+    { id: 'well', label: 'well', desc: bi('内凹槽', 'Well') },
+    { id: 'toolbar', label: 'toolbar', desc: bi('工具条', 'Toolbar') },
+    { id: 'card', label: 'card', desc: bi('卡片', 'Card') },
+  ];
+
   return (
     <OreSurface variant="panel" padding="lg">
       <OreStack gap={20}>
-        {/* 01 · Real Toolbar Composition */}
         <div>
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
-            01 · 顶栏实装组合（OreToolbar + OreInput + OreButton + 复合 OreSwitch + OreJoined）
+            {bi('工具栏', 'Toolbar')}
           </div>
           <OreToolbar>
             <div style={{ width: 190 }}>
               <OreInput
-                placeholder="Search..."
+                placeholder={bi('搜索...', 'Search...')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 clearable
@@ -90,44 +91,48 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
               />
             </div>
             <OreButton tone="neutral" iconRight={<OreIcon name="chevron-down" size={12} />}>
-              Preset
+              {bi('预设', 'Preset')}
             </OreButton>
             <OreSwitch
               checked={toolbarChestOn}
               onChange={setToolbarChestOn}
-              aria-label="Chest Inventory Toggle"
+              aria-label={bi('箱子开关', 'Chest Toggle')}
               badge={(on) => <OreIcon name={on ? 'chest' : 'chest-dim'} size={20} />}
             />
             <OreJoined>
-              <OreTooltip content="Undo (Ctrl+Z)" placement="top">
-                <OreIconButton aria-label="Undo" icon={<OreIcon name="undo" size={14} />} />
+              <OreTooltip content={bi('撤销 (Ctrl+Z)', 'Undo (Ctrl+Z)')} placement="top">
+                <OreIconButton aria-label={bi('撤销', 'Undo')} icon={<OreIcon name="undo" size={14} />} />
               </OreTooltip>
-              <OreTooltip content="Redo (Ctrl+Y)" placement="top">
-                <OreIconButton aria-label="Redo" icon={<OreIcon name="redo" size={14} />} />
+              <OreTooltip content={bi('重做 (Ctrl+Y)', 'Redo (Ctrl+Y)')} placement="top">
+                <OreIconButton aria-label={bi('重做', 'Redo')} icon={<OreIcon name="redo" size={14} />} />
               </OreTooltip>
             </OreJoined>
             <OreButton
               tone="primary"
               onClick={() =>
-                toast.push({ variant: 'task', title: 'Toolbar Sent!', description: 'Command executed', iconSrc: ORE_ITEM_SPRITE_ASSETS['emerald'] })
+                toast.push({
+                  variant: 'task',
+                  eyebrow: bi('已执行', 'Done'),
+                  title: bi('指令已发送', 'Command sent'),
+                  iconSrc: ORE_ITEM_SPRITE_ASSETS['emerald'],
+                })
               }
             >
-              Send
+              {bi('发送', 'Send')}
             </OreButton>
-            <OreButton tone="accent">Marketplace</OreButton>
+            <OreButton tone="accent">{bi('市场', 'Store')}</OreButton>
             <OreButton tone="danger" iconLeft={<OreIcon name="trash" size={13} />}>
-              Delete
+              {bi('删除', 'Delete')}
             </OreButton>
           </OreToolbar>
         </div>
 
-        <OreDivider strong label="02 · L1 Base Primitives (OreSurface · OreBrick · OreTrack · OreThumb · OreSlotFrame · OreFocusBrackets)" />
+        <OreDivider strong label={bi('基础原语', 'Base Primitives')} />
 
-        {/* L1 Surfaces & DIY Control Anatomy */}
         <OreGrid columns="auto-fill" minColumnWidth={420} gap={14} style={{ alignItems: 'start' }}>
-          <OreWindow title="OreSurface — All 8 Structural Variants" subtitle="2px 外框 + 2px 顶部高光 + 4px 底部厚影" variant="elevated" bodyPadding="md">
+          <OreWindow title={bi('容器表面 (OreSurface)', 'Surfaces (OreSurface)')} variant="elevated" bodyPadding="md">
             <OreGrid columns={4} gap={8}>
-              {SURFACE_VARIANTS.map((s) => (
+              {surfaceVariants.map((s) => (
                 <OreSurface key={s.id} variant={s.id} padding="sm" style={{ minHeight: 62 }}>
                   <div style={{ fontSize: 11.5, fontWeight: 700 }}>{s.label}</div>
                   <div style={{ fontSize: 10.5, color: 'var(--ore-muted)', marginTop: 2 }}>{s.desc}</div>
@@ -137,41 +142,39 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
             <div style={{ marginTop: 10 }}>
               <OreGrid columns={2} gap={8}>
                 <OreSurface variant="card" padding="sm" interactive>
-                  <div style={{ fontSize: 12, fontWeight: 700 }}>Interactive Card</div>
-                  <div style={{ fontSize: 11, color: 'var(--ore-muted)' }}>Hover responds to H1–H4</div>
+                  <div style={{ fontSize: 12, fontWeight: 700 }}>{bi('可交互卡片', 'Interactive Card')}</div>
+                  <div style={{ fontSize: 11, color: 'var(--ore-muted)' }}>{bi('支持悬停反馈', 'Hover feedback')}</div>
                 </OreSurface>
                 <OreSurface variant="card" padding="sm" interactive selected>
-                  <div style={{ fontSize: 12, fontWeight: 700 }}>Selected Card</div>
-                  <div style={{ fontSize: 11, color: 'var(--ore-muted)' }}>Active crisp border highlight</div>
+                  <div style={{ fontSize: 12, fontWeight: 700 }}>{bi('选中卡片', 'Selected Card')}</div>
+                  <div style={{ fontSize: 11, color: 'var(--ore-muted)' }}>{bi('左侧高亮指示', 'Active indicator')}</div>
                 </OreSurface>
               </OreGrid>
             </div>
           </OreWindow>
 
-          <OreWindow title="L1 DIY Building Blocks (OreBrick · OreTrack · OreThumb · OreSlotFrame)" subtitle="可自由拼装自定义像素控件的最小原子原语" variant="elevated" bodyPadding="md">
+          <OreWindow title={bi('砖块、轨道与槽位', 'Brick, Track & Slot')} variant="elevated" bodyPadding="md">
             <OreStack gap={12}>
-              {/* Brick Lip Heights & Custom LEDs */}
               <div>
                 <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>
-                  OreBrick Lip Depths (none / sm / md / lg) &amp; LED Indicators
+                  {bi('底座厚度与 LED 指示条', 'Base Lip Depth & LED')}
                 </div>
                 <OreStack direction="row" gap={8} wrap align="flex-end">
-                  <OreBrick as="button" interactive tone="neutral" lip="none">Lip None</OreBrick>
-                  <OreBrick as="button" interactive tone="neutral" lip="sm">Lip SM</OreBrick>
-                  <OreBrick as="button" interactive tone="neutral" lip="md">Lip MD</OreBrick>
-                  <OreBrick as="button" interactive tone="neutral" lip="lg">Lip LG</OreBrick>
-                  <OreBrick as="button" interactive tone="neutral" led>Green LED</OreBrick>
-                  <OreBrick as="button" interactive tone="neutral" led="#E5AA2E">Gold LED</OreBrick>
-                  <OreBrick as="button" interactive tone="neutral" led="#A864F5">Realms LED</OreBrick>
+                  <OreBrick as="button" interactive tone="neutral" lip="none">None</OreBrick>
+                  <OreBrick as="button" interactive tone="neutral" lip="sm">SM</OreBrick>
+                  <OreBrick as="button" interactive tone="neutral" lip="md">MD</OreBrick>
+                  <OreBrick as="button" interactive tone="neutral" lip="lg">LG</OreBrick>
+                  <OreBrick as="button" interactive tone="neutral" led>Green</OreBrick>
+                  <OreBrick as="button" interactive tone="neutral" led="#E5AA2E">Gold</OreBrick>
+                  <OreBrick as="button" interactive tone="neutral" led="#A864F5">Purple</OreBrick>
                 </OreStack>
               </div>
 
-              <OreDivider label="OreTrack + OreThumb + OreSlotFrame" />
+              <OreDivider label="OreTrack · OreThumb · OreSlotFrame" />
 
               <OreStack direction="row" gap={16} wrap align="center">
-                {/* Custom Track + Thumb */}
                 <OreStack gap={6}>
-                  <span style={{ fontSize: 11, color: 'var(--ore-muted)' }}>OreTrack (OFF / ON)</span>
+                  <span style={{ fontSize: 11, color: 'var(--ore-muted)' }}>OreTrack</span>
                   <OreStack direction="row" gap={8} align="center">
                     <OreTrack style={{ width: 64, height: 22 }} />
                     <OreTrack
@@ -182,9 +185,8 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                   </OreStack>
                 </OreStack>
 
-                {/* Standalone OreThumb */}
                 <OreStack gap={6}>
-                  <span style={{ fontSize: 11, color: 'var(--ore-muted)' }}>OreThumb (0 / 1 / 2 ridges)</span>
+                  <span style={{ fontSize: 11, color: 'var(--ore-muted)' }}>OreThumb</span>
                   <OreStack direction="row" gap={8} align="center">
                     <OreThumb ridges={0} style={{ width: 24, height: 30 }} />
                     <OreThumb ridges={1} style={{ width: 24, height: 30 }} />
@@ -192,16 +194,15 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                   </OreStack>
                 </OreStack>
 
-                {/* Standalone OreSlotFrame states */}
                 <OreStack gap={6}>
-                  <span style={{ fontSize: 11, color: 'var(--ore-muted)' }}>OreSlotFrame (base / selected / glint)</span>
+                  <span style={{ fontSize: 11, color: 'var(--ore-muted)' }}>OreSlotFrame</span>
                   <OreStack direction="row" gap={6} align="center">
-                    <OreSlotFrame standalone size={38} aria-label="Empty frame" />
-                    <OreSlotFrame standalone selected size={38} aria-label="Selected frame">
-                      <OreItemSprite item="emerald" size={24} />
+                    <OreSlotFrame standalone size={44} aria-label={bi('空槽位', 'Empty slot')} />
+                    <OreSlotFrame standalone selected size={44} aria-label={bi('选中槽位', 'Selected slot')}>
+                      <OreItemSprite item="emerald" size={32} />
                     </OreSlotFrame>
-                    <OreSlotFrame standalone glint size={38} aria-label="Glint frame">
-                      <OreItemSprite item="diamond-sword" size={24} />
+                    <OreSlotFrame standalone size={44} aria-label={bi('附魔槽位', 'Enchanted slot')}>
+                      <OreItemSprite item="diamond-sword" size={32} enchanted />
                     </OreSlotFrame>
                   </OreStack>
                 </OreStack>
@@ -210,15 +211,13 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
           </OreWindow>
         </OreGrid>
 
-        <OreDivider strong label="03 · OreButton All Tones (8) × All Sizes (6) × States · IconButton · SplitButton · Segmented" />
+        <OreDivider strong label={bi('按钮与操作控件', 'Buttons & Actions')} />
 
-        {/* Complete Button & Action Controls Matrix */}
         <OreGrid columns="auto-fill" minColumnWidth={420} gap={14} style={{ alignItems: 'start' }}>
-          <OreWindow title="OreButton — 8 Tones × 6 Sizes × Interactive States" variant="elevated" bodyPadding="md">
+          <OreWindow title={bi('按钮 (OreButton)', 'Buttons (OreButton)')} variant="elevated" bodyPadding="md">
             <OreStack gap={12}>
-              {/* All 8 Tones */}
               <div>
-                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>All 8 Semantic Tones</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>{bi('色调', 'Tones')}</div>
                 <OreStack direction="row" gap={8} wrap>
                   {ALL_BRICK_TONES.map((tone) => (
                     <OreButton
@@ -232,154 +231,137 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                 </OreStack>
               </div>
 
-              {/* All 6 Sizes */}
               <div>
-                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>All 6 Sizes (xs → hero)</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>{bi('尺寸', 'Sizes')}</div>
                 <OreStack direction="row" gap={8} wrap align="flex-end">
                   <OreButton size="xs" tone="primary">XS</OreButton>
                   <OreButton size="sm" tone="primary">SM</OreButton>
                   <OreButton size="md" tone="primary">MD</OreButton>
                   <OreButton size="lg" tone="primary">LG</OreButton>
-                  <OreButton size="xl" tone="realms">XL Realms</OreButton>
+                  <OreButton size="xl" tone="realms">XL</OreButton>
                   <OreButton size="hero" tone="gold" iconLeft={<OreIcon name="play" size={15} />}>
-                    HERO CTA
+                    Hero
                   </OreButton>
                 </OreStack>
               </div>
 
-              {/* States & LEDs */}
               <div>
-                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>States (Loading · Disabled · Selected · LED · FullWidth)</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>{bi('状态', 'States')}</div>
                 <OreStack direction="row" gap={8} wrap align="center">
-                  <OreButton tone="primary" loading>Saving...</OreButton>
-                  <OreButton tone="neutral" disabled>Disabled</OreButton>
-                  <OreButton tone="accent" selected>Selected</OreButton>
-                  <OreButton tone="neutral" led iconLeft={<OreIcon name="pixel-wifi" size={16} />}>Online</OreButton>
-                  <OreButton tone="stone" iconRight={<OreIcon name="chevron-right" size={12} />}>Next</OreButton>
+                  <OreButton tone="primary" loading>{bi('保存中...', 'Saving...')}</OreButton>
+                  <OreButton tone="neutral" disabled>{bi('禁用', 'Disabled')}</OreButton>
+                  <OreButton tone="accent" selected>{bi('选中', 'Selected')}</OreButton>
+                  <OreButton tone="neutral" led iconLeft={<OreIcon name="pixel-wifi" size={16} />}>{bi('在线', 'Online')}</OreButton>
+                  <OreButton tone="stone" iconRight={<OreIcon name="chevron-right" size={12} />}>{bi('下一步', 'Next')}</OreButton>
                 </OreStack>
               </div>
 
               <OreButton tone="primary" fullWidth iconLeft={<OreIcon name="play" size={14} />}>
-                Full-Width Primary Action Button
+                {bi('通栏主按钮', 'Full-Width Action')}
               </OreButton>
             </OreStack>
           </OreWindow>
 
-          <OreWindow title="OreIconButton · OreSplitButton · OreJoined · OreSegmentedControl" variant="elevated" bodyPadding="md">
+          <OreWindow title={bi('图标按钮、分裂按钮与分段器', 'Icon, Split & Segmented')} variant="elevated" bodyPadding="md">
             <OreStack gap={14}>
-              {/* IconButton Sizes & Tones */}
               <div>
-                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>OreIconButton (xs / sm / md / lg × tones + LED)</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>OreIconButton</div>
                 <OreStack direction="row" gap={8} wrap align="flex-end">
-                  <OreIconButton size="xs" tone="neutral" aria-label="XS Gear" icon={<OreIcon name="gear" size={12} />} />
-                  <OreIconButton size="sm" tone="primary" aria-label="SM Play" icon={<OreIcon name="play" size={13} />} />
-                  <OreIconButton size="md" tone="accent" led="#4DA3F0" aria-label="MD Globe" icon={<OreIcon name="globe" size={16} />} />
-                  <OreIconButton size="md" tone="realms" led="#A864F5" aria-label="MD Portal" icon={<OreIcon name="nether-portal" size={18} />} />
-                  <OreIconButton size="md" tone="gold" aria-label="MD Coin" icon={<OreIcon name="minecoin" size={18} />} />
-                  <OreIconButton size="lg" tone="danger" aria-label="LG Trash" icon={<OreIcon name="trash" size={16} />} />
+                  <OreIconButton size="xs" tone="neutral" aria-label="XS" icon={<OreIcon name="gear" size={12} />} />
+                  <OreIconButton size="sm" tone="primary" aria-label="SM" icon={<OreIcon name="play" size={13} />} />
+                  <OreIconButton size="md" tone="accent" led="#4DA3F0" aria-label="MD" icon={<OreIcon name="globe" size={16} />} />
+                  <OreIconButton size="md" tone="realms" led="#A864F5" aria-label="Portal" icon={<OreIcon name="nether-portal" size={18} />} />
+                  <OreIconButton size="md" tone="gold" aria-label="Coin" icon={<OreIcon name="minecoin" size={18} />} />
+                  <OreIconButton size="lg" tone="danger" aria-label="Delete" icon={<OreIcon name="trash" size={16} />} />
                   <OreIconButton size="md" tone="stone" disabled aria-label="Locked" icon={<OreIcon name="lock" size={14} />} />
                 </OreStack>
               </div>
 
-              {/* SplitButton Variants */}
               <div>
-                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>OreSplitButton Variants (primary · realms · gold · neutral)</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>OreSplitButton</div>
                 <OreStack direction="row" gap={8} wrap>
                   <OreSplitButton
-                    label="Play World"
+                    label={bi('开始游戏', 'Play')}
                     tone="primary"
                     iconLeft={<OreIcon name="play" size={13} />}
-                    onClick={() => toast.push({ variant: 'task', title: 'Joining Overworld', iconSrc: ORE_ITEM_SPRITE_ASSETS['grass-block'] })}
+                    onClick={() => toast.push({ variant: 'task', title: bi('进入主世界', 'Joining Overworld'), iconSrc: ORE_ITEM_SPRITE_ASSETS['grass-block'] })}
                     actions={[
-                      { id: 'realms', label: 'Create on Realms', icon: <OreIcon name="nether-portal" size={16} />, onClick: () => toast.push({ variant: 'challenge', title: 'Realm Started!', iconSrc: ORE_ITEM_SPRITE_ASSETS['nether-star'] }) },
-                      { id: 'export', label: 'Export .mcworld', icon: <OreIcon name="chest" size={16} />, onClick: onOpenModal },
+                      { id: 'realms', label: bi('部署至 Realms', 'Deploy to Realms'), icon: <OreIcon name="nether-portal" size={16} />, onClick: () => {} },
+                      { id: 'export', label: bi('导出存档', 'Export Save'), icon: <OreIcon name="chest" size={16} />, onClick: onOpenModal },
                     ]}
                   />
                   <OreSplitButton
-                    label="Deploy"
+                    label={bi('发布', 'Deploy')}
                     size="sm"
                     tone="realms"
                     iconLeft={<OreIcon name="pixel-bolt" size={14} />}
-                    onClick={() => toast.push({ variant: 'goal', title: 'Realm Deployed', iconSrc: ORE_ITEM_SPRITE_ASSETS['ender-pearl'] })}
+                    onClick={() => toast.push({ variant: 'goal', title: bi('已发布', 'Deployed'), iconSrc: ORE_ITEM_SPRITE_ASSETS['ender-pearl'] })}
                     actions={[
-                      { id: 'staging', label: 'Staging Realm', onClick: () => {} },
-                      { id: 'backup', label: 'Snapshot Backup', onClick: onOpenModal },
-                    ]}
-                  />
-                  <OreSplitButton
-                    label="Buy Pass"
-                    size="sm"
-                    tone="gold"
-                    iconLeft={<OreIcon name="minecoin" size={14} />}
-                    onClick={() => toast.push({ variant: 'recipe', title: 'Pass Activated', iconSrc: ORE_ITEM_SPRITE_ASSETS['golden-apple'] })}
-                    actions={[
-                      { id: 'gift', label: 'Gift to Friend', onClick: () => {} },
-                      { id: 'redeem', label: 'Redeem Code', onClick: () => {} },
+                      { id: 'staging', label: bi('测试服', 'Staging'), onClick: () => {} },
+                      { id: 'backup', label: bi('快照备份', 'Backup'), onClick: onOpenModal },
                     ]}
                   />
                 </OreStack>
               </div>
 
-              {/* Joined Pagination & Action Strip */}
               <div>
-                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>OreJoined (Fused Pagination &amp; Mixed Strip)</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>OreJoined</div>
                 <OreStack direction="row" gap={12} wrap align="center">
                   <OreJoined>
-                    <OreIconButton size="sm" aria-label="Prev Page" icon={<OreIcon name="chevron-left" size={12} />} onClick={() => setPageIdx((p) => Math.max(1, p - 1))} />
+                    <OreIconButton size="sm" aria-label={bi('上一页', 'Prev')} icon={<OreIcon name="chevron-left" size={12} />} onClick={() => setPageIdx((p) => Math.max(1, p - 1))} />
                     {[1, 2, 3, 4].map((p) => (
                       <OreButton key={p} size="sm" tone={pageIdx === p ? 'primary' : 'neutral'} onClick={() => setPageIdx(p)}>
                         {p}
                       </OreButton>
                     ))}
-                    <OreIconButton size="sm" aria-label="Next Page" icon={<OreIcon name="chevron-right" size={12} />} onClick={() => setPageIdx((p) => Math.min(4, p + 1))} />
+                    <OreIconButton size="sm" aria-label={bi('下一页', 'Next')} icon={<OreIcon name="chevron-right" size={12} />} onClick={() => setPageIdx((p) => Math.min(4, p + 1))} />
                   </OreJoined>
                   <OreJoined>
-                    <OreButton size="sm" tone="neutral" iconLeft={<OreIcon name="copy" size={12} />}>Clone</OreButton>
-                    <OreButton size="sm" tone="accent">Share</OreButton>
-                    <OreIconButton size="sm" tone="danger" aria-label="Delete" icon={<OreIcon name="trash" size={12} />} />
+                    <OreButton size="sm" tone="neutral" iconLeft={<OreIcon name="copy" size={12} />}>{bi('复制', 'Copy')}</OreButton>
+                    <OreButton size="sm" tone="accent">{bi('分享', 'Share')}</OreButton>
+                    <OreIconButton size="sm" tone="danger" aria-label={bi('删除', 'Delete')} icon={<OreIcon name="trash" size={12} />} />
                   </OreJoined>
                 </OreStack>
               </div>
 
-              {/* Segmented Controls */}
               <div>
-                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>OreSegmentedControl (primary · realms · gold · icon+label · fullWidth)</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>OreSegmentedControl</div>
                 <OreStack gap={8}>
                   <OreStack direction="row" gap={8} wrap>
                     <OreSegmentedControl
-                      aria-label="Game Mode"
+                      aria-label={bi('模式', 'Mode')}
                       value={segToneA}
                       onChange={setSegToneA}
                       activeTone="primary"
                       options={[
-                        { value: 'survival', label: 'Survival' },
-                        { value: 'creative', label: 'Creative' },
-                        { value: 'adventure', label: 'Adventure' },
+                        { value: 'survival', label: bi('生存', 'Survival') },
+                        { value: 'creative', label: bi('创造', 'Creative') },
+                        { value: 'adventure', label: bi('冒险', 'Adventure') },
                       ]}
                     />
                     <OreSegmentedControl
-                      aria-label="Layout Mode"
+                      aria-label={bi('布局', 'Layout')}
                       value={segIcons}
                       onChange={setSegIcons}
                       activeTone="gold"
                       options={[
-                        { value: 'list', label: 'List', icon: <OreIcon name="pixel-scroll" size={14} /> },
-                        { value: 'grid', label: 'Grid', icon: <OreIcon name="crafting-table" size={14} /> },
-                        { value: 'compact', label: 'Dense', icon: <OreIcon name="pixel-chip" size={14} /> },
+                        { value: 'list', label: bi('列表', 'List'), icon: <OreIcon name="pixel-scroll" size={14} /> },
+                        { value: 'grid', label: bi('网格', 'Grid'), icon: <OreIcon name="crafting-table" size={14} /> },
+                        { value: 'compact', label: bi('紧凑', 'Dense'), icon: <OreIcon name="pixel-chip" size={14} /> },
                       ]}
                     />
                   </OreStack>
                   <OreSegmentedControl
-                    aria-label="Dimension"
+                    aria-label={bi('维度', 'Dimension')}
                     fullWidth
                     size="md"
                     activeTone="realms"
                     value={segToneB}
                     onChange={setSegToneB}
                     options={[
-                      { value: 'overworld', label: 'Overworld', icon: <OreIcon name="overworld" size={16} /> },
-                      { value: 'nether', label: 'The Nether', icon: <OreIcon name="nether-portal" size={16} /> },
-                      { value: 'end', label: 'The End', icon: <OreIcon name="shulker-box" size={16} /> },
+                      { value: 'overworld', label: bi('主世界', 'Overworld'), icon: <OreIcon name="overworld" size={16} /> },
+                      { value: 'nether', label: bi('下界', 'Nether'), icon: <OreIcon name="nether-portal" size={16} /> },
+                      { value: 'end', label: bi('末地', 'The End'), icon: <OreIcon name="shulker-box" size={16} /> },
                     ]}
                   />
                 </OreStack>
@@ -388,14 +370,13 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
           </OreWindow>
         </OreGrid>
 
-        {/* Feature Tile Buttons + Gamepad Focus Brackets */}
-        <OreWindow title="04 · OreTileButton + OreFocusBrackets (Gamepad / Keyboard Target Selection)" variant="elevated" bodyPadding="md">
+        <OreWindow title={bi('磁贴按钮与焦点括号', 'Tile Buttons & Focus Brackets')} variant="elevated" bodyPadding="md">
           <OreGrid columns="auto-fill" minColumnWidth={180} gap={10}>
             <OreFocusBrackets active={selectedTile === 'realms'}>
               <OreTileButton
-                icon={<OreIcon name="nether-portal" size={28} />}
-                title="Realms Plus"
-                subtitle="10-Player Cloud"
+                icon={<OreIcon name="nether-portal" size={24} />}
+                title="Realms"
+                subtitle={bi('多人云服', 'Cloud Server')}
                 tone={selectedTile === 'realms' ? 'realms' : 'neutral'}
                 selected={selectedTile === 'realms'}
                 onClick={() => setSelectedTile('realms')}
@@ -403,9 +384,9 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
             </OreFocusBrackets>
             <OreFocusBrackets active={selectedTile === 'explore'} color="#68BD4F">
               <OreTileButton
-                icon={<OreIcon name="explore" size={28} />}
-                title="Templates"
-                subtitle="Curated Worlds"
+                icon={<OreIcon name="explore" size={24} />}
+                title={bi('世界模板', 'Templates')}
+                subtitle={bi('预设地图', 'Starter Maps')}
                 tone={selectedTile === 'explore' ? 'primary' : 'neutral'}
                 selected={selectedTile === 'explore'}
                 onClick={() => setSelectedTile('explore')}
@@ -413,9 +394,9 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
             </OreFocusBrackets>
             <OreFocusBrackets active={selectedTile === 'gold'} color="#FFE07D">
               <OreTileButton
-                icon={<OreIcon name="minecoin" size={28} />}
-                title="Marketplace"
-                subtitle="Add-Ons &amp; Skins"
+                icon={<OreIcon name="minecoin" size={22} />}
+                title={bi('商店', 'Store')}
+                subtitle={bi('模组与皮肤', 'Add-Ons & Skins')}
                 tone={selectedTile === 'gold' ? 'gold' : 'neutral'}
                 selected={selectedTile === 'gold'}
                 onClick={() => setSelectedTile('gold')}
@@ -423,9 +404,9 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
             </OreFocusBrackets>
             <OreFocusBrackets active={selectedTile === 'challenge'} color="#F57A7E">
               <OreTileButton
-                icon={<OreIcon name="challenge" size={28} />}
-                title="Hardcore"
-                subtitle="1 Life · Locked"
+                icon={<OreIcon name="challenge" size={24} />}
+                title={bi('极限模式', 'Hardcore')}
+                subtitle={bi('单命锁定', 'Single Life')}
                 tone={selectedTile === 'challenge' ? 'danger' : 'neutral'}
                 selected={selectedTile === 'challenge'}
                 onClick={() => setSelectedTile('challenge')}
@@ -434,9 +415,8 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
           </OreGrid>
         </OreWindow>
 
-        <OreDivider strong label="05 · H1–H4 Hover Highlight Matrix (Reference SVG Spec)" />
+        <OreDivider strong label={bi('悬停模式对比 (H1–H4)', 'Hover Modes (H1–H4)')} />
 
-        {/* H1–H4 Comparison Matrix */}
         <OreSurface variant="well" padding="md">
           <div style={{ overflowX: 'auto', overflowY: 'hidden', padding: '4px 2px' }}>
             <OreStack gap={14} style={{ minWidth: 760 }}>
@@ -452,14 +432,14 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                   borderBottom: '1px solid var(--ore-rule)',
                 }}
               >
-                <span>Hover 策略</span>
-                <span style={{ textAlign: 'center' }}>ON · 常态</span>
-                <span style={{ textAlign: 'center' }}>ON · 悬停</span>
-                <span style={{ textAlign: 'center' }}>OFF · 常态</span>
-                <span style={{ textAlign: 'center' }}>OFF · 悬停</span>
-                <span style={{ textAlign: 'center' }}>按钮悬停</span>
+                <span>{bi('模式', 'Mode')}</span>
+                <span style={{ textAlign: 'center' }}>{bi('开 · 常态', 'ON · Rest')}</span>
+                <span style={{ textAlign: 'center' }}>{bi('开 · 悬停', 'ON · Hover')}</span>
+                <span style={{ textAlign: 'center' }}>{bi('关 · 常态', 'OFF · Rest')}</span>
+                <span style={{ textAlign: 'center' }}>{bi('关 · 悬停', 'OFF · Hover')}</span>
+                <span style={{ textAlign: 'center' }}>{bi('按钮悬停', 'Buttons')}</span>
               </div>
-              {HOVER_MODES.map((m, idx) => (
+              {hoverModes.map((m, idx) => (
                 <div
                   key={m.id}
                   style={{
@@ -467,8 +447,8 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                     gridTemplateColumns: 'minmax(180px, 1.3fr) 110px 110px 110px 110px 160px',
                     alignItems: 'center',
                     gap: 12,
-                    paddingBottom: idx < HOVER_MODES.length - 1 ? 14 : 2,
-                    borderBottom: idx < HOVER_MODES.length - 1 ? '1px solid var(--ore-rule)' : 'none',
+                    paddingBottom: idx < hoverModes.length - 1 ? 14 : 2,
+                    borderBottom: idx < hoverModes.length - 1 ? '1px solid var(--ore-rule)' : 'none',
                   }}
                 >
                   <div>
@@ -476,23 +456,23 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                     <div style={{ fontSize: 11, color: 'var(--ore-muted)' }}>{m.desc}</div>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <OreSwitch checked onChange={() => {}} aria-label={`${m.label} ON Normal`} badge={<OreIcon name="chest" size={20} />} />
+                    <OreSwitch checked onChange={() => {}} aria-label={`${m.id} ON`} badge={<OreIcon name="chest" size={20} />} />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <OreSwitch checked onChange={() => {}} forceHover={m.id} aria-label={`${m.label} ON Hover`} badge={<OreIcon name="chest" size={20} />} />
+                    <OreSwitch checked onChange={() => {}} forceHover={m.id} aria-label={`${m.id} ON Hover`} badge={<OreIcon name="chest" size={20} />} />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <OreSwitch checked={false} onChange={() => {}} aria-label={`${m.label} OFF Normal`} badge={<OreIcon name="chest-dim" size={20} />} />
+                    <OreSwitch checked={false} onChange={() => {}} aria-label={`${m.id} OFF`} badge={<OreIcon name="chest-dim" size={20} />} />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <OreSwitch checked={false} onChange={() => {}} forceHover={m.id} aria-label={`${m.label} OFF Hover`} badge={<OreIcon name="chest-dim" size={20} />} />
+                    <OreSwitch checked={false} onChange={() => {}} forceHover={m.id} aria-label={`${m.id} OFF Hover`} badge={<OreIcon name="chest-dim" size={20} />} />
                   </div>
                   <OreStack direction="row" gap={6} justify="center">
                     <OreButton size="sm" tone="neutral" forceHover={m.id}>
-                      Neutral
+                      {bi('默认', 'Neutral')}
                     </OreButton>
                     <OreButton size="sm" tone="primary" forceHover={m.id}>
-                      Primary
+                      {bi('主要', 'Primary')}
                     </OreButton>
                   </OreStack>
                 </div>

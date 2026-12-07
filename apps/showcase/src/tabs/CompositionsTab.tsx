@@ -7,7 +7,6 @@ import {
   OreColorPicker,
   OreCommandInput,
   OreDivider,
-  OreFieldset,
   OreFormRow,
   OreGrid,
   OreHeaderBar,
@@ -31,8 +30,8 @@ import {
   OreWorldCard,
   useOreToast,
 } from '@ore-widget/react';
-
 import { ORE_ITEM_SPRITE_ASSETS } from '../components/OreItemSprite';
+import { useI18n } from '../i18n';
 
 export interface CompositionsTabProps {
   worldName: string;
@@ -41,6 +40,7 @@ export interface CompositionsTabProps {
 }
 
 export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: CompositionsTabProps) {
+  const { bi } = useI18n();
   const toast = useOreToast();
   const [selectedWorld, setSelectedWorld] = useState('w1');
   const [worldFilter, setWorldFilter] = useState<'all' | 'survival' | 'creative'>('all');
@@ -48,14 +48,12 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
   const [gameMode, setGameMode] = useState<'survival' | 'creative' | 'adventure'>('survival');
   const [worldSeed, setWorldSeed] = useState('-48291044312');
 
-  // Server Console Composition state
   const [cmdLogs, setCmdLogs] = useState<string[]>([
-    '[20:42:01] [Server] Loaded 1,248 spawn chunks in 0.42s',
-    '[20:42:14] [Auth] Steve joined the game (Bedrock 1.21.50)',
+    '[20:42:01] [Server] Loaded 1,248 spawn chunks',
+    '[20:42:14] [Auth] Steve joined (1.21.50)',
   ]);
   const [maxPlayers, setMaxPlayers] = useState(20);
 
-  // Marketplace Storefront Composition state
   const [addonRating, setAddonRating] = useState(5);
   const [capeColor, setCapeColor] = useState('#7B3FE4');
   const [addonModules, setAddonModules] = useState<string[]>(['shaders', 'ui-pack']);
@@ -63,27 +61,30 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
   const allWorlds = [
     {
       id: 'w1',
-      name: 'Aether Peaks Survival',
+      name: bi('主生存存档', 'Survival World'),
       mode: 'Survival' as const,
-      lastPlayed: 'Today, 20:45',
+      modeLabel: bi('生存', 'Survival'),
+      lastPlayed: bi('今天 20:45', 'Today 20:45'),
       sizeLabel: '142.8 MB',
       thumbnailPattern: 'panorama' as const,
       sprite: 'grass-block' as const,
     },
     {
       id: 'w2',
-      name: 'Redstone Factory Lab',
+      name: bi('红石实验场', 'Redstone Lab'),
       mode: 'Creative' as const,
-      lastPlayed: 'Yesterday',
+      modeLabel: bi('创造', 'Creative'),
+      lastPlayed: bi('昨天', 'Yesterday'),
       sizeLabel: '58.4 MB',
       thumbnailPattern: 'stone' as const,
       sprite: 'redstone' as const,
     },
     {
       id: 'w3',
-      name: 'Bastion Raid Hardcore',
+      name: bi('极限挑战', 'Hardcore Run'),
       mode: 'Hardcore' as const,
-      lastPlayed: '3 days ago',
+      modeLabel: bi('极限', 'Hardcore'),
+      lastPlayed: bi('3 天前', '3 days ago'),
       sizeLabel: '214.1 MB',
       thumbnailPattern: 'nether-brick' as const,
       sprite: 'netherite-pickaxe' as const,
@@ -100,24 +101,21 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
   return (
     <OreSurface variant="panel" padding="lg">
       <OreStack gap={20}>
-        {/* ROW 1: Play Worlds Browser + Create New World Split-Pane */}
         <OreGrid columns="auto-fill" minColumnWidth={460} gap={18} style={{ alignItems: 'start' }}>
-          {/* Composition 1: Play Worlds Screen */}
           <OreWindow
-            title="01 · Play · Worlds Browser"
-            subtitle="OreToolbar + OreSegmentedControl + OreWorldCard + OreSplitButton"
+            title={bi('世界列表', 'Worlds')}
             icon={<OreIcon name="globe" size={16} />}
             variant="elevated"
-            headerRight={<OreBadge tone="primary">{visibleWorlds.length} Worlds</OreBadge>}
+            headerRight={<OreBadge tone="primary">{visibleWorlds.length}</OreBadge>}
             footer={
               <OreSplitButton
-                label="Create New"
+                label={bi('新建世界', 'New World')}
                 tone="primary"
                 iconLeft={<OreIcon name="plus" size={13} />}
-                onClick={() => toast.push({ variant: 'task', title: 'New World Ready', iconSrc: ORE_ITEM_SPRITE_ASSETS['grass-block'] })}
+                onClick={() => toast.push({ variant: 'task', title: bi('已创建世界', 'World Created'), iconSrc: ORE_ITEM_SPRITE_ASSETS['grass-block'] })}
                 actions={[
-                  { id: 'tpl', label: 'From Template', icon: <OreIcon name="explore" size={16} />, onClick: () => {} },
-                  { id: 'import', label: 'Import .mcworld', icon: <OreIcon name="chest" size={16} />, onClick: onOpenModal },
+                  { id: 'tpl', label: bi('从模板创建', 'From Template'), icon: <OreIcon name="explore" size={16} />, onClick: () => {} },
+                  { id: 'import', label: bi('导入 .mcworld', 'Import .mcworld'), icon: <OreIcon name="chest" size={16} />, onClick: onOpenModal },
                 ]}
               />
             }
@@ -127,7 +125,7 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
                 <div style={{ flex: 1, minWidth: 140 }}>
                   <OreInput
                     size="sm"
-                    placeholder="Filter worlds..."
+                    placeholder={bi('筛选世界...', 'Filter...')}
                     value={worldQuery}
                     onChange={(e) => setWorldQuery(e.target.value)}
                     clearable
@@ -136,13 +134,13 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
                   />
                 </div>
                 <OreSegmentedControl
-                  aria-label="Filter Mode"
+                  aria-label={bi('筛选', 'Filter')}
                   value={worldFilter}
                   onChange={setWorldFilter}
                   options={[
-                    { value: 'all', label: 'All' },
-                    { value: 'survival', label: 'Survival' },
-                    { value: 'creative', label: 'Creative' },
+                    { value: 'all', label: bi('全部', 'All') },
+                    { value: 'survival', label: bi('生存', 'Survival') },
+                    { value: 'creative', label: bi('创造', 'Creative') },
                   ]}
                 />
               </OreToolbar>
@@ -150,42 +148,39 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
                 <OreWorldCard
                   key={w.id}
                   name={w.name}
-                  mode={w.mode}
+                  mode={w.modeLabel}
                   lastPlayed={w.lastPlayed}
                   sizeLabel={w.sizeLabel}
                   thumbnailPattern={w.thumbnailPattern}
                   selected={selectedWorld === w.id}
                   onSelect={() => setSelectedWorld(w.id)}
-                  onPlay={() => toast.push({ variant: 'task', title: 'Joining World', description: w.name, iconSrc: ORE_ITEM_SPRITE_ASSETS[w.sprite] })}
+                  onPlay={() => toast.push({ variant: 'task', title: bi('载入世界', 'Loading'), description: w.name, iconSrc: ORE_ITEM_SPRITE_ASSETS[w.sprite] })}
                   onEdit={onOpenModal}
                 />
               ))}
             </OreStack>
           </OreWindow>
 
-          {/* Composition 2: Create New World Split-Pane Settings */}
           <OreWindow
-            title="02 · Create New World Settings"
-            subtitle="Vertical OreTabs + OreFieldset + OreFormRow + Controls"
+            title={bi('创建世界设置', 'World Settings')}
             icon={<OreIcon name="gear" size={16} />}
             variant="elevated"
             bodyPadding="none"
             footer={
               <>
-                <OreButton tone="neutral">Reset</OreButton>
+                <OreButton tone="neutral">{bi('重置', 'Reset')}</OreButton>
                 <OreButton
                   tone="primary"
                   onClick={() =>
                     toast.push({
                       variant: 'goal',
-                      eyebrow: 'WORLD CREATED!',
+                      eyebrow: bi('已创建', 'Created'),
                       title: worldName,
-                      description: `${gameMode} · Ready to explore`,
                       iconSrc: ORE_ITEM_SPRITE_ASSETS['crafting-table'],
                     })
                   }
                 >
-                  Create World
+                  {bi('创建', 'Create')}
                 </OreButton>
               </>
             }
@@ -195,29 +190,29 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
               items={[
                 {
                   id: 'general',
-                  label: 'General',
-                  icon: <OreIcon name="command-block" size={22} />,
+                  label: bi('常规', 'General'),
+                  icon: <OreIcon name="command-block" size={20} />,
                   content: (
                     <div style={{ padding: 14 }}>
                       <OreStack gap={12}>
-                        <OreInput label="World Name" value={worldName} onChange={(e) => onWorldNameChange(e.target.value)} />
+                        <OreInput label={bi('世界名称', 'World Name')} value={worldName} onChange={(e) => onWorldNameChange(e.target.value)} />
                         <div>
-                          <div className="ore-field__label" style={{ marginBottom: 6 }}>Game Mode</div>
+                          <div className="ore-field__label" style={{ marginBottom: 6 }}>{bi('游戏模式', 'Game Mode')}</div>
                           <OreSegmentedControl
                             fullWidth
                             value={gameMode}
                             onChange={setGameMode}
                             options={[
-                              { value: 'survival', label: 'Survival' },
-                              { value: 'creative', label: 'Creative' },
-                              { value: 'adventure', label: 'Adventure' },
+                              { value: 'survival', label: bi('生存', 'Survival') },
+                              { value: 'creative', label: bi('创造', 'Creative') },
+                              { value: 'adventure', label: bi('冒险', 'Adventure') },
                             ]}
                           />
                         </div>
-                        <OreFormRow label="Starting Map" description="Begin with an empty locator map">
+                        <OreFormRow label={bi('初始地图', 'Starting Map')}>
                           <OreSwitch shape="flush" size="sm" defaultChecked aria-label="Starting Map" />
                         </OreFormRow>
-                        <OreFormRow label="Bonus Chest" description="Spawn a supply chest near world spawn">
+                        <OreFormRow label={bi('奖励箱', 'Bonus Chest')}>
                           <OreSwitch shape="flush" size="sm" aria-label="Bonus Chest" />
                         </OreFormRow>
                       </OreStack>
@@ -226,22 +221,22 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
                 },
                 {
                   id: 'advanced',
-                  label: 'Advanced',
-                  icon: <OreIcon name="furnace" size={22} />,
+                  label: bi('高级', 'Advanced'),
+                  icon: <OreIcon name="furnace" size={20} />,
                   content: (
                     <div style={{ padding: 14 }}>
                       <OreStack gap={12}>
-                        <OreInput label="World Seed" value={worldSeed} onChange={(e) => setWorldSeed(e.target.value)} />
+                        <OreInput label={bi('种子', 'Seed')} value={worldSeed} onChange={(e) => setWorldSeed(e.target.value)} />
                         <OreSlider
-                          label="Simulation Distance"
+                          label={bi('模拟距离', 'Simulation Distance')}
                           variant="blocks"
                           min={4}
                           max={12}
                           step={2}
                           defaultValue={8}
-                          formatValue={(v) => `${v} Chunks`}
+                          formatValue={(v) => bi(`${v} 区块`, `${v} Chunks`)}
                         />
-                        <OreFormRow label="Show Coordinates" description="Display X/Y/Z overlay in HUD">
+                        <OreFormRow label={bi('显示坐标', 'Show Coordinates')}>
                           <OreSwitch shape="labeled" defaultChecked aria-label="Show Coordinates" />
                         </OreFormRow>
                       </OreStack>
@@ -250,22 +245,19 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
                 },
                 {
                   id: 'cheats',
-                  label: 'Cheats',
-                  icon: <OreIcon name="enchanting-table" size={22} />,
+                  label: bi('作弊', 'Cheats'),
+                  icon: <OreIcon name="enchanting-table" size={20} />,
                   content: (
                     <div style={{ padding: 14 }}>
                       <OreStack gap={12}>
                         <OreBanner tone="warning">
-                          Activating cheats disables achievements permanently for this world.
+                          {bi('开启作弊后当前世界无法获得成就。', 'Enabling cheats disables achievements for this world.')}
                         </OreBanner>
-                        <OreFormRow label="Activate Cheats">
-                          <OreSwitch shape="lever" onLabel="ON" offLabel="OFF" aria-label="Activate Cheats" />
+                        <OreFormRow label={bi('启用作弊', 'Activate Cheats')}>
+                          <OreSwitch shape="lever" onLabel={bi('开', 'ON')} offLabel={bi('关', 'OFF')} aria-label="Cheats" />
                         </OreFormRow>
-                        <OreFormRow label="Keep Inventory">
+                        <OreFormRow label={bi('保留物品栏', 'Keep Inventory')}>
                           <OreSwitch shape="flush" size="sm" aria-label="Keep Inventory" />
-                        </OreFormRow>
-                        <OreFormRow label="Daylight Cycle">
-                          <OreSwitch shape="labeled" variant="gold" onLabel="DAY" offLabel="NITE" defaultChecked aria-label="Daylight Cycle" />
                         </OreFormRow>
                       </OreStack>
                     </div>
@@ -276,84 +268,65 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
           </OreWindow>
         </OreGrid>
 
-        {/* ROW 2: Dedicated Server Admin Console + Marketplace Add-On Customizer */}
         <OreGrid columns="auto-fill" minColumnWidth={460} gap={18} style={{ alignItems: 'start' }}>
-          {/* Composition 3: Dedicated Server Telemetry & Command Console */}
           <OreWindow
-            title="03 · Dedicated Server Console & Telemetry"
-            subtitle="OreHeaderBar + OreProgressBar + OreCommandInput + OreTagInput + OreKeybindInput"
+            title={bi('服务器控制台', 'Server Console')}
             icon={<OreIcon name="pixel-chip" size={18} />}
             variant="elevated"
             headerRight={<OreBadge tone="primary">20.0 TPS</OreBadge>}
           >
             <OreStack gap={12}>
               <OreHeaderBar
-                title="Aether Peaks Dedicated SMP"
-                subtitle="play.orewidget.gg:19132 · Bedrock 1.21.50"
-                left={<OreIcon name="pixel-wifi" size={20} />}
-                right={<OreBadge tone="accent">14 / {maxPlayers} Online</OreBadge>}
+                title={bi('专用服务器', 'Dedicated Server')}
+                subtitle="play.example.com:19132 · 1.21.50"
+                left={<OreIcon name="pixel-wifi" size={18} />}
+                right={<OreBadge tone="accent">14 / {maxPlayers}</OreBadge>}
               />
 
               <OreGrid columns={2} gap={10}>
-                <OreProgressBar label="Server TPS Health" rightText="20.0 / 20" value={98} tone="xp" segments={10} />
-                <OreProgressBar label="Heap Memory" rightText="3.4 / 8 GB" value={43} tone="accent" segments={10} />
+                <OreProgressBar label="TPS" rightText="20.0 / 20" value={98} tone="xp" segments={10} />
+                <OreProgressBar label={bi('内存', 'Memory')} rightText="3.4 / 8 GB" value={43} tone="accent" segments={10} />
               </OreGrid>
 
               <OreSurface variant="well" padding="sm" style={{ fontFamily: 'monospace', fontSize: 11.5, lineHeight: 1.55 }}>
                 {cmdLogs.slice(-4).map((line, i) => (
-                  <div key={i} style={{ color: line.includes('Executed') ? 'var(--ore-led-on)' : 'var(--ore-ink-secondary)' }}>
+                  <div key={i} style={{ color: line.includes('RCON') ? 'var(--ore-led-on)' : 'var(--ore-ink-secondary)' }}>
                     {line}
                   </div>
                 ))}
               </OreSurface>
 
               <OreCommandInput
-                label="Live RCON Console"
+                label={bi('RCON 指令', 'RCON Command')}
                 onSubmit={(cmd) => {
-                  setCmdLogs((prev) => [...prev, `[NOW] [RCON] Executed: ${cmd}`]);
-                  toast.push({ variant: 'goal', eyebrow: 'RCON Executed', title: cmd, iconSrc: ORE_ITEM_SPRITE_ASSETS['redstone'] });
+                  setCmdLogs((prev) => [...prev, `[NOW] [RCON] ${cmd}`]);
+                  toast.push({ variant: 'goal', eyebrow: 'RCON', title: cmd, iconSrc: ORE_ITEM_SPRITE_ASSETS['redstone'] });
                 }}
               />
 
               <OreGrid columns={2} gap={10}>
-                <OreNumberInput
-                  size="sm"
-                  label="Max Players"
-                  min={2}
-                  max={100}
-                  value={maxPlayers}
-                  onChange={setMaxPlayers}
-                  unit="slots"
-                />
-                <OreKeybindInput size="sm" label="Quick Console Hotkey" defaultValue="F8" />
+                <OreNumberInput size="sm" label={bi('人数上限', 'Max Players')} min={2} max={100} value={maxPlayers} onChange={setMaxPlayers} />
+                <OreKeybindInput size="sm" label={bi('终端快捷键', 'Console Key')} defaultValue="F8" />
               </OreGrid>
 
-              <OreTagInput
-                label="Operator Whitelist Tags"
-                defaultTags={['Steve', 'Alex', 'Admin']}
-                suggestions={['Builder', 'Moderator', 'VIP']}
-              />
+              <OreTagInput label={bi('管理员白名单', 'Operators')} defaultTags={['Steve', 'Alex']} suggestions={['Builder', 'Mod']} />
             </OreStack>
           </OreWindow>
 
-          {/* Composition 4: Marketplace Add-On Storefront & Customizer */}
           <OreWindow
-            title="04 · Marketplace Add-On Inspector"
-            subtitle="OreBackground + OreBadge + OreRating + OreColorPicker + OreMultiSelect + Gold CTA"
+            title={bi('附加包详情', 'Add-On Inspector')}
             icon={<OreIcon name="minecoin" size={18} />}
             variant="elevated"
             bodyPadding="none"
             footer={
               <>
-                <OreButton tone="neutral" iconLeft={<OreIcon name="heart" size={14} />}>Wishlist</OreButton>
+                <OreButton tone="neutral" iconLeft={<OreIcon name="heart" size={16} />}>{bi('收藏', 'Save')}</OreButton>
                 <OreButton
                   tone="gold"
                   iconLeft={<OreIcon name="minecoin" size={16} />}
-                  onClick={() =>
-                    toast.push({ variant: 'challenge', eyebrow: 'UNLOCKED!', title: 'OreUI Neon Add-On', iconSrc: ORE_ITEM_SPRITE_ASSETS['emerald'] })
-                  }
+                  onClick={() => toast.push({ variant: 'challenge', title: bi('已获取', 'Unlocked'), iconSrc: ORE_ITEM_SPRITE_ASSETS['emerald'] })}
                 >
-                  Unlock · 660 Minecoins
+                  660 Minecoins
                 </OreButton>
               </>
             }
@@ -361,15 +334,14 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
             <OreBackground pattern="nether-brick" dim={0.35} vignette>
               <div style={{ padding: '16px 16px 14px' }}>
                 <OreStack direction="row" gap={6} wrap style={{ marginBottom: 8 }}>
-                  <OreBadge tone="epic" icon={<OreIcon name="nether-portal" size={12} />}>REALMS PLUS</OreBadge>
-                  <OreBadge tone="warning">ADD-ON 2.0</OreBadge>
-                  <OreBadge tone="primary">4K PIXEL</OreBadge>
+                  <OreBadge tone="epic" icon={<OreIcon name="nether-portal" size={12} />}>Realms</OreBadge>
+                  <OreBadge tone="warning">v2.0</OreBadge>
                 </OreStack>
                 <div style={{ fontSize: 18, fontWeight: 700, color: '#FFFFFF', textShadow: '0 2px 0 rgba(0,0,0,0.65)' }}>
-                  Deep Dark &amp; Redstone UI Pack
+                  {bi('深板岩界面资源包', 'Deepslate UI Pack')}
                 </div>
                 <div style={{ fontSize: 12, color: '#E2E6EE', marginTop: 2 }}>
-                  By Mojang Partner Studio · Compatible with Survival &amp; Realms
+                  {bi('兼容生存模式与 Realms', 'Compatible with Survival & Realms')}
                 </div>
               </div>
             </OreBackground>
@@ -377,27 +349,23 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
             <div style={{ padding: 14 }}>
               <OreStack gap={12}>
                 <OreStack direction="row" justify="space-between" align="center" wrap gap={10}>
-                  <OreRating label="Community Rating (4.9 · 12.4k)" value={addonRating} onChange={setAddonRating} />
-                  <OreSwitch shape="flush" size="sm" variant="gold" defaultChecked label="Auto-Sync" />
+                  <OreRating label={bi('评分', 'Rating')} value={addonRating} onChange={setAddonRating} />
+                  <OreSwitch shape="flush" size="sm" variant="gold" defaultChecked label={bi('自动更新', 'Auto-Sync')} />
                 </OreStack>
 
                 <OreDivider />
 
-                <OreColorPicker
-                  label="Custom Cape & Banner Accent Dye"
-                  value={capeColor}
-                  onChange={setCapeColor}
-                />
+                <OreColorPicker label={bi('主题强调色', 'Accent Dye')} value={capeColor} onChange={setCapeColor} />
 
                 <OreMultiSelect
-                  label="Included Pack Modules"
+                  label={bi('包含模块', 'Modules')}
                   value={addonModules}
                   onChange={setAddonModules}
                   options={[
-                    { value: 'shaders', label: 'Deferred Pixel Lighting', icon: <OreIcon name="sun" size={16} /> },
-                    { value: 'ui-pack', label: 'OreUI Classic Dark Frames', icon: <OreIcon name="command-block" size={16} /> },
-                    { value: 'sfx', label: 'Click & Advancement SFX', icon: <OreIcon name="note-block" size={16} /> },
-                    { value: 'hud', label: 'Hardcore Heart Overlay', icon: <OreIcon name="hardcore-heart" size={16} /> },
+                    { value: 'shaders', label: bi('光影着色器', 'Shaders'), icon: <OreIcon name="sun" size={16} /> },
+                    { value: 'ui-pack', label: bi('界面贴图', 'UI Textures'), icon: <OreIcon name="command-block" size={16} /> },
+                    { value: 'sfx', label: bi('界面音效', 'UI SFX'), icon: <OreIcon name="note-block" size={16} /> },
+                    { value: 'hud', label: bi('极限 HUD', 'Hardcore HUD'), icon: <OreIcon name="hardcore-heart" size={16} /> },
                   ]}
                 />
               </OreStack>
