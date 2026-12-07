@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@ore-widget/react": ["../../packages/ore-widget/src/index.ts"],
+      "@ore-widget/react/styles.css": ["../../packages/ore-widget/src/styles/index.css"]
+    }
+  },
+  "include": ["src"]
+}

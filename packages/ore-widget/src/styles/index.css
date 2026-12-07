@@ -1,0 +1,1309 @@
+/* ==========================================================================
+   OreWidget v2 — Authentic Minecraft Bedrock OreUI Core Stylesheet
+   Unified 2px outer frames · Full 4-sided 2px inner rims · 4+2px two-tone lips
+   H1 Lift · H2 Stepped Contour · H3 Thumb Focus · H4 Semantic Inner Rim
+   ========================================================================== */
+
+:root,
+.ore-root {
+  --ore-font-ui: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --ore-font-pixel: 'Pixelify Sans', 'Silkscreen', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --ore-font-mono: 'Silkscreen', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --ore-font-active: var(--ore-font-ui);
+}
+
+[data-ore-font='pixel'] {
+  --ore-font-active: var(--ore-font-pixel);
+}
+
+.ore-root {
+  color: var(--ore-ink);
+  background-color: var(--ore-bg-page);
+  font-family: var(--ore-font-active);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+
+.ore-root *,
+.ore-root *::before,
+.ore-root *::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+.ore-pixel-crisp {
+  image-rendering: pixelated;
+}
+
+/* Crisp Pixel Scrollbars */
+.ore-root ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+.ore-root ::-webkit-scrollbar-track {
+  background: var(--ore-bg-inset);
+  border-left: 2px solid var(--ore-outer-frame);
+}
+.ore-root ::-webkit-scrollbar-thumb {
+  background: var(--ore-b-neutral-face);
+  border: 2px solid var(--ore-ctrl-border);
+  box-shadow: inset 0 0 0 2px var(--ore-b-neutral-rim);
+}
+.ore-root ::-webkit-scrollbar-thumb:hover {
+  background: var(--ore-b-neutral-face-hi);
+}
+
+/* ==========================================================================
+   L1 BASE PRIMITIVE: OreSurface (window / panel / header / footer / well / toolbar / card)
+   ========================================================================== */
+.ore-surface {
+  position: relative;
+  color: var(--ore-ink);
+}
+
+.ore-surface--window,
+.ore-surface--panel {
+  background: var(--ore-bg-panel);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow:
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    inset 0 -4px 0 var(--ore-panel-bot-sh);
+}
+
+.ore-surface--window {
+  box-shadow:
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    inset 0 -4px 0 var(--ore-panel-bot-sh),
+    0 8px 0 rgba(0, 0, 0, 0.34);
+}
+
+.ore-surface--elevated {
+  background: var(--ore-bg-elevated);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow:
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    inset 0 -4px 0 var(--ore-panel-bot-sh);
+}
+
+.ore-surface--header {
+  background: var(--ore-bg-header);
+  border-bottom: 2px solid var(--ore-panel-bot-sh);
+  box-shadow: inset 0 2px 0 var(--ore-panel-top-hi);
+}
+
+.ore-surface--footer {
+  background: var(--ore-bg-footer);
+  border-top: 2px solid var(--ore-panel-bot-sh);
+}
+
+.ore-surface--well {
+  background: var(--ore-bg-inset);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow: inset 0 2px 0 var(--ore-input-top-sh);
+}
+
+.ore-surface--toolbar {
+  background: var(--ore-bg-header);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow: inset 0 2px 0 var(--ore-panel-top-hi);
+}
+
+.ore-surface--card {
+  background: var(--ore-bg-panel);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow:
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    inset 0 -4px 0 var(--ore-panel-bot-sh);
+}
+
+.ore-surface--interactive {
+  cursor: pointer;
+}
+.ore-surface--interactive:hover {
+  background: var(--ore-bg-elevated);
+}
+[data-ore-hover='contour'] .ore-surface--interactive:hover,
+.ore-surface--interactive[data-ore-hover='contour']:hover {
+  box-shadow:
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    inset 0 -4px 0 var(--ore-panel-bot-sh),
+    0 0 0 2px var(--ore-contour-white);
+  z-index: 2;
+}
+.ore-surface--interactive[data-selected='true'] {
+  box-shadow:
+    inset 4px 0 0 var(--ore-led-on),
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    inset 0 -4px 0 var(--ore-panel-bot-sh);
+}
+
+/* ==========================================================================
+   L1 BASE PRIMITIVE: OreBrick
+   The signature OreUI 3D pixel block:
+   Unified 2px outer border -> Full 4-sided 2px bright inner rim -> Face -> Two-tone 4+2px lip
+   ========================================================================== */
+.ore-brick {
+  --_border: var(--ore-b-neutral-border);
+  --_face: var(--ore-b-neutral-face);
+  --_rim: var(--ore-b-neutral-rim);
+  --_lip-mid: var(--ore-b-neutral-lip-mid);
+  --_lip-deep: var(--ore-b-neutral-lip-deep);
+  --_face-hi: var(--ore-b-neutral-face-hi);
+  --_rim-hi: var(--ore-b-neutral-rim-hi);
+  --_lip-mid-hi: var(--ore-b-neutral-lip-mid-hi);
+  --_lip-deep-hi: var(--ore-b-neutral-lip-deep-hi);
+  --_face-act: var(--ore-b-neutral-face-act);
+  --_text: var(--ore-b-neutral-text);
+  --_text-shadow: var(--ore-b-neutral-text-shadow);
+  --_sem-border: var(--ore-b-neutral-sem-border);
+  --_sem-rim: var(--ore-b-neutral-sem-rim);
+  --_sem-face: var(--ore-b-neutral-sem-face);
+  --_lip-h: 6px;
+  --_lip-split: 4px;
+
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  border: 2px solid var(--_border);
+  background: var(--_border);
+  color: var(--_text);
+  font-family: inherit;
+  text-decoration: none;
+  user-select: none;
+  vertical-align: middle;
+  outline: none;
+}
+
+.ore-brick--full {
+  display: flex;
+  width: 100%;
+}
+
+.ore-brick--interactive {
+  cursor: pointer;
+}
+
+.ore-brick--lip-none {
+  --_lip-h: 0px;
+  --_lip-split: 0px;
+}
+.ore-brick--lip-sm {
+  --_lip-h: 4px;
+  --_lip-split: 3px;
+}
+.ore-brick--lip-md {
+  --_lip-h: 6px;
+  --_lip-split: 4px;
+}
+.ore-brick--lip-lg {
+  --_lip-h: 8px;
+  --_lip-split: 6px;
+}
+
+.ore-brick__cap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  background: var(--_face);
+  color: var(--_text);
+  text-shadow: var(--_text-shadow);
+  box-shadow: inset 0 0 0 2px var(--_rim);
+  min-height: 28px;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ore-brick__lip {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--_lip-h);
+  background: linear-gradient(
+    to bottom,
+    var(--_lip-mid) 0 var(--_lip-split),
+    var(--_lip-deep) var(--_lip-split) var(--_lip-h)
+  );
+  flex-shrink: 0;
+}
+
+/* Embedded 2px LED status bar inside the lip (reference SVG line 41!) */
+.ore-brick__led {
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  top: 2px;
+  height: 2px;
+  background: var(--ore-led-on);
+}
+
+/* Brick Semantic Tones */
+.ore-brick--primary {
+  --_border: var(--ore-b-primary-border);
+  --_face: var(--ore-b-primary-face);
+  --_rim: var(--ore-b-primary-rim);
+  --_lip-mid: var(--ore-b-primary-lip-mid);
+  --_lip-deep: var(--ore-b-primary-lip-deep);
+  --_face-hi: var(--ore-b-primary-face-hi);
+  --_rim-hi: var(--ore-b-primary-rim-hi);
+  --_lip-mid-hi: var(--ore-b-primary-lip-mid-hi);
+  --_lip-deep-hi: var(--ore-b-primary-lip-deep-hi);
+  --_face-act: var(--ore-b-primary-face-act);
+  --_text: var(--ore-b-primary-text);
+  --_text-shadow: var(--ore-b-primary-text-shadow);
+  --_sem-border: var(--ore-b-primary-sem-border);
+  --_sem-rim: var(--ore-b-primary-sem-rim);
+  --_sem-face: var(--ore-b-primary-sem-face);
+}
+
+.ore-brick--accent {
+  --_border: var(--ore-b-accent-border);
+  --_face: var(--ore-b-accent-face);
+  --_rim: var(--ore-b-accent-rim);
+  --_lip-mid: var(--ore-b-accent-lip-mid);
+  --_lip-deep: var(--ore-b-accent-lip-deep);
+  --_face-hi: var(--ore-b-accent-face-hi);
+  --_rim-hi: var(--ore-b-accent-rim-hi);
+  --_lip-mid-hi: var(--ore-b-accent-lip-mid-hi);
+  --_lip-deep-hi: var(--ore-b-accent-lip-deep-hi);
+  --_face-act: var(--ore-b-accent-face-act);
+  --_text: var(--ore-b-accent-text);
+  --_text-shadow: var(--ore-b-accent-text-shadow);
+  --_sem-border: var(--ore-b-accent-sem-border);
+  --_sem-rim: var(--ore-b-accent-sem-rim);
+  --_sem-face: var(--ore-b-accent-sem-face);
+}
+
+.ore-brick--danger {
+  --_border: var(--ore-b-danger-border);
+  --_face: var(--ore-b-danger-face);
+  --_rim: var(--ore-b-danger-rim);
+  --_lip-mid: var(--ore-b-danger-lip-mid);
+  --_lip-deep: var(--ore-b-danger-lip-deep);
+  --_face-hi: var(--ore-b-danger-face-hi);
+  --_rim-hi: var(--ore-b-danger-rim-hi);
+  --_lip-mid-hi: var(--ore-b-danger-lip-mid-hi);
+  --_lip-deep-hi: var(--ore-b-danger-lip-deep-hi);
+  --_face-act: var(--ore-b-danger-face-act);
+  --_text: var(--ore-b-danger-text);
+  --_text-shadow: var(--ore-b-danger-text-shadow);
+  --_sem-border: var(--ore-b-danger-sem-border);
+  --_sem-rim: var(--ore-b-danger-sem-rim);
+  --_sem-face: var(--ore-b-danger-sem-face);
+}
+
+.ore-brick--stone {
+  --_border: var(--ore-b-stone-border);
+  --_face: var(--ore-b-stone-face);
+  --_rim: var(--ore-b-stone-rim);
+  --_lip-mid: var(--ore-b-stone-lip-mid);
+  --_lip-deep: var(--ore-b-stone-lip-deep);
+  --_face-hi: var(--ore-b-stone-face-hi);
+  --_rim-hi: var(--ore-b-stone-rim-hi);
+  --_lip-mid-hi: var(--ore-b-stone-lip-mid-hi);
+  --_lip-deep-hi: var(--ore-b-stone-lip-deep-hi);
+  --_face-act: var(--ore-b-stone-face-act);
+  --_text: var(--ore-b-stone-text);
+  --_text-shadow: var(--ore-b-stone-text-shadow);
+  --_sem-border: var(--ore-b-stone-sem-border);
+  --_sem-rim: var(--ore-b-stone-sem-rim);
+  --_sem-face: var(--ore-b-stone-sem-face);
+}
+
+.ore-brick--ghost {
+  border-color: transparent;
+  background: transparent;
+  --_lip-h: 0px;
+}
+.ore-brick--ghost .ore-brick__cap {
+  background: transparent;
+  color: var(--ore-ink);
+  text-shadow: none;
+  box-shadow: none;
+}
+.ore-brick--ghost.ore-brick--interactive:hover:not(:disabled) {
+  border-color: var(--ore-outer-frame);
+}
+.ore-brick--ghost.ore-brick--interactive:hover:not(:disabled) .ore-brick__cap {
+  background: var(--ore-bg-elevated);
+  box-shadow: inset 0 0 0 2px var(--ore-b-neutral-rim);
+}
+
+/* Hover Strategies (H1 lift / H2 contour / H3 thumb / H4 semantic) */
+[data-ore-hover='lift'] .ore-brick--interactive:hover:not(:disabled):not(.ore-brick--ghost) .ore-brick__cap,
+[data-ore-hover='contour'] .ore-brick--interactive:hover:not(:disabled):not(.ore-brick--ghost) .ore-brick__cap,
+[data-ore-hover='thumb'] .ore-brick--interactive:hover:not(:disabled):not(.ore-brick--ghost) .ore-brick__cap,
+.ore-brick--interactive[data-ore-hover='lift']:hover:not(:disabled) .ore-brick__cap,
+.ore-brick--interactive[data-ore-hover='contour']:hover:not(:disabled) .ore-brick__cap,
+.ore-brick--interactive[data-ore-hover='thumb']:hover:not(:disabled) .ore-brick__cap,
+.ore-brick[data-force-hover='lift'] .ore-brick__cap,
+.ore-brick[data-force-hover='contour'] .ore-brick__cap,
+.ore-brick[data-force-hover='thumb'] .ore-brick__cap {
+  background: var(--_face-hi);
+  box-shadow: inset 0 0 0 2px var(--_rim-hi);
+}
+
+[data-ore-hover='lift'] .ore-brick--interactive:hover:not(:disabled):not(.ore-brick--ghost) .ore-brick__lip,
+[data-ore-hover='contour'] .ore-brick--interactive:hover:not(:disabled):not(.ore-brick--ghost) .ore-brick__lip,
+[data-ore-hover='thumb'] .ore-brick--interactive:hover:not(:disabled):not(.ore-brick--ghost) .ore-brick__lip,
+.ore-brick[data-force-hover='lift'] .ore-brick__lip,
+.ore-brick[data-force-hover='contour'] .ore-brick__lip,
+.ore-brick[data-force-hover='thumb'] .ore-brick__lip {
+  background: linear-gradient(
+    to bottom,
+    var(--_lip-mid-hi) 0 var(--_lip-split),
+    var(--_lip-deep-hi) var(--_lip-split) var(--_lip-h)
+  );
+}
+
+/* H2: Bedrock Stepped White Silhouette Contour */
+[data-ore-hover='contour'] .ore-brick--interactive:hover:not(:disabled),
+.ore-brick--interactive[data-ore-hover='contour']:hover:not(:disabled),
+.ore-brick[data-force-hover='contour'] {
+  box-shadow: 0 0 0 2px var(--ore-contour-white);
+  z-index: 3;
+}
+
+/* H3: Brighten embedded LED strip on hover */
+[data-ore-hover='thumb'] .ore-brick--interactive:hover:not(:disabled) .ore-brick__led,
+.ore-brick[data-force-hover='thumb'] .ore-brick__led {
+  left: 16%;
+  right: 16%;
+  background: var(--ore-led-on-hi);
+}
+
+/* H4: Semantic Inner Rim Glow */
+[data-ore-hover='semantic'] .ore-brick--interactive:hover:not(:disabled):not(.ore-brick--ghost),
+.ore-brick--interactive[data-ore-hover='semantic']:hover:not(:disabled),
+.ore-brick[data-force-hover='semantic'] {
+  border-color: var(--_sem-border);
+}
+[data-ore-hover='semantic'] .ore-brick--interactive:hover:not(:disabled):not(.ore-brick--ghost) .ore-brick__cap,
+.ore-brick--interactive[data-ore-hover='semantic']:hover:not(:disabled) .ore-brick__cap,
+.ore-brick[data-force-hover='semantic'] .ore-brick__cap {
+  background: var(--_sem-face);
+  box-shadow: inset 0 0 0 2px var(--_sem-rim);
+}
+
+/* Mechanical Press Physics (layout-stable inside outer frame!) */
+.ore-brick--interactive:active:not(:disabled):not(.ore-brick--lip-none),
+.ore-brick[data-pressed='true']:not(.ore-brick--lip-none) {
+  transform: translateY(4px);
+}
+.ore-brick--interactive:active:not(:disabled):not(.ore-brick--lip-none) .ore-brick__lip,
+.ore-brick[data-pressed='true']:not(.ore-brick--lip-none) .ore-brick__lip {
+  height: 2px;
+}
+.ore-brick--interactive:active:not(:disabled) .ore-brick__cap,
+.ore-brick[data-pressed='true'] .ore-brick__cap {
+  background: var(--_face-act);
+  box-shadow: inset 0 0 0 2px var(--_lip-mid);
+}
+
+.ore-brick:focus-visible {
+  box-shadow: 0 0 0 2px var(--ore-contour-white);
+  z-index: 4;
+}
+
+.ore-brick[data-selected='true'] {
+  box-shadow: 0 0 0 2px var(--ore-contour-white);
+  z-index: 2;
+}
+
+.ore-brick:disabled,
+.ore-brick[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: saturate(0.5);
+}
+
+/* Button Sizes */
+.ore-brick--sm .ore-brick__cap {
+  min-height: 22px;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.ore-brick--lg .ore-brick__cap {
+  min-height: 36px;
+  padding: 8px 20px;
+  font-size: 14.5px;
+}
+.ore-brick--hero .ore-brick__cap {
+  min-height: 44px;
+  padding: 10px 28px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow: hidden;
+}
+.ore-brick--hero .ore-brick__cap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.24) 45%, transparent 62%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+.ore-brick--hero:hover:not(:disabled) .ore-brick__cap::after {
+  animation: ore-hero-sheen 650ms steps(10) forwards;
+}
+@keyframes ore-hero-sheen {
+  to {
+    transform: translateX(130%);
+  }
+}
+
+.ore-brick--icon .ore-brick__cap {
+  width: 36px;
+  min-width: 36px;
+  min-height: 30px;
+  padding: 0;
+}
+.ore-brick--icon.ore-brick--sm .ore-brick__cap {
+  width: 28px;
+  min-width: 28px;
+  min-height: 24px;
+}
+.ore-brick--icon.ore-brick--lg .ore-brick__cap {
+  width: 44px;
+  min-width: 44px;
+  min-height: 36px;
+}
+
+/* ==========================================================================
+   L1 BASE PRIMITIVES: OreTrack & OreThumb (Switch / Slider / Progress)
+   ========================================================================== */
+.ore-track {
+  position: relative;
+  border: 2px solid var(--ore-ctrl-border);
+  background: var(--ore-tr-off-bg);
+  box-shadow:
+    inset 0 4px 0 var(--ore-tr-off-top),
+    inset 0 -2px 0 var(--ore-tr-off-bot);
+}
+
+.ore-track[data-active='true'] {
+  background: var(--ore-tr-on-bg);
+  box-shadow:
+    inset 0 4px 0 var(--ore-tr-on-top),
+    inset 0 -2px 0 var(--ore-tr-on-bot);
+}
+
+.ore-thumb {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ore-ctrl-border);
+  background: var(--ore-ctrl-border);
+}
+
+.ore-thumb__cap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: var(--ore-th-face);
+  box-shadow: inset 0 0 0 2px var(--ore-th-rim);
+}
+
+.ore-thumb__grip {
+  width: 4px;
+  height: 12px;
+  background: linear-gradient(
+    to right,
+    var(--ore-th-grip-sh) 0 2px,
+    var(--ore-th-grip-hi) 2px 4px
+  );
+}
+
+.ore-thumb__lip {
+  height: 6px;
+  background: linear-gradient(
+    to bottom,
+    var(--ore-th-lip-mid) 0 4px,
+    var(--ore-th-lip-deep) 4px 6px
+  );
+}
+
+/* ==========================================================================
+   L1 BASE PRIMITIVE: OreSlotFrame & Enchanted Glint
+   ========================================================================== */
+.ore-slot-frame {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ore-slot-size, 52px);
+  height: var(--ore-slot-size, 52px);
+  padding: 0;
+  background: var(--ore-slot-bg);
+  border: 2px solid var(--ore-ctrl-border);
+  box-shadow:
+    inset 2px 2px 0 var(--ore-slot-sh),
+    inset -2px -2px 0 var(--ore-slot-hi);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.ore-slot-frame--interactive {
+  cursor: pointer;
+}
+.ore-slot-frame--interactive:hover:not(:disabled) {
+  background: var(--ore-slot-bg-hi);
+}
+.ore-slot-frame[data-selected='true'] {
+  box-shadow:
+    inset 0 0 0 2px var(--ore-contour-white),
+    inset 4px 4px 0 var(--ore-slot-sh);
+  z-index: 2;
+}
+.ore-slot-frame[data-picked='true'] {
+  box-shadow:
+    inset 0 0 0 2px var(--ore-led-on),
+    inset 4px 4px 0 var(--ore-slot-sh);
+  z-index: 2;
+}
+.ore-slot-frame:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--ore-contour-white),
+    inset 2px 2px 0 var(--ore-slot-sh),
+    inset -2px -2px 0 var(--ore-slot-hi);
+  z-index: 3;
+}
+
+.ore-glint {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ore-glint::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    rgba(182, 110, 255, 0.38) 5px 9px,
+    transparent 9px 16px
+  );
+  background-size: 200% 200%;
+  mix-blend-mode: screen;
+  animation: ore-glint-scroll 2.4s linear infinite;
+  pointer-events: none;
+}
+@keyframes ore-glint-scroll {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+/* ==========================================================================
+   L1 BASE PRIMITIVES: OreDivider, OreStack, OreGrid, Joined Groups
+   ========================================================================== */
+.ore-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 10px 0;
+}
+.ore-divider__line {
+  flex: 1;
+  height: 1px;
+  background: var(--ore-rule);
+}
+.ore-divider--strong .ore-divider__line {
+  height: 2px;
+  background: var(--ore-panel-bot-sh);
+}
+.ore-divider__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ore-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ore-joined {
+  display: inline-flex;
+  align-items: stretch;
+}
+.ore-joined > * + * {
+  margin-left: -2px;
+}
+
+/* ==========================================================================
+   L2 COMPONENT: OreSwitch (Exact Stepped Reference SVG Geometry!)
+   ========================================================================== */
+.ore-switch-field {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.ore-switch-field--full {
+  display: flex;
+  width: 100%;
+}
+
+.ore-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  flex-shrink: 0;
+}
+.ore-switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ore-switch__badge {
+  width: 40px;
+  height: 40px;
+  z-index: 2;
+}
+.ore-switch__badge .ore-brick__cap {
+  min-height: 30px;
+  padding: 0;
+}
+
+.ore-switch__track {
+  width: 58px;
+  height: 36px;
+}
+.ore-switch--has-badge .ore-switch__track {
+  margin-left: -2px;
+}
+
+.ore-switch__glyph-on {
+  position: absolute;
+  left: 11px;
+  top: 8px;
+  width: 2px;
+  height: 12px;
+  background: #f5f8fa;
+  box-shadow: 0 2px 0 var(--ore-tr-on-sh);
+  opacity: 0;
+}
+.ore-switch[aria-checked='true'] .ore-switch__glyph-on {
+  opacity: 1;
+}
+
+.ore-switch__glyph-off {
+  position: absolute;
+  right: 8px;
+  top: 9px;
+  width: 10px;
+  height: 12px;
+  border: 2px solid var(--ore-tr-off-glyph);
+  box-shadow: 0 2px 0 var(--ore-tr-off-sh);
+  opacity: 1;
+}
+.ore-switch[aria-checked='true'] .ore-switch__glyph-off {
+  opacity: 0;
+}
+
+.ore-switch__cast {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  left: 30px;
+  background: var(--ore-tr-off-sh);
+}
+.ore-switch[aria-checked='true'] .ore-switch__cast {
+  left: 22px;
+  background: var(--ore-tr-on-sh);
+}
+
+.ore-switch__thumb {
+  position: absolute;
+  top: -6px;
+  left: -2px;
+  width: 32px;
+  height: 40px;
+  z-index: 3;
+  transition: transform 75ms steps(3);
+}
+.ore-switch[aria-checked='true'] .ore-switch__thumb {
+  transform: translateX(26px);
+}
+
+/* Switch Hover Strategies (H1 lift / H2 contour / H3 thumb / H4 semantic) */
+[data-ore-hover='lift'] .ore-switch:hover:not(:disabled) .ore-switch__badge .ore-brick__cap,
+[data-ore-hover='contour'] .ore-switch:hover:not(:disabled) .ore-switch__badge .ore-brick__cap,
+.ore-switch[data-force-hover='lift'] .ore-switch__badge .ore-brick__cap,
+.ore-switch[data-force-hover='contour'] .ore-switch__badge .ore-brick__cap {
+  background: var(--ore-b-neutral-face-hi);
+  box-shadow: inset 0 0 0 2px var(--ore-b-neutral-rim-hi);
+}
+[data-ore-hover='lift'] .ore-switch:hover:not(:disabled) .ore-switch__thumb .ore-thumb__cap,
+[data-ore-hover='contour'] .ore-switch:hover:not(:disabled) .ore-switch__thumb .ore-thumb__cap,
+.ore-switch[data-force-hover='lift'] .ore-switch__thumb .ore-thumb__cap,
+.ore-switch[data-force-hover='contour'] .ore-switch__thumb .ore-thumb__cap {
+  background: var(--ore-th-face-hi);
+  box-shadow: inset 0 0 0 2px var(--ore-th-rim-hi);
+}
+.ore-switch[aria-checked='true']:hover:not(:disabled) .ore-switch__track,
+.ore-switch[aria-checked='true'][data-force-hover] .ore-switch__track {
+  background: var(--ore-tr-on-bg-hi);
+}
+.ore-switch[aria-checked='false']:hover:not(:disabled) .ore-switch__track,
+.ore-switch[aria-checked='false'][data-force-hover] .ore-switch__track {
+  background: var(--ore-tr-off-bg-hi);
+}
+
+/* H2: Stepped Silhouette White Contour on Switch */
+[data-ore-hover='contour'] .ore-switch:hover:not(:disabled) .ore-switch__badge,
+[data-ore-hover='contour'] .ore-switch:hover:not(:disabled) .ore-switch__track,
+[data-ore-hover='contour'] .ore-switch:hover:not(:disabled) .ore-switch__thumb,
+.ore-switch[data-force-hover='contour'] .ore-switch__badge,
+.ore-switch[data-force-hover='contour'] .ore-switch__track,
+.ore-switch[data-force-hover='contour'] .ore-switch__thumb {
+  filter:
+    drop-shadow(2px 0 0 var(--ore-contour-white))
+    drop-shadow(-2px 0 0 var(--ore-contour-white))
+    drop-shadow(0 2px 0 var(--ore-contour-white))
+    drop-shadow(0 -2px 0 var(--ore-contour-white));
+}
+
+/* H3: Focused Thumb Lift */
+[data-ore-hover='thumb'] .ore-switch:hover:not(:disabled) .ore-switch__thumb .ore-thumb__cap,
+.ore-switch[data-force-hover='thumb'] .ore-switch__thumb .ore-thumb__cap {
+  background: var(--ore-th-focus-face);
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+[data-ore-hover='thumb'] .ore-switch:hover:not(:disabled) .ore-brick__led,
+.ore-switch[data-force-hover='thumb'] .ore-brick__led {
+  left: 16%;
+  right: 16%;
+  background: var(--ore-led-on-hi);
+}
+
+/* H4: Semantic Inner Rim Glow */
+[data-ore-hover='semantic'] .ore-switch[aria-checked='true']:hover:not(:disabled) .ore-switch__badge .ore-brick__cap,
+[data-ore-hover='semantic'] .ore-switch[aria-checked='true']:hover:not(:disabled) .ore-switch__thumb .ore-thumb__cap,
+.ore-switch[aria-checked='true'][data-force-hover='semantic'] .ore-switch__badge .ore-brick__cap,
+.ore-switch[aria-checked='true'][data-force-hover='semantic'] .ore-switch__thumb .ore-thumb__cap {
+  box-shadow: inset 0 0 0 2px var(--ore-b-primary-sem-rim);
+}
+[data-ore-hover='semantic'] .ore-switch[aria-checked='false']:hover:not(:disabled) .ore-switch__badge .ore-brick__cap,
+[data-ore-hover='semantic'] .ore-switch[aria-checked='false']:hover:not(:disabled) .ore-switch__thumb .ore-thumb__cap,
+.ore-switch[aria-checked='false'][data-force-hover='semantic'] .ore-switch__badge .ore-brick__cap,
+.ore-switch[aria-checked='false'][data-force-hover='semantic'] .ore-switch__thumb .ore-thumb__cap {
+  box-shadow: inset 0 0 0 2px var(--ore-b-neutral-sem-rim);
+}
+
+.ore-switch:focus-visible .ore-switch__track,
+.ore-switch:focus-visible .ore-switch__thumb {
+  filter:
+    drop-shadow(2px 0 0 var(--ore-contour-white))
+    drop-shadow(-2px 0 0 var(--ore-contour-white))
+    drop-shadow(0 2px 0 var(--ore-contour-white))
+    drop-shadow(0 -2px 0 var(--ore-contour-white));
+}
+
+/* ==========================================================================
+   L2 COMPONENTS: Input, Checkbox, Radio, Slider, Select
+   ========================================================================== */
+.ore-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.ore-field__label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ore-ink);
+}
+.ore-field__hint {
+  font-size: 11.5px;
+  color: var(--ore-muted);
+}
+.ore-field__error {
+  font-size: 11.5px;
+  color: var(--ore-danger);
+  font-weight: 600;
+}
+
+.ore-input-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  background: var(--ore-input-bg);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow: inset 0 2px 0 var(--ore-input-top-sh);
+}
+.ore-input-shell:focus-within {
+  border-color: var(--ore-b-primary-face);
+}
+.ore-input-shell[data-error='true'] {
+  border-color: var(--ore-danger);
+}
+.ore-input-native {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ore-ink);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 0;
+}
+.ore-input-native::placeholder {
+  color: var(--ore-muted);
+}
+
+/* Checkbox & Radio */
+.ore-check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.ore-check-row[data-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ore-checkbox {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ore-input-bg);
+  border: 2px solid var(--ore-ctrl-border);
+  box-shadow: inset 0 2px 0 var(--ore-input-top-sh);
+  cursor: pointer;
+  color: var(--ore-b-primary-text);
+  flex-shrink: 0;
+}
+.ore-checkbox[aria-checked='true'],
+.ore-checkbox[aria-checked='mixed'] {
+  background: var(--ore-b-primary-face);
+  border-color: var(--ore-b-primary-border);
+  box-shadow: inset 0 0 0 2px var(--ore-b-primary-rim);
+}
+.ore-checkbox:hover:not(:disabled) {
+  box-shadow: 0 0 0 2px var(--ore-contour-white);
+}
+
+.ore-radio-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--ore-b-primary-text);
+}
+
+/* Slider */
+.ore-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.ore-slider__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ore-slider__wrap {
+  position: relative;
+  height: 36px;
+  display: flex;
+  align-items: center;
+}
+.ore-slider__track {
+  width: 100%;
+  height: 14px;
+}
+.ore-slider__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--ore-tr-on-bg);
+  box-shadow:
+    inset 0 3px 0 var(--ore-tr-on-top),
+    inset 0 -2px 0 var(--ore-tr-on-bot);
+}
+.ore-slider__ticks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.ore-slider__tick {
+  width: 2px;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.28);
+}
+.ore-slider__thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 2;
+}
+.ore-slider__native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  z-index: 4;
+}
+.ore-slider__native:hover + .ore-slider__track .ore-thumb__cap,
+.ore-slider__native:focus-visible + .ore-slider__track .ore-thumb__cap {
+  background: var(--ore-th-face-hi);
+  box-shadow: inset 0 0 0 2px var(--ore-th-rim-hi);
+}
+
+/* Select Dropdown */
+.ore-select {
+  position: relative;
+  width: 100%;
+}
+.ore-select__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: var(--ore-bg-panel);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow:
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    0 6px 0 rgba(0, 0, 0, 0.36);
+  padding: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.ore-select__option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--ore-ink);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.ore-select__option:hover,
+.ore-select__option[data-highlighted='true'] {
+  background: var(--ore-bg-elevated);
+  border-color: var(--ore-ctrl-border);
+}
+.ore-select__option[data-selected='true'] {
+  background: var(--ore-accent-soft);
+  color: var(--ore-led-on);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   L2/L3 NAVIGATION: Tabs, Accordion, Banner, Modal, Tooltip, Toast, Spinner
+   ========================================================================== */
+.ore-tabs--horizontal .ore-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 2px solid var(--ore-outer-frame);
+}
+.ore-tabs--horizontal .ore-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  margin-bottom: -2px;
+  background: var(--ore-bg-inset);
+  color: var(--ore-muted);
+  border: 2px solid var(--ore-outer-frame);
+  border-bottom: 2px solid var(--ore-outer-frame);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ore-tabs--horizontal .ore-tabs__tab:hover:not([data-active='true']) {
+  background: var(--ore-bg-elevated);
+  color: var(--ore-ink);
+}
+.ore-tabs--horizontal .ore-tabs__tab[data-active='true'] {
+  background: var(--ore-bg-panel);
+  color: var(--ore-ink);
+  border-bottom-color: var(--ore-bg-panel);
+  box-shadow: inset 0 4px 0 var(--ore-led-on);
+  z-index: 2;
+}
+
+.ore-tabs--vertical {
+  display: flex;
+}
+.ore-tabs--vertical .ore-tabs__list {
+  display: flex;
+  flex-direction: column;
+  width: 210px;
+  flex-shrink: 0;
+  padding: 6px;
+  gap: 4px;
+  background: var(--ore-bg-inset);
+  border-right: 2px solid var(--ore-outer-frame);
+}
+.ore-tabs--vertical .ore-tabs__tab {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 12px;
+  background: transparent;
+  color: var(--ore-muted);
+  border: 2px solid transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.ore-tabs--vertical .ore-tabs__tab:hover:not([data-active='true']) {
+  background: var(--ore-bg-elevated);
+  color: var(--ore-ink);
+}
+.ore-tabs--vertical .ore-tabs__tab[data-active='true'] {
+  background: var(--ore-b-neutral-face);
+  color: var(--ore-ink);
+  border-color: var(--ore-ctrl-border);
+  box-shadow:
+    inset 4px 0 0 var(--ore-led-on),
+    inset 0 2px 0 var(--ore-b-neutral-rim);
+}
+.ore-tabs--vertical .ore-tabs__panel {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Minecraft Purple Double-Bordered Tooltip */
+.ore-tooltip-box {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  min-width: 170px;
+  max-width: 280px;
+  padding: 8px 10px;
+  background: var(--ore-tooltip-bg);
+  color: var(--ore-tooltip-text);
+  border: 2px solid var(--ore-tooltip-border-outer);
+  box-shadow:
+    inset 0 0 0 2px var(--ore-tooltip-border-inner),
+    0 6px 0 rgba(0, 0, 0, 0.45);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+/* Progress / XP Bar */
+.ore-progress__bar {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  background: var(--ore-xp-track);
+  border: 2px solid var(--ore-ctrl-border);
+  overflow: hidden;
+}
+.ore-progress__fill {
+  height: 100%;
+  transition: width 160ms steps(8);
+}
+.ore-progress__segments {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+}
+.ore-progress__segment {
+  flex: 1;
+  border-right: 2px solid rgba(0, 0, 0, 0.42);
+}
+.ore-progress__segment:last-child {
+  border-right: none;
+}
+
+/* Badge */
+.ore-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 2px solid var(--ore-ctrl-border);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  line-height: 1.3;
+}
+
+/* Banner / Callout */
+.ore-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--ore-bg-inset);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow: inset 4px 0 0 var(--_banner-accent, var(--ore-info));
+  font-size: 12.5px;
+}
+
+/* Modal */
+.ore-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--ore-bg-backdrop);
+  animation: ore-fade-in 110ms steps(4);
+}
+.ore-modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: ore-pop-in 130ms steps(4);
+}
+@keyframes ore-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ore-pop-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Advancement Toast */
+.ore-toast-viewport {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 340px;
+  width: calc(100vw - 32px);
+  pointer-events: none;
+}
+.ore-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #212224;
+  color: #f4f7fa;
+  border: 2px solid #0e0e10;
+  box-shadow:
+    inset 0 0 0 2px #585a5e,
+    0 6px 0 rgba(0, 0, 0, 0.5);
+  animation: ore-toast-slide 200ms steps(6);
+}
+@keyframes ore-toast-slide {
+  from {
+    transform: translateX(48px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Pixel Spinner */
+.ore-spinner {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  width: 16px;
+  height: 16px;
+}
+.ore-spinner__block {
+  background: currentColor;
+  animation: ore-spinner-pulse 720ms steps(2) infinite;
+}
+.ore-spinner__block:nth-child(2) {
+  animation-delay: 180ms;
+}
+.ore-spinner__block:nth-child(4) {
+  animation-delay: 360ms;
+}
+.ore-spinner__block:nth-child(3) {
+  animation-delay: 540ms;
+}
+@keyframes ore-spinner-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* Procedural Background Panorama Drift */
+@keyframes ore-cloud-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

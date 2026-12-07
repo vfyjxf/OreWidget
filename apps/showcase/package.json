@@ -1,0 +1,19 @@
+{
+  "name": "@ore-widget/showcase",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/pixelify-sans": "^5.2.5",
+    "@fontsource/silkscreen": "^5.2.5",
+    "@ore-widget/react": "workspace:*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

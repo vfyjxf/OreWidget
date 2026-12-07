@@ -1,0 +1,23 @@
+{
+  "name": "ore-widget-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Minecraft OreUI React + TypeScript Component Library & Showcase",
+  "scripts": {
+    "dev": "pnpm --filter @ore-widget/showcase dev",
+    "build:lib": "pnpm --filter @ore-widget/react build",
+    "build:showcase": "pnpm --filter @ore-widget/showcase build",
+    "build": "pnpm build:lib && pnpm build:showcase",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @ore-widget/react test"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}
