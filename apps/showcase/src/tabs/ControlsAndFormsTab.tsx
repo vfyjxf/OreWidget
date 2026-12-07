@@ -90,7 +90,7 @@ export function ControlsAndFormsTab() {
             <OreFormRow label={bi('翘板与特殊状态', 'Rocker & States')} description={bi('翘板 / 极限 / 锁定', 'Lever / Hardcore / Locked')}>
               <OreStack direction="row" gap={10} align="center" wrap>
                 <OreSwitch shape="lever" defaultChecked onLabel={bi('是', 'YES')} offLabel={bi('否', 'NO')} aria-label="Lever" />
-                <OreSwitch variant="hardcore" defaultChecked thumbIcon={<OreIcon name="hardcore-heart" size={16} />} aria-label="Hardcore" />
+                <OreSwitch variant="hardcore" defaultChecked thumbIcon={<OreIcon name="hardcore-heart" size={14} />} aria-label="Hardcore" />
                 <OreSwitch locked checked={false} aria-label="Locked" />
               </OreStack>
             </OreFormRow>
@@ -100,14 +100,14 @@ export function ControlsAndFormsTab() {
                   size="sm"
                   defaultChecked
                   aria-label="Chest Switch"
-                  badge={(on) => <OreIcon name={on ? 'chest' : 'chest-dim'} size={16} />}
+                  badge={(on) => <OreIcon name={on ? 'chest' : 'chest-dim'} size={14} />}
                 />
                 <OreSwitch
                   size="md"
                   variant="realms"
                   defaultChecked
                   aria-label="Realms Switch"
-                  badge={<OreIcon name="nether-portal" size={18} />}
+                  badge={<OreIcon name="nether-portal" size={16} />}
                 />
               </OreStack>
             </OreFormRow>

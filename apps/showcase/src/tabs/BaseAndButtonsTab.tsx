@@ -97,7 +97,7 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
               checked={toolbarChestOn}
               onChange={setToolbarChestOn}
               aria-label={bi('箱子开关', 'Chest Toggle')}
-              badge={(on) => <OreIcon name={on ? 'chest' : 'chest-dim'} size={20} />}
+              badge={(on) => <OreIcon name={on ? 'chest' : 'chest-dim'} size={16} />}
             />
             <OreJoined>
               <OreTooltip content={bi('撤销 (Ctrl+Z)', 'Undo (Ctrl+Z)')} placement="top">
@@ -147,7 +147,7 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                 </OreSurface>
                 <OreSurface variant="card" padding="sm" interactive selected>
                   <div style={{ fontSize: 12, fontWeight: 700 }}>{bi('选中卡片', 'Selected Card')}</div>
-                  <div style={{ fontSize: 11, color: 'var(--ore-muted)' }}>{bi('左侧高亮指示', 'Active indicator')}</div>
+                  <div style={{ fontSize: 11, color: 'var(--ore-muted)' }}>{bi('底侧高亮指示', 'Bottom indicator')}</div>
                 </OreSurface>
               </OreGrid>
             </div>
@@ -326,19 +326,22 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
 
               <div>
                 <div style={{ fontSize: 11.5, color: 'var(--ore-muted)', marginBottom: 6 }}>OreSegmentedControl</div>
-                <OreStack gap={8}>
+                <OreStack gap={12}>
+                  <OreSegmentedControl
+                    label={bi('游戏模式', 'Game Mode')}
+                    description={bi('切换世界的默认玩法规则', 'Select the default gameplay rules')}
+                    fullWidth
+                    size="md"
+                    activeTone="primary"
+                    value={segToneA}
+                    onChange={setSegToneA}
+                    options={[
+                      { value: 'survival', label: bi('生存', 'Survival'), description: bi('采集资源、合成装备并抵御怪物。', 'Gather resources, craft gear, and survive mobs.') },
+                      { value: 'creative', label: bi('创造', 'Creative'), description: bi('无限资源、自由飞行与即时破坏方块。', 'Unlimited blocks, flight, and instant breaking.') },
+                      { value: 'adventure', label: bi('冒险', 'Adventure'), description: bi('仅允许使用指定工具与场景交互。', 'Interact with maps using designated tools only.') },
+                    ]}
+                  />
                   <OreStack direction="row" gap={8} wrap>
-                    <OreSegmentedControl
-                      aria-label={bi('模式', 'Mode')}
-                      value={segToneA}
-                      onChange={setSegToneA}
-                      activeTone="primary"
-                      options={[
-                        { value: 'survival', label: bi('生存', 'Survival') },
-                        { value: 'creative', label: bi('创造', 'Creative') },
-                        { value: 'adventure', label: bi('冒险', 'Adventure') },
-                      ]}
-                    />
                     <OreSegmentedControl
                       aria-label={bi('布局', 'Layout')}
                       value={segIcons}
@@ -354,7 +357,7 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                   <OreSegmentedControl
                     aria-label={bi('维度', 'Dimension')}
                     fullWidth
-                    size="md"
+                    size="sm"
                     activeTone="realms"
                     value={segToneB}
                     onChange={setSegToneB}
@@ -456,16 +459,16 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                     <div style={{ fontSize: 11, color: 'var(--ore-muted)' }}>{m.desc}</div>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <OreSwitch checked onChange={() => {}} aria-label={`${m.id} ON`} badge={<OreIcon name="chest" size={20} />} />
+                    <OreSwitch checked onChange={() => {}} aria-label={`${m.id} ON`} badge={<OreIcon name="chest" size={16} />} />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <OreSwitch checked onChange={() => {}} forceHover={m.id} aria-label={`${m.id} ON Hover`} badge={<OreIcon name="chest" size={20} />} />
+                    <OreSwitch checked onChange={() => {}} forceHover={m.id} aria-label={`${m.id} ON Hover`} badge={<OreIcon name="chest" size={16} />} />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <OreSwitch checked={false} onChange={() => {}} aria-label={`${m.id} OFF`} badge={<OreIcon name="chest-dim" size={20} />} />
+                    <OreSwitch checked={false} onChange={() => {}} aria-label={`${m.id} OFF`} badge={<OreIcon name="chest-dim" size={16} />} />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <OreSwitch checked={false} onChange={() => {}} forceHover={m.id} aria-label={`${m.id} OFF Hover`} badge={<OreIcon name="chest-dim" size={20} />} />
+                    <OreSwitch checked={false} onChange={() => {}} forceHover={m.id} aria-label={`${m.id} OFF Hover`} badge={<OreIcon name="chest-dim" size={16} />} />
                   </div>
                   <OreStack direction="row" gap={6} justify="center">
                     <OreButton size="sm" tone="neutral" forceHover={m.id}>
