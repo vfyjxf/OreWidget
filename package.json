@@ -2,7 +2,17 @@
   "name": "ore-widget-monorepo",
   "private": true,
   "version": "0.1.0",
-  "description": "Minecraft OreUI React + TypeScript Component Library & Showcase",
+  "license": "MIT",
+  "packageManager": "pnpm@11.5.0",
+  "description": "Minecraft Bedrock OreUI React + TypeScript Component Library & Showcase",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vfyjxf/OreWidget.git"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
   "scripts": {
     "dev": "pnpm --filter @ore-widget/showcase dev",
     "build:lib": "pnpm --filter @ore-widget/react build",

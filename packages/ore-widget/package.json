@@ -1,7 +1,27 @@
 {
   "name": "@ore-widget/react",
   "version": "0.1.0",
-  "description": "Game-authentic Minecraft OreUI React component library with multi-theme engine, crisp pixel sprites, and interactive inventory system",
+  "license": "MIT",
+  "description": "Game-authentic Minecraft Bedrock OreUI React + TypeScript component library with composable Base primitives, theming, bundled Mojang pixel assets, and 69 components",
+  "keywords": [
+    "minecraft",
+    "oreui",
+    "bedrock",
+    "react",
+    "typescript",
+    "ui",
+    "components",
+    "pixel-art"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vfyjxf/OreWidget.git",
+    "directory": "packages/ore-widget"
+  },
+  "homepage": "https://github.com/vfyjxf/OreWidget#readme",
+  "bugs": {
+    "url": "https://github.com/vfyjxf/OreWidget/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
