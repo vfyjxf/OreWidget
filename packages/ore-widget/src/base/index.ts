@@ -13,5 +13,11 @@ export type { OreSlotFrameProps } from './OreSlotFrame';
 export { OreBackground } from './OreBackground';
 export type { OreBackgroundPattern, OreBackgroundProps } from './OreBackground';
 
-export { OreDivider, OreGrid, OreJoined, OreStack } from './OreLayout';
-export type { OreDividerProps, OreGridProps, OreJoinedProps, OreStackProps } from './OreLayout';
+export { OreDivider, OreFocusBrackets, OreGrid, OreJoined, OreStack } from './OreLayout';
+export type {
+  OreDividerProps,
+  OreFocusBracketsProps,
+  OreGridProps,
+  OreJoinedProps,
+  OreStackProps,
+} from './OreLayout';

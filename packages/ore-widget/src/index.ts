@@ -31,6 +31,7 @@ export {
   OreBackground,
   OreBrick,
   OreDivider,
+  OreFocusBrackets,
   OreGrid,
   OreJoined,
   OreSlotFrame,
@@ -47,6 +48,7 @@ export type {
   OreBrickSize,
   OreBrickTone,
   OreDividerProps,
+  OreFocusBracketsProps,
   OreGridProps,
   OreJoinedProps,
   OrePadding,
@@ -58,9 +60,10 @@ export type {
   OreTrackProps,
 } from './base';
 
-// Pixel Icons & Item Sprites (Official Mojang OreUI + Vanilla Textures)
-export { ORE_ITEM_SPRITE_ASSETS, ORE_PIXEL_ICON_ASSETS, OreIcon, OreItemSprite } from './icons';
+// Pixel Icons & Item Sprites (Official Mojang OreUI + Vanilla + Bespoke 20x20 Pixel Craft)
+export { ORE_BESPOKE_ICONS, ORE_ITEM_SPRITE_ASSETS, ORE_PIXEL_ICON_ASSETS, OreIcon, OreItemSprite } from './icons';
 export type {
+  OreBespokePixelIconName,
   OreGlyphIconName,
   OreIconName,
   OreIconProps,
@@ -70,33 +73,49 @@ export type {
 } from './icons';
 
 // L2: Atomic OreUI Controls & Navigation
-export { OreButton, OreIconButton, OreSegmentedControl } from './components/Button/OreButton';
+export {
+  OreButton,
+  OreIconButton,
+  OreSegmentedControl,
+  OreSplitButton,
+  OreTileButton,
+} from './components/Button/OreButton';
 export type {
   OreButtonProps,
   OreIconButtonProps,
   OreSegmentOption,
   OreSegmentedControlProps,
+  OreSplitAction,
+  OreSplitButtonProps,
+  OreTileButtonProps,
 } from './components/Button/OreButton';
 
 export { OreSwitch } from './components/Form/OreSwitch';
-export type { OreSwitchProps } from './components/Form/OreSwitch';
+export type { OreSwitchProps, OreSwitchSize, OreSwitchVariant } from './components/Form/OreSwitch';
 
 export {
   OreCheckbox,
+  OreCounterStepper,
   OreInput,
   OreRadioGroup,
+  OreRangeSlider,
   OreSelect,
   OreSlider,
   OreTextarea,
 } from './components/Form/OreFormControls';
 export type {
   OreCheckboxProps,
+  OreCounterStepperProps,
   OreInputProps,
   OreRadioGroupProps,
   OreRadioOption,
+  OreRangeSliderProps,
   OreSelectOption,
   OreSelectProps,
   OreSliderProps,
+  OreSliderSize,
+  OreSliderTone,
+  OreSliderVariant,
   OreTextareaProps,
 } from './components/Form/OreFormControls';
 

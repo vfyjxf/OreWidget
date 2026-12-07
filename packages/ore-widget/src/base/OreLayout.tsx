@@ -105,6 +105,41 @@ export function OreJoined({ fullWidth = false, className, style, children, ...re
   );
 }
 
+export interface OreFocusBracketsProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Always show corner brackets (otherwise shown on hover/focus-within) */
+  active?: boolean;
+  color?: string;
+}
+
+/**
+ * L1 Base Primitive: OreFocusBrackets
+ * Official Bedrock Gamepad/Keyboard L-corner pixel brackets (`Cursor Gamepad Brackets.png`).
+ * Wraps any custom tile, card, or slot to give instant authentic OreUI targeting chrome.
+ */
+export function OreFocusBrackets({
+  active = false,
+  color,
+  className,
+  style,
+  children,
+  ...rest
+}: OreFocusBracketsProps) {
+  return (
+    <div
+      className={`ore-brackets${className ? ` ${className}` : ''}`}
+      data-active={active ? 'true' : undefined}
+      style={{ '--_bracket-color': color ?? 'var(--ore-contour-white)', ...style } as React.CSSProperties}
+      {...rest}
+    >
+      <span className="ore-brackets__tl" aria-hidden="true" />
+      <span className="ore-brackets__tr" aria-hidden="true" />
+      <span className="ore-brackets__bl" aria-hidden="true" />
+      <span className="ore-brackets__br" aria-hidden="true" />
+      {children}
+    </div>
+  );
+}
+
 export interface OreDividerProps extends React.HTMLAttributes<HTMLDivElement> {
   strong?: boolean;
   label?: string;

@@ -1,6 +1,7 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { OreBrick, OreJoined } from '../../base';
 import type { OreBrickLipSize, OreBrickSize, OreBrickTone } from '../../base';
+import { OreIcon } from '../../icons';
 import { useOreSound } from '../../audio/OreSoundProvider';
 import type { OreHoverStyle } from '../../theme/types';
 
@@ -180,5 +181,165 @@ export function OreSegmentedControl<T extends string = string>({
         );
       })}
     </OreJoined>
+  );
+}
+
+/* ==========================================================================
+   OreSplitButton (Fused Primary Action Brick + Dropdown Action Trigger)
+   ========================================================================== */
+export interface OreSplitAction {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
+export interface OreSplitButtonProps {
+  label: string;
+  iconLeft?: React.ReactNode;
+  tone?: OreBrickTone;
+  size?: Exclude<OreBrickSize, 'hero'>;
+  onClick: () => void;
+  actions: OreSplitAction[];
+  disabled?: boolean;
+}
+
+export function OreSplitButton({
+  label,
+  iconLeft,
+  tone = 'primary',
+  size = 'md',
+  onClick,
+  actions,
+  disabled = false,
+}: OreSplitButtonProps) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const sound = useOreSound();
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
+      <OreJoined>
+        <OreButton tone={tone} size={size} iconLeft={iconLeft} disabled={disabled} onClick={onClick}>
+          {label}
+        </OreButton>
+        <OreIconButton
+          tone={tone}
+          size={size}
+          disabled={disabled}
+          aria-label="More actions"
+          aria-expanded={open}
+          icon={<OreIcon name={open ? 'chevron-up' : 'chevron-down'} size={13} />}
+          onClick={() => setOpen((v) => !v)}
+        />
+      </OreJoined>
+
+      {open && (
+        <div role="menu" className="ore-select__menu" style={{ minWidth: 180, left: 'auto', right: 0 }}>
+          {actions.map((act) => (
+            <button
+              key={act.id}
+              type="button"
+              role="menuitem"
+              disabled={act.disabled}
+              className="ore-select__option"
+              onClick={() => {
+                if (act.disabled) return;
+                sound.play('click');
+                act.onClick();
+                setOpen(false);
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                {act.icon}
+                <span>{act.label}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ==========================================================================
+   OreTileButton (Bedrock Feature Tile / Mode Picker 3D Brick)
+   ========================================================================== */
+export interface OreTileButtonProps {
+  icon: React.ReactNode;
+  title: string;
+  subtitle?: string;
+  badge?: React.ReactNode;
+  tone?: OreBrickTone;
+  selected?: boolean;
+  led?: boolean | string;
+  disabled?: boolean;
+  onClick?: () => void;
+}
+
+export function OreTileButton({
+  icon,
+  title,
+  subtitle,
+  badge,
+  tone = 'neutral',
+  selected = false,
+  led = false,
+  disabled = false,
+  onClick,
+}: OreTileButtonProps) {
+  const sound = useOreSound();
+  return (
+    <OreBrick
+      as="button"
+      tone={tone}
+      lip="md"
+      fullWidth
+      interactive
+      selected={selected}
+      led={led || selected}
+      disabled={disabled}
+      onClick={() => {
+        if (disabled) return;
+        sound.play('click');
+        onClick?.();
+      }}
+      capStyle={{
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '14px 12px',
+        gap: 6,
+        minHeight: 94,
+        whiteSpace: 'normal',
+        textAlign: 'center',
+      }}
+    >
+      {badge && (
+        <span style={{ position: 'absolute', top: 6, right: 6 }}>{badge}</span>
+      )}
+      {icon}
+      <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.2 }}>{title}</span>
+      {subtitle && (
+        <span style={{ fontSize: 11, opacity: 0.78, fontWeight: 400, lineHeight: 1.25 }}>{subtitle}</span>
+      )}
+    </OreBrick>
   );
 }

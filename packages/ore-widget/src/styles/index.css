@@ -32,6 +32,57 @@
   border-radius: 0;
 }
 
+/* Strip browser default rounded orange/blue focus rings — OreUI renders crisp 2px pixel focus frames */
+.ore-root :focus {
+  outline: none;
+}
+
+/* L1 Base Primitive: OreFocusBrackets (Bedrock Gamepad L-corner pixel reticle) */
+.ore-brackets {
+  position: relative;
+  display: inline-flex;
+}
+.ore-brackets__tl,
+.ore-brackets__tr,
+.ore-brackets__bl,
+.ore-brackets__br {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 6;
+}
+.ore-brackets__tl {
+  top: -4px;
+  left: -4px;
+  border-top: 2px solid var(--_bracket-color);
+  border-left: 2px solid var(--_bracket-color);
+}
+.ore-brackets__tr {
+  top: -4px;
+  right: -4px;
+  border-top: 2px solid var(--_bracket-color);
+  border-right: 2px solid var(--_bracket-color);
+}
+.ore-brackets__bl {
+  bottom: -4px;
+  left: -4px;
+  border-bottom: 2px solid var(--_bracket-color);
+  border-left: 2px solid var(--_bracket-color);
+}
+.ore-brackets__br {
+  bottom: -4px;
+  right: -4px;
+  border-bottom: 2px solid var(--_bracket-color);
+  border-right: 2px solid var(--_bracket-color);
+}
+.ore-brackets[data-active='true'] > span,
+.ore-brackets:hover > span,
+.ore-brackets:focus-within > span {
+  opacity: 1;
+}
+
 .ore-pixel-crisp {
   image-rendering: pixelated;
 }
@@ -136,6 +187,13 @@
     inset 4px 0 0 var(--ore-led-on),
     inset 0 2px 0 var(--ore-panel-top-hi),
     inset 0 -4px 0 var(--ore-panel-bot-sh);
+}
+.ore-surface--interactive:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--ore-contour-white),
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    inset 0 -4px 0 var(--ore-panel-bot-sh);
+  z-index: 6;
 }
 
 /* ==========================================================================
@@ -282,6 +340,42 @@
   --_sem-face: var(--ore-b-accent-sem-face);
 }
 
+.ore-brick--realms {
+  --_border: var(--ore-b-realms-border);
+  --_face: var(--ore-b-realms-face);
+  --_rim: var(--ore-b-realms-rim);
+  --_lip-mid: var(--ore-b-realms-lip-mid);
+  --_lip-deep: var(--ore-b-realms-lip-deep);
+  --_face-hi: var(--ore-b-realms-face-hi);
+  --_rim-hi: var(--ore-b-realms-rim-hi);
+  --_lip-mid-hi: var(--ore-b-realms-lip-mid-hi);
+  --_lip-deep-hi: var(--ore-b-realms-lip-deep-hi);
+  --_face-act: var(--ore-b-realms-face-act);
+  --_text: var(--ore-b-realms-text);
+  --_text-shadow: var(--ore-b-realms-text-shadow);
+  --_sem-border: var(--ore-b-realms-sem-border);
+  --_sem-rim: var(--ore-b-realms-sem-rim);
+  --_sem-face: var(--ore-b-realms-sem-face);
+}
+
+.ore-brick--gold {
+  --_border: var(--ore-b-gold-border);
+  --_face: var(--ore-b-gold-face);
+  --_rim: var(--ore-b-gold-rim);
+  --_lip-mid: var(--ore-b-gold-lip-mid);
+  --_lip-deep: var(--ore-b-gold-lip-deep);
+  --_face-hi: var(--ore-b-gold-face-hi);
+  --_rim-hi: var(--ore-b-gold-rim-hi);
+  --_lip-mid-hi: var(--ore-b-gold-lip-mid-hi);
+  --_lip-deep-hi: var(--ore-b-gold-lip-deep-hi);
+  --_face-act: var(--ore-b-gold-face-act);
+  --_text: var(--ore-b-gold-text);
+  --_text-shadow: var(--ore-b-gold-text-shadow);
+  --_sem-border: var(--ore-b-gold-sem-border);
+  --_sem-rim: var(--ore-b-gold-sem-rim);
+  --_sem-face: var(--ore-b-gold-sem-face);
+}
+
 .ore-brick--danger {
   --_border: var(--ore-b-danger-border);
   --_face: var(--ore-b-danger-face);
@@ -425,7 +519,13 @@
   filter: saturate(0.5);
 }
 
-/* Button Sizes */
+/* Button Sizes (xs / sm / md / lg / xl / hero) */
+.ore-brick--xs .ore-brick__cap {
+  min-height: 18px;
+  padding: 2px 7px;
+  font-size: 11px;
+  gap: 4px;
+}
 .ore-brick--sm .ore-brick__cap {
   min-height: 22px;
   padding: 3px 10px;
@@ -435,6 +535,12 @@
   min-height: 36px;
   padding: 8px 20px;
   font-size: 14.5px;
+}
+.ore-brick--xl .ore-brick__cap {
+  min-height: 42px;
+  padding: 10px 24px;
+  font-size: 15.5px;
+  font-weight: 700;
 }
 .ore-brick--hero .ore-brick__cap {
   min-height: 44px;
@@ -467,6 +573,11 @@
   min-height: 30px;
   padding: 0;
 }
+.ore-brick--icon.ore-brick--xs .ore-brick__cap {
+  width: 24px;
+  min-width: 24px;
+  min-height: 20px;
+}
 .ore-brick--icon.ore-brick--sm .ore-brick__cap {
   width: 28px;
   min-width: 28px;
@@ -476,6 +587,11 @@
   width: 44px;
   min-width: 44px;
   min-height: 36px;
+}
+.ore-brick--icon.ore-brick--xl .ore-brick__cap {
+  width: 52px;
+  min-width: 52px;
+  min-height: 44px;
 }
 
 /* ==========================================================================
@@ -823,6 +939,180 @@
   transform: translateX(28px);
 }
 
+/* Switch Size Variants: sm (46x30), md (58x40 default), lg (72x48) */
+.ore-switch--sm {
+  height: 30px;
+}
+.ore-switch--sm .ore-switch__badge {
+  width: 30px;
+  height: 30px;
+}
+.ore-switch--sm .ore-switch__badge .ore-brick__cap {
+  min-height: 22px;
+}
+.ore-switch--sm .ore-switch__badge .ore-brick__lip {
+  height: 4px;
+}
+.ore-switch--sm .ore-switch__track {
+  width: 46px;
+  height: 26px;
+}
+.ore-switch--sm .ore-switch__thumb {
+  top: -6px;
+  left: -2px;
+  width: 24px;
+  height: 30px;
+}
+.ore-switch--sm .ore-switch__thumb .ore-thumb__lip {
+  height: 4px;
+}
+.ore-switch--sm .ore-switch__thumb .ore-thumb__grip {
+  height: 8px;
+}
+.ore-switch--sm[aria-checked='true'] .ore-switch__thumb {
+  transform: translateX(22px);
+}
+.ore-switch--sm .ore-switch__glyph-on {
+  left: 9px;
+  top: 5px;
+  height: 9px;
+}
+.ore-switch--sm .ore-switch__glyph-off {
+  right: 6px;
+  top: 6px;
+  width: 8px;
+  height: 9px;
+}
+.ore-switch--sm .ore-switch__cast {
+  left: 22px;
+}
+.ore-switch--sm[aria-checked='true'] .ore-switch__cast {
+  left: 18px;
+}
+.ore-switch--sm .ore-switch__contour-badge {
+  width: 34px;
+  height: 34px;
+}
+.ore-switch--sm .ore-switch__contour-track {
+  width: 50px;
+  height: 30px;
+}
+.ore-switch--sm.ore-switch--has-badge .ore-switch__contour-track {
+  left: 26px;
+}
+.ore-switch--sm .ore-switch__contour-thumb {
+  width: 28px;
+  height: 34px;
+}
+.ore-switch--sm.ore-switch--has-badge .ore-switch__contour-thumb {
+  left: 26px;
+}
+.ore-switch--sm[aria-checked='true'] .ore-switch__contour-thumb {
+  transform: translateX(22px);
+}
+
+.ore-switch--lg {
+  height: 48px;
+}
+.ore-switch--lg .ore-switch__badge {
+  width: 48px;
+  height: 48px;
+}
+.ore-switch--lg .ore-switch__badge .ore-brick__cap {
+  min-height: 36px;
+}
+.ore-switch--lg .ore-switch__badge .ore-brick__lip {
+  height: 8px;
+}
+.ore-switch--lg .ore-switch__track {
+  width: 72px;
+  height: 44px;
+}
+.ore-switch--lg .ore-switch__thumb {
+  top: -6px;
+  left: -2px;
+  width: 38px;
+  height: 48px;
+}
+.ore-switch--lg .ore-switch__thumb .ore-thumb__lip {
+  height: 8px;
+}
+.ore-switch--lg .ore-switch__thumb .ore-thumb__grip {
+  height: 16px;
+}
+.ore-switch--lg[aria-checked='true'] .ore-switch__thumb {
+  transform: translateX(34px);
+}
+.ore-switch--lg .ore-switch__glyph-on {
+  left: 14px;
+  top: 11px;
+  width: 3px;
+  height: 14px;
+}
+.ore-switch--lg .ore-switch__glyph-off {
+  right: 10px;
+  top: 12px;
+  width: 12px;
+  height: 14px;
+}
+.ore-switch--lg .ore-switch__cast {
+  left: 36px;
+}
+.ore-switch--lg[aria-checked='true'] .ore-switch__cast {
+  left: 30px;
+}
+.ore-switch--lg .ore-switch__contour-badge {
+  width: 52px;
+  height: 52px;
+}
+.ore-switch--lg .ore-switch__contour-track {
+  width: 76px;
+  height: 48px;
+}
+.ore-switch--lg.ore-switch--has-badge .ore-switch__contour-track {
+  left: 44px;
+}
+.ore-switch--lg .ore-switch__contour-thumb {
+  width: 42px;
+  height: 52px;
+}
+.ore-switch--lg.ore-switch--has-badge .ore-switch__contour-thumb {
+  left: 44px;
+}
+.ore-switch--lg[aria-checked='true'] .ore-switch__contour-thumb {
+  transform: translateX(34px);
+}
+
+/* Switch Semantic Track Variants (hardcore crimson, realms purple, redstone, gold) */
+.ore-switch--hardcore[aria-checked='true'] .ore-switch__track {
+  background: #b82e35;
+  box-shadow: inset 0 4px 0 #6b151a, inset 0 -2px 0 #e35b62;
+}
+.ore-switch--hardcore[aria-checked='true']:hover:not(:disabled) .ore-switch__track {
+  background: #ce3a42;
+}
+.ore-switch--realms[aria-checked='true'] .ore-switch__track {
+  background: #7342c9;
+  box-shadow: inset 0 4px 0 #421f7a, inset 0 -2px 0 #a374f2;
+}
+.ore-switch--realms[aria-checked='true']:hover:not(:disabled) .ore-switch__track {
+  background: #8452db;
+}
+.ore-switch--redstone[aria-checked='true'] .ore-switch__track {
+  background: #c72424;
+  box-shadow: inset 0 4px 0 #6e1010, inset 0 -2px 0 #ff5959;
+}
+.ore-switch--redstone[aria-checked='true']:hover:not(:disabled) .ore-switch__track {
+  background: #de3131;
+}
+.ore-switch--gold[aria-checked='true'] .ore-switch__track {
+  background: #c98e1e;
+  box-shadow: inset 0 4px 0 #704b08, inset 0 -2px 0 #f5cb5c;
+}
+.ore-switch--gold[aria-checked='true']:hover:not(:disabled) .ore-switch__track {
+  background: #de9f28;
+}
+
 /* H1 & H2: Cohesive Native Tone Lift (cap + rim + lip + track + glyph + LED!) */
 [data-ore-hover='lift'] .ore-switch:hover:not(:disabled) .ore-switch__badge .ore-brick__cap,
 [data-ore-hover='contour'] .ore-switch:hover:not(:disabled) .ore-switch__badge .ore-brick__cap,
@@ -1002,7 +1292,10 @@
   box-shadow: inset 0 2px 0 var(--ore-input-top-sh);
 }
 .ore-input-shell:focus-within {
-  border-color: var(--ore-b-primary-face);
+  border-color: var(--ore-outer-frame);
+  box-shadow:
+    inset 0 2px 0 var(--ore-input-top-sh),
+    0 0 0 2px var(--ore-contour-white);
 }
 .ore-input-shell[data-error='true'] {
   border-color: var(--ore-danger);
@@ -1055,8 +1348,10 @@
   border-color: var(--ore-b-primary-border);
   box-shadow: inset 0 0 0 2px var(--ore-b-primary-rim);
 }
-.ore-checkbox:hover:not(:disabled) {
+.ore-checkbox:hover:not(:disabled),
+.ore-checkbox:focus-visible {
   box-shadow: 0 0 0 2px var(--ore-contour-white);
+  z-index: 3;
 }
 
 .ore-radio-dot {
@@ -1141,6 +1436,75 @@
   margin: 0;
   z-index: 4;
 }
+/* Slider Size Variants (sm / md / lg) & Semantic Fill Tones */
+.ore-slider--sm .ore-slider__wrap {
+  height: 24px;
+}
+.ore-slider--sm .ore-slider__track {
+  height: 8px;
+}
+.ore-slider--sm .ore-slider__thumb {
+  width: 16px;
+  height: 22px;
+}
+.ore-slider--sm .ore-slider__thumb .ore-thumb__grip {
+  height: 7px;
+}
+
+.ore-slider--lg .ore-slider__wrap {
+  height: 38px;
+}
+.ore-slider--lg .ore-slider__track {
+  height: 14px;
+}
+.ore-slider--lg .ore-slider__thumb {
+  width: 26px;
+  height: 36px;
+}
+.ore-slider--lg .ore-slider__thumb .ore-thumb__lip {
+  height: 6px;
+  background: linear-gradient(to bottom, var(--ore-th-lip-mid) 0 4px, var(--ore-th-lip-deep) 4px 6px);
+}
+.ore-slider--lg .ore-slider__thumb .ore-thumb__grip {
+  height: 12px;
+}
+
+.ore-slider--accent .ore-slider__fill {
+  background: var(--ore-b-accent-face);
+  box-shadow: inset 0 2px 0 var(--ore-b-accent-rim);
+}
+.ore-slider--realms .ore-slider__fill {
+  background: var(--ore-b-realms-face);
+  box-shadow: inset 0 2px 0 var(--ore-b-realms-rim);
+}
+.ore-slider--gold .ore-slider__fill {
+  background: var(--ore-b-gold-face);
+  box-shadow: inset 0 2px 0 var(--ore-b-gold-rim);
+}
+.ore-slider--danger .ore-slider__fill {
+  background: var(--ore-b-danger-face);
+  box-shadow: inset 0 2px 0 var(--ore-b-danger-rim);
+}
+
+/* Discrete Block-Stepped Slider Mode */
+.ore-slider__step-blocks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 2px;
+  background: var(--ore-ctrl-border);
+  pointer-events: none;
+}
+.ore-slider__step-block {
+  flex: 1;
+  background: var(--ore-tr-off-bg);
+  box-shadow: inset 0 2px 0 var(--ore-tr-off-top);
+}
+.ore-slider__step-block[data-filled='true'] {
+  background: var(--_step-fill, var(--ore-b-primary-face));
+  box-shadow: inset 0 2px 0 var(--_step-rim, var(--ore-b-primary-rim));
+}
+
 .ore-slider__native:hover + .ore-slider__track .ore-thumb__cap,
 .ore-slider__native:focus-visible + .ore-slider__track .ore-thumb__cap {
   background: var(--ore-th-face-hi);
@@ -1209,7 +1573,9 @@
   scrollbar-width: none;
   align-items: flex-end;
   gap: 0;
-  padding: 0;
+  padding: 3px 3px 0 3px;
+  margin-left: -3px;
+  margin-right: -3px;
   margin-bottom: -2px;
   position: relative;
   z-index: 2;
@@ -1243,6 +1609,26 @@
 .ore-tabs--horizontal .ore-tabs__tab:hover:not([data-active='true']) {
   background: var(--ore-bg-header);
   color: var(--ore-ink);
+}
+/* Authentic OreUI Keyboard Tab Focus: crisp 2px white pixel outer contour, zero browser orange ring! */
+.ore-tabs--horizontal .ore-tabs__tab:focus-visible {
+  background: var(--ore-bg-elevated);
+  color: var(--ore-ink);
+  box-shadow:
+    0 0 0 2px var(--ore-contour-white),
+    inset 0 2px 0 var(--ore-panel-top-hi);
+  z-index: 6;
+}
+.ore-tabs--horizontal .ore-tabs__tab[data-active='true']:focus-visible {
+  background: var(--ore-bg-panel);
+  box-shadow:
+    0 -2px 0 0 var(--ore-contour-white),
+    2px 0 0 0 var(--ore-contour-white),
+    -2px 0 0 0 var(--ore-contour-white),
+    2px -2px 0 0 var(--ore-contour-white),
+    -2px -2px 0 0 var(--ore-contour-white),
+    inset 0 2px 0 var(--ore-panel-top-hi);
+  z-index: 6;
 }
 .ore-tabs--horizontal .ore-tabs__tab[data-active='true'] {
   margin-top: 0;
@@ -1305,6 +1691,12 @@
 .ore-tabs--vertical .ore-tabs__tab:hover:not([data-active='true']) {
   background: var(--ore-bg-header);
   color: var(--ore-ink);
+}
+.ore-tabs--vertical .ore-tabs__tab:focus-visible {
+  background: var(--ore-bg-elevated);
+  color: var(--ore-ink);
+  box-shadow: inset 0 0 0 2px var(--ore-contour-white);
+  z-index: 6;
 }
 .ore-tabs--vertical .ore-tabs__tab[data-active='true'] {
   background: var(--ore-bg-elevated);

@@ -59,6 +59,8 @@ export interface OreThemeTokens {
   brickNeutral: OreBrickPalette;
   brickPrimary: OreBrickPalette;
   brickAccent: OreBrickPalette;
+  brickRealms: OreBrickPalette;
+  brickGold: OreBrickPalette;
   brickDanger: OreBrickPalette;
   brickStone: OreBrickPalette;
 

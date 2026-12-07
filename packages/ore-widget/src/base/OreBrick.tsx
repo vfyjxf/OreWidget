@@ -1,8 +1,8 @@
 import React, { forwardRef } from 'react';
 import type { OreHoverStyle } from '../theme/types';
 
-export type OreBrickTone = 'neutral' | 'primary' | 'accent' | 'danger' | 'stone' | 'ghost';
-export type OreBrickSize = 'sm' | 'md' | 'lg' | 'hero';
+export type OreBrickTone = 'neutral' | 'primary' | 'accent' | 'realms' | 'gold' | 'danger' | 'stone' | 'ghost';
+export type OreBrickSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'hero';
 export type OreBrickLipSize = 'none' | 'sm' | 'md' | 'lg';
 
 export interface OreBrickProps extends React.HTMLAttributes<HTMLElement> {
@@ -41,9 +41,11 @@ export interface OreBrickProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 const DEFAULT_LIP_BY_SIZE: Record<OreBrickSize, OreBrickLipSize> = {
+  xs: 'sm',
   sm: 'sm',
   md: 'md',
   lg: 'md',
+  xl: 'lg',
   hero: 'lg',
 };
 

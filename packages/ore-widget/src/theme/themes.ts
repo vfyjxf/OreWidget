@@ -6,6 +6,42 @@ import type {
   OreThemeTokens,
 } from './types';
 
+const REALMS_BRICK: OreBrickPalette = {
+  border: '#1C0E38',
+  face: '#7342C9',
+  rim: '#B085FA',
+  lipMid: '#4C268F',
+  lipDeep: '#331766',
+  faceHover: '#8452DB',
+  rimHover: '#CCA8FF',
+  lipMidHover: '#5B31A6',
+  lipDeepHover: '#401E7D',
+  faceActive: '#4C268F',
+  text: '#FFFFFF',
+  textShadow: '0 1px 0 rgba(28, 14, 56, 0.7)',
+  semanticBorder: '#2C1457',
+  semanticRim: '#D8BDFF',
+  semanticFace: '#8452DB',
+};
+
+const GOLD_BRICK: OreBrickPalette = {
+  border: '#2B1B05',
+  face: '#D49B26',
+  rim: '#FFE07D',
+  lipMid: '#966812',
+  lipDeep: '#6B480A',
+  faceHover: '#E6AC32',
+  rimHover: '#FFEDA8',
+  lipMidHover: '#AD7A18',
+  lipDeepHover: '#7D550D',
+  faceActive: '#966812',
+  text: '#1E1406',
+  textShadow: '0 1px 0 rgba(255, 240, 180, 0.45)',
+  semanticBorder: '#3D2707',
+  semanticRim: '#FFF2BD',
+  semanticFace: '#E6AC32',
+};
+
 const DANGER_BRICK: OreBrickPalette = {
   border: '#2B0B0D',
   face: '#B82E35',
@@ -122,6 +158,8 @@ export const ORE_DARK_THEME: OreThemeDefinition = {
       semanticRim: '#99CCFF',
       semanticFace: '#357CC7',
     },
+    brickRealms: REALMS_BRICK,
+    brickGold: GOLD_BRICK,
     brickDanger: DANGER_BRICK,
     brickStone: STONE_LIGHT_BRICK,
 
@@ -259,6 +297,8 @@ export const ORE_LIGHT_THEME: OreThemeDefinition = {
       semanticRim: '#A3D1FF',
       semanticFace: '#357CC7',
     },
+    brickRealms: REALMS_BRICK,
+    brickGold: GOLD_BRICK,
     brickDanger: DANGER_BRICK,
     brickStone: {
       border: '#23272F',
@@ -496,6 +536,8 @@ export function themeTokensToCssVars(t: OreThemeTokens): Record<string, string> 
     ['neutral', t.brickNeutral],
     ['primary', t.brickPrimary],
     ['accent', t.brickAccent],
+    ['realms', t.brickRealms],
+    ['gold', t.brickGold],
     ['danger', t.brickDanger],
     ['stone', t.brickStone],
   ] as const;

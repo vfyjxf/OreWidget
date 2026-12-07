@@ -284,8 +284,22 @@ export function OreRadioGroup<T extends string = string>({
 }
 
 /* ==========================================================================
-   OreSlider (Stepped OreTrack + OreThumb with vertical grip ridge!)
+   OreSlider (sm / md / lg · semantic tones · discrete blocks mode · optional ± steppers)
    ========================================================================== */
+export type OreSliderSize = 'sm' | 'md' | 'lg';
+export type OreSliderTone = 'primary' | 'accent' | 'realms' | 'gold' | 'danger';
+export type OreSliderVariant = 'default' | 'blocks';
+
+const SLIDER_THUMB_W: Record<OreSliderSize, number> = { sm: 16, md: 20, lg: 26 };
+
+const BLOCK_TONE_VARS: Record<OreSliderTone, { fill: string; rim: string }> = {
+  primary: { fill: 'var(--ore-b-primary-face)', rim: 'var(--ore-b-primary-rim)' },
+  accent: { fill: 'var(--ore-b-accent-face)', rim: 'var(--ore-b-accent-rim)' },
+  realms: { fill: 'var(--ore-b-realms-face)', rim: 'var(--ore-b-realms-rim)' },
+  gold: { fill: 'var(--ore-b-gold-face)', rim: 'var(--ore-b-gold-rim)' },
+  danger: { fill: 'var(--ore-b-danger-face)', rim: 'var(--ore-b-danger-rim)' },
+};
+
 export interface OreSliderProps {
   value?: number;
   defaultValue?: number;
@@ -293,6 +307,12 @@ export interface OreSliderProps {
   max?: number;
   step?: number;
   onChange?: (value: number) => void;
+  size?: OreSliderSize;
+  tone?: OreSliderTone;
+  /** 'default' = continuous filled channel; 'blocks' = discrete pixel block steps */
+  variant?: OreSliderVariant;
+  /** Renders crisp [-] and [+] stepper OreBricks flanking the slider track */
+  showSteppers?: boolean;
   label?: string;
   formatValue?: (value: number) => string;
   showTicks?: boolean;
@@ -306,18 +326,199 @@ export function OreSlider({
   max = 100,
   step = 1,
   onChange,
+  size = 'md',
+  tone = 'primary',
+  variant = 'default',
+  showSteppers = false,
   label,
   formatValue = (v) => String(v),
   showTicks = true,
   disabled = false,
 }: OreSliderProps) {
   const [internal, setInternal] = useState(defaultValue);
+  const sound = useOreSound();
   const val = controlled !== undefined ? controlled : internal;
   const pct = max === min ? 0 : Math.min(100, Math.max(0, ((val - min) / (max - min)) * 100));
   const stepCount = step > 0 ? Math.floor((max - min) / step) : 0;
+  const thumbW = SLIDER_THUMB_W[size];
+  const halfThumb = thumbW / 2;
+  const blockCount = variant === 'blocks' ? Math.min(16, Math.max(2, stepCount || 8)) : 0;
+  const filledBlocks = blockCount > 0 ? Math.round((pct / 100) * blockCount) : 0;
+
+  const commit = (next: number) => {
+    const clamped = Math.min(max, Math.max(min, next));
+    if (controlled === undefined) setInternal(clamped);
+    onChange?.(clamped);
+  };
 
   return (
-    <div className="ore-slider" style={{ opacity: disabled ? 0.45 : 1 }}>
+    <div
+      className={`ore-slider ore-slider--${size} ore-slider--${tone}`}
+      style={{ opacity: disabled ? 0.45 : 1 }}
+    >
+      {label && (
+        <div className="ore-slider__header">
+          <span className="ore-field__label">{label}</span>
+          <span
+            style={{
+              fontSize: size === 'sm' ? 11 : 12,
+              fontWeight: 600,
+              padding: size === 'sm' ? '1px 6px' : '2px 8px',
+              background: 'var(--ore-bg-inset)',
+              border: '2px solid var(--ore-outer-frame)',
+              color: tone === 'primary' ? 'var(--ore-led-on)' : BLOCK_TONE_VARS[tone].rim,
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+          >
+            {formatValue(val)}
+          </span>
+        </div>
+      )}
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {showSteppers && (
+          <OreBrick
+            as="button"
+            iconOnly
+            size={size === 'lg' ? 'md' : 'xs'}
+            tone="neutral"
+            interactive
+            disabled={disabled || val <= min}
+            aria-label={`Decrease ${label ?? 'value'}`}
+            onClick={() => {
+              sound.play('click');
+              commit(val - step);
+            }}
+          >
+            <OreIcon name="minus" size={size === 'lg' ? 14 : 11} />
+          </OreBrick>
+        )}
+
+        <div className="ore-slider__wrap" style={{ flex: 1 }}>
+          <input
+            type="range"
+            min={min}
+            max={max}
+            step={step}
+            value={val}
+            disabled={disabled}
+            aria-label={label ?? 'Slider'}
+            className="ore-slider__native"
+            onChange={(e) => commit(Number(e.target.value))}
+          />
+          <div className="ore-slider__track">
+            {variant === 'blocks' ? (
+              <div
+                className="ore-slider__step-blocks"
+                aria-hidden="true"
+                style={
+                  {
+                    '--_step-fill': BLOCK_TONE_VARS[tone].fill,
+                    '--_step-rim': BLOCK_TONE_VARS[tone].rim,
+                  } as React.CSSProperties
+                }
+              >
+                {Array.from({ length: blockCount }, (_, i) => (
+                  <span
+                    key={i}
+                    className="ore-slider__step-block"
+                    data-filled={i < filledBlocks ? 'true' : undefined}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="ore-slider__fill" style={{ width: `${pct}%` }} />
+            )}
+
+            {variant === 'default' && showTicks && stepCount > 1 && stepCount <= 16 && (
+              <div className="ore-slider__ticks" aria-hidden="true">
+                {Array.from({ length: stepCount + 1 }, (_, i) => (
+                  <span key={i} className="ore-slider__tick" />
+                ))}
+              </div>
+            )}
+            <OreThumb
+              ridges={size === 'lg' ? 2 : 1}
+              className="ore-slider__thumb"
+              style={{ left: `calc(${halfThumb}px + (100% - ${thumbW}px) * ${pct / 100})` }}
+            />
+          </div>
+        </div>
+
+        {showSteppers && (
+          <OreBrick
+            as="button"
+            iconOnly
+            size={size === 'lg' ? 'md' : 'xs'}
+            tone="neutral"
+            interactive
+            disabled={disabled || val >= max}
+            aria-label={`Increase ${label ?? 'value'}`}
+            onClick={() => {
+              sound.play('click');
+              commit(val + step);
+            }}
+          >
+            <OreIcon name="plus" size={size === 'lg' ? 14 : 11} />
+          </OreBrick>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   OreRangeSlider (Dual-Thumb Min-Max OreUI Range Slider)
+   ========================================================================== */
+export interface OreRangeSliderProps {
+  value?: [number, number];
+  defaultValue?: [number, number];
+  min?: number;
+  max?: number;
+  step?: number;
+  minGap?: number;
+  onChange?: (range: [number, number]) => void;
+  size?: OreSliderSize;
+  tone?: OreSliderTone;
+  label?: string;
+  formatValue?: (range: [number, number]) => string;
+  disabled?: boolean;
+}
+
+export function OreRangeSlider({
+  value: controlled,
+  defaultValue = [20, 80],
+  min = 0,
+  max = 100,
+  step = 1,
+  minGap = 1,
+  onChange,
+  size = 'md',
+  tone = 'primary',
+  label,
+  formatValue = ([a, b]) => `${a} .. ${b}`,
+  disabled = false,
+}: OreRangeSliderProps) {
+  const [internal, setInternal] = useState<[number, number]>(defaultValue);
+  const [low, high] = controlled ?? internal;
+  const span = max - min || 1;
+  const pLow = Math.min(100, Math.max(0, ((low - min) / span) * 100));
+  const pHigh = Math.min(100, Math.max(0, ((high - min) / span) * 100));
+  const thumbW = SLIDER_THUMB_W[size];
+  const half = thumbW / 2;
+
+  const update = (nextLow: number, nextHigh: number) => {
+    const pair: [number, number] = [nextLow, nextHigh];
+    if (controlled === undefined) setInternal(pair);
+    onChange?.(pair);
+  };
+
+  return (
+    <div
+      className={`ore-slider ore-slider--${size} ore-slider--${tone}`}
+      style={{ opacity: disabled ? 0.45 : 1 }}
+    >
       {label && (
         <div className="ore-slider__header">
           <span className="ore-field__label">{label}</span>
@@ -328,46 +529,147 @@ export function OreSlider({
               padding: '2px 8px',
               background: 'var(--ore-bg-inset)',
               border: '2px solid var(--ore-outer-frame)',
-              color: 'var(--ore-led-on)',
+              color: tone === 'primary' ? 'var(--ore-led-on)' : BLOCK_TONE_VARS[tone].rim,
               whiteSpace: 'nowrap',
-              flexShrink: 0,
             }}
           >
-            {formatValue(val)}
+            {formatValue([low, high])}
           </span>
         </div>
       )}
+
       <div className="ore-slider__wrap">
+        <div className="ore-slider__track">
+          <div
+            className="ore-slider__fill"
+            style={{ left: `${pLow}%`, width: `${Math.max(0, pHigh - pLow)}%` }}
+          />
+          <OreThumb
+            ridges={size === 'lg' ? 2 : 1}
+            className="ore-slider__thumb"
+            style={{ left: `calc(${half}px + (100% - ${thumbW}px) * ${pLow / 100})` }}
+          />
+          <OreThumb
+            ridges={size === 'lg' ? 2 : 1}
+            className="ore-slider__thumb"
+            style={{ left: `calc(${half}px + (100% - ${thumbW}px) * ${pHigh / 100})` }}
+          />
+        </div>
         <input
           type="range"
           min={min}
           max={max}
           step={step}
-          value={val}
+          value={low}
           disabled={disabled}
-          aria-label={label ?? 'Slider'}
+          aria-label={`${label ?? 'Range'} minimum`}
           className="ore-slider__native"
-          onChange={(e) => {
-            const next = Number(e.target.value);
-            if (controlled === undefined) setInternal(next);
-            onChange?.(next);
-          }}
+          style={{ clipPath: `inset(0 ${100 - (pLow + pHigh) / 2}% 0 0)` }}
+          onChange={(e) => update(Math.min(Number(e.target.value), high - minGap), high)}
         />
-        <div className="ore-slider__track">
-          <div className="ore-slider__fill" style={{ width: `${pct}%` }} />
-          {showTicks && stepCount > 1 && stepCount <= 16 && (
-            <div className="ore-slider__ticks" aria-hidden="true">
-              {Array.from({ length: stepCount + 1 }, (_, i) => (
-                <span key={i} className="ore-slider__tick" />
-              ))}
-            </div>
-          )}
-          <OreThumb
-            ridges={1}
-            className="ore-slider__thumb"
-            style={{ left: `calc(10px + (100% - 20px) * ${pct / 100})` }}
-          />
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={high}
+          disabled={disabled}
+          aria-label={`${label ?? 'Range'} maximum`}
+          className="ore-slider__native"
+          style={{ clipPath: `inset(0 0 0 ${(pLow + pHigh) / 2}%)` }}
+          onChange={(e) => update(low, Math.max(Number(e.target.value), low + minGap))}
+        />
+      </div>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   OreCounterStepper (Bedrock [-] [ 16 ] [+] Numeric Counter Control)
+   ========================================================================== */
+export interface OreCounterStepperProps {
+  value?: number;
+  defaultValue?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  suffix?: string;
+  size?: 'sm' | 'md';
+  label?: string;
+  onChange?: (value: number) => void;
+  disabled?: boolean;
+}
+
+export function OreCounterStepper({
+  value: controlled,
+  defaultValue = 1,
+  min = 0,
+  max = 100,
+  step = 1,
+  suffix = '',
+  size = 'md',
+  label,
+  onChange,
+  disabled = false,
+}: OreCounterStepperProps) {
+  const [internal, setInternal] = useState(defaultValue);
+  const sound = useOreSound();
+  const val = controlled !== undefined ? controlled : internal;
+
+  const set = (next: number) => {
+    const clamped = Math.min(max, Math.max(min, next));
+    if (controlled === undefined) setInternal(clamped);
+    sound.play('click');
+    onChange?.(clamped);
+  };
+
+  return (
+    <div style={{ display: 'inline-flex', flexDirection: 'column', gap: 6 }}>
+      {label && <span className="ore-field__label">{label}</span>}
+      <div className="ore-joined" style={{ alignItems: 'stretch' }}>
+        <OreBrick
+          as="button"
+          iconOnly
+          size={size}
+          tone="neutral"
+          interactive
+          disabled={disabled || val <= min}
+          aria-label="Decrease"
+          onClick={() => set(val - step)}
+        >
+          <OreIcon name="minus" size={size === 'sm' ? 11 : 13} />
+        </OreBrick>
+        <div
+          style={{
+            minWidth: size === 'sm' ? 54 : 68,
+            padding: '0 10px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: size === 'sm' ? 12 : 13,
+            fontWeight: 700,
+            background: 'var(--ore-input-bg)',
+            border: '2px solid var(--ore-ctrl-border)',
+            boxShadow: 'inset 0 2px 0 var(--ore-input-top-sh)',
+            color: 'var(--ore-ink)',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {val}
+          {suffix}
         </div>
+        <OreBrick
+          as="button"
+          iconOnly
+          size={size}
+          tone="neutral"
+          interactive
+          disabled={disabled || val >= max}
+          aria-label="Increase"
+          onClick={() => set(val + step)}
+        >
+          <OreIcon name="plus" size={size === 'sm' ? 11 : 13} />
+        </OreBrick>
       </div>
     </div>
   );
