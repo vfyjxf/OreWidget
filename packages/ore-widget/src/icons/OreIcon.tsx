@@ -66,6 +66,66 @@ import iconSurvival from '../assets/icons/survival.png';
 import iconWorld from '../assets/icons/world.png';
 import iconWrench from '../assets/icons/wrench.png';
 
+// Official Mojang Bedrock UI Icons (from Mojang/bedrock-samples resource_pack/textures/ui/)
+import uiSearch from '../assets/icons/ui-search.png';
+import uiEdit from '../assets/icons/ui-edit.png';
+import uiTrash from '../assets/icons/ui-trash.png';
+import uiCopy from '../assets/icons/ui-copy.png';
+import uiUndo from '../assets/icons/ui-undo.png';
+import uiExternal from '../assets/icons/ui-external.png';
+import uiFilter from '../assets/icons/ui-filter.png';
+import uiSort from '../assets/icons/ui-sort.png';
+import uiImport from '../assets/icons/ui-import.png';
+import uiDownload from '../assets/icons/ui-download.png';
+import uiBackup from '../assets/icons/ui-backup.png';
+import uiLock from '../assets/icons/ui-lock.png';
+import uiUnlock from '../assets/icons/ui-unlock.png';
+import uiPreview from '../assets/icons/ui-preview.png';
+import uiSettings from '../assets/icons/ui-settings.png';
+import uiAdvanced from '../assets/icons/ui-advanced.png';
+import uiDev from '../assets/icons/ui-dev.png';
+import uiDebug from '../assets/icons/ui-debug.png';
+import uiCreator from '../assets/icons/ui-creator.png';
+import uiVideo from '../assets/icons/ui-video.png';
+import uiStorage from '../assets/icons/ui-storage.png';
+import uiCloud from '../assets/icons/ui-cloud.png';
+import uiCloudSync from '../assets/icons/ui-cloud-sync.png';
+import uiServer from '../assets/icons/ui-server.png';
+import uiLan from '../assets/icons/ui-lan.png';
+import uiBroadcast from '../assets/icons/ui-broadcast.png';
+import uiTouch from '../assets/icons/ui-touch.png';
+import uiBell from '../assets/icons/ui-bell.png';
+import uiChat from '../assets/icons/ui-chat.png';
+import uiSend from '../assets/icons/ui-send.png';
+import uiCamera from '../assets/icons/ui-camera.png';
+import uiTimer from '../assets/icons/ui-timer.png';
+import uiClock from '../assets/icons/ui-clock.png';
+import uiSubscription from '../assets/icons/ui-subscription.png';
+import uiTip from '../assets/icons/ui-tip.png';
+import uiWarning from '../assets/icons/ui-warning.png';
+import uiError from '../assets/icons/ui-error.png';
+import uiBookmark from '../assets/icons/ui-bookmark.png';
+import uiTag from '../assets/icons/ui-tag.png';
+import uiPingGreen from '../assets/icons/ui-ping-green.png';
+import uiPingYellow from '../assets/icons/ui-ping-yellow.png';
+import uiPingRed from '../assets/icons/ui-ping-red.png';
+import uiPingOffline from '../assets/icons/ui-ping-offline.png';
+import uiPaintbrush from '../assets/icons/ui-paintbrush.png';
+import uiColorBrush from '../assets/icons/ui-color-brush.png';
+import uiMap from '../assets/icons/ui-map.png';
+import uiSign from '../assets/icons/ui-sign.png';
+import uiTrade from '../assets/icons/ui-trade.png';
+import uiRandom from '../assets/icons/ui-random.png';
+import uiTrending from '../assets/icons/ui-trending.png';
+import uiHammer from '../assets/icons/ui-hammer.png';
+import uiProfile from '../assets/icons/ui-profile.png';
+import uiMultiplayer from '../assets/icons/ui-multiplayer.png';
+import uiParty from '../assets/icons/ui-party.png';
+import uiAddon from '../assets/icons/ui-addon.png';
+import uiStructSave from '../assets/icons/ui-struct-save.png';
+import uiStructLoad from '../assets/icons/ui-struct-load.png';
+import uiStructExport from '../assets/icons/ui-struct-export.png';
+
 // Official Mojang HUD Sprites
 import hudArmor from '../assets/hud/armor.png';
 import hudArmorEmpty from '../assets/hud/armor-empty.png';
@@ -145,12 +205,77 @@ export const ORE_PIXEL_ICON_ASSETS = {
   'armor-empty': hudArmorEmpty,
   hunger: hudHunger,
   'hunger-empty': hudHungerEmpty,
+  // Official Mojang Bedrock UI Icons (58 common UI actions, settings, dev, storage, comms & status)
+  'ui-search': uiSearch,
+  'ui-edit': uiEdit,
+  'ui-trash': uiTrash,
+  'ui-copy': uiCopy,
+  'ui-undo': uiUndo,
+  'ui-external': uiExternal,
+  'ui-filter': uiFilter,
+  'ui-sort': uiSort,
+  'ui-import': uiImport,
+  'ui-download': uiDownload,
+  'ui-backup': uiBackup,
+  'ui-lock': uiLock,
+  'ui-unlock': uiUnlock,
+  'ui-preview': uiPreview,
+  'ui-settings': uiSettings,
+  'ui-advanced': uiAdvanced,
+  'ui-dev': uiDev,
+  'ui-debug': uiDebug,
+  'ui-creator': uiCreator,
+  'ui-video': uiVideo,
+  'ui-storage': uiStorage,
+  'ui-cloud': uiCloud,
+  'ui-cloud-sync': uiCloudSync,
+  'ui-server': uiServer,
+  'ui-lan': uiLan,
+  'ui-broadcast': uiBroadcast,
+  'ui-touch': uiTouch,
+  'ui-bell': uiBell,
+  'ui-chat': uiChat,
+  'ui-send': uiSend,
+  'ui-camera': uiCamera,
+  'ui-timer': uiTimer,
+  'ui-clock': uiClock,
+  'ui-subscription': uiSubscription,
+  'ui-tip': uiTip,
+  'ui-warning': uiWarning,
+  'ui-error': uiError,
+  'ui-bookmark': uiBookmark,
+  'ui-tag': uiTag,
+  'ui-ping-green': uiPingGreen,
+  'ui-ping-yellow': uiPingYellow,
+  'ui-ping-red': uiPingRed,
+  'ui-ping-offline': uiPingOffline,
+  'ui-paintbrush': uiPaintbrush,
+  'ui-color-brush': uiColorBrush,
+  'ui-map': uiMap,
+  'ui-sign': uiSign,
+  'ui-trade': uiTrade,
+  'ui-random': uiRandom,
+  'ui-trending': uiTrending,
+  'ui-hammer': uiHammer,
+  'ui-profile': uiProfile,
+  'ui-multiplayer': uiMultiplayer,
+  'ui-party': uiParty,
+  'ui-addon': uiAddon,
+  'ui-struct-save': uiStructSave,
+  'ui-struct-load': uiStructLoad,
+  'ui-struct-export': uiStructExport,
 } as const;
 
 export type OrePixelIconAssetName = keyof typeof ORE_PIXEL_ICON_ASSETS;
 
 export type OreGlyphIconName =
   | OreBespokePixelIconName
+  | 'pixel-wifi'
+  | 'pixel-chip'
+  | 'pixel-bolt'
+  | 'pixel-gear-gold'
+  | 'pixel-key'
+  | 'pixel-bell'
   | 'chest-dim'
   | 'play'
   | 'gear'
@@ -197,6 +322,13 @@ const ASSET_ALIAS: Partial<Record<OreIconName, { src: string; dimmed?: boolean }
   layers: { src: iconConstruction },
   sword: { src: iconEquipment },
   pickaxe: { src: iconSurvival },
+  // Map legacy bespoke icon names directly onto genuine Mojang Bedrock UI PNGs
+  'pixel-wifi': { src: uiBroadcast },
+  'pixel-chip': { src: uiServer },
+  'pixel-bolt': { src: uiTrending },
+  'pixel-gear-gold': { src: uiAdvanced },
+  'pixel-key': { src: uiLock },
+  'pixel-bell': { src: uiBell },
 };
 
 export interface OreIconProps {
@@ -215,6 +347,22 @@ export interface OreIconProps {
  * Renders official Mojang OreUI & HUD pixel-art PNG textures (`image-rendering: pixelated`)
  * for rich game icons, and crisp integer-pixel SVG glyphs for monochrome toolbar chrome.
  */
+const MONO_WHITE_ICONS = new Set<string>([
+  'ui-edit',
+  'ui-undo',
+  'ui-external',
+  'ui-cloud',
+  'ui-cloud-sync',
+  'ui-touch',
+  'ui-camera',
+  'ui-clock',
+  'ui-send',
+  'ui-unlock',
+  'ui-lan',
+  'account',
+  'arrow',
+]);
+
 export function OreIcon({
   name,
   size = 20,
@@ -229,6 +377,7 @@ export function OreIcon({
 
   if (imgSrc) {
     const isDim = dimmed || Boolean(alias?.dimmed);
+    const isMonoWhite = MONO_WHITE_ICONS.has(name);
     return (
       <img
         src={imgSrc}
@@ -237,7 +386,13 @@ export function OreIcon({
         width={size}
         height={size}
         draggable={false}
-        className={`ore-pixel-crisp${className ? ` ${className}` : ''}`}
+        className={[
+          'ore-pixel-crisp',
+          isMonoWhite ? 'ore-icon--mono-white' : '',
+          className ?? '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         style={{
           display: 'inline-block',
           width: size,

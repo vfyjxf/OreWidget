@@ -178,7 +178,7 @@ function ShowcaseContent() {
             {
               id: 'feedback',
               label: 'Feedback & Nav',
-              icon: <OreIcon name="pixel-bell" size={20} />,
+              icon: <OreIcon name="ui-bell" size={20} />,
               content: <FeedbackAndNavTab />,
             },
             {

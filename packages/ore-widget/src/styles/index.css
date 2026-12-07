@@ -86,6 +86,9 @@
 .ore-pixel-crisp {
   image-rendering: pixelated;
 }
+[data-ore-mode='light'] .ore-icon--mono-white {
+  filter: brightness(0.18) contrast(1.25);
+}
 
 /* Crisp Pixel Scrollbars */
 .ore-root ::-webkit-scrollbar {
