@@ -1,70 +1,77 @@
 # OreWidget (`@ore-widget/react`)
 
-A game-authentic **Minecraft Bedrock OreUI** React + TypeScript component library engineered from a fine-grained, composable **Base Primitive Layer** so both developers and AI models can effortlessly assemble or extend custom OreUI interfaces.
+A **Minecraft Bedrock OreUI** React + TypeScript component library built on a fine-grained, composable **L1 Base Primitive** layer — easy for both developers and AI agents to compose into game-authentic interfaces.
 
-## Key Visual & Architectural Principles
-- **Authentic OreUI Multi-Layer Brick Geometry**: Unified `2px` outer border enclosing both the cap (with a full 4-sided `2px` bright inner highlight rim) and a two-tone `4px + 2px` extruded bottom lip, plus optional `2px` embedded LED status indicator bars.
-- **2 Perfectionist Built-In Themes + Extensible Theme Factory**: `ore-dark` (Classic Bedrock Charcoal & Emerald) and `ore-light` (Classic Bedrock Stone & Emerald), plus `createOreTheme(base, overrides)` to derive custom biome themes in a few lines.
-- **4 First-Class Hover Highlight Strategies (`hoverStyle`)**:
-  - `lift` (**H1**): Native tone lift across face, 4-sided inner rim, and bottom lip
-  - `contour` (**H2**): Bedrock stepped white silhouette outer border
-  - `thumb` (**H3**): Calm housing with lifted white-silver thumb & illuminated LED strip
-  - `semantic` (**H4**): Semantic emerald/accent inner rim glow on active controls
-- **Zero-Dependency Self-Contained Assets**: 36+ crisp `shape-rendering="crispEdges"` pixel UI icons (`OreIcon`), 18+ full-color Minecraft pixel item sprites (`OreItemSprite`), 7 procedural pixel backgrounds (`OreBackground`), and optional Web Audio UI sound effects (`OreSoundProvider`).
+## Highlights
 
-## Composable Layer Architecture
+- **Authentic OreUI Craft**: Unified `2px` dark outer borders, full 4-sided `2px` bright inner rims, `4+2px` extruded bottom lips, pixel-notched tooltips, official 9-slice advancement toasts, and 3-band center-luminous XP / Boss HUD bars.
+- **2 Core Themes + Factory**: `ore-dark` and `ore-light`, plus `createOreTheme(base, overrides)` for custom biome palettes.
+- **4 Pluggable Hover Modes (`hoverStyle`)**: `lift` (H1), `contour` (H2), `thumb` (H3), and `semantic` (H4).
+- **Zero-Network Bundled Assets**: 58 official Mojang Bedrock UI icons, 66 official OreUI / HUD textures, 44 official 16×16 item sprites, 21 pixel glyphs, 7 procedural backgrounds, and optional Web Audio UI SFX.
 
-| Layer | Primitives & Components | Purpose |
-| :--- | :--- | :--- |
-| **L0 · Theme & Audio** | `OreThemeProvider`, `useOreTheme`, `createOreTheme`, `OreSoundProvider` | CSS token variables, Dark/Light presets, H1–H4 hover strategies, tactile audio |
-| **L1 · Base Primitives** | `OreBrick`, `OreSurface`, `OreTrack`, `OreThumb`, `OreSlotFrame`, `OreBackground`, `OreStack`, `OreGrid`, `OreJoined`, `OreDivider` | Ultra-fine composable building blocks for crafting arbitrary new OreUI widgets |
-| **L2 · Atomic Controls** | `OreButton`, `OreIconButton`, `OreSegmentedControl`, `OreSwitch`, `OreCheckbox`, `OreRadioGroup`, `OreSlider`, `OreInput`, `OreTextarea`, `OreSelect`, `OreTabs`, `OreHeaderBar`, `OreToolbar`, `OreAccordion`, `OreBreadcrumb`, `OreBadge`, `OreBanner`, `OreSpinner`, `OreWindow` | Production-ready Bedrock OreUI interactive controls |
-| **L3 · Game Modules** | `OreSlot`, `OreInventory`, `OreHotbar`, `OreTooltip`, `OreItemTooltipCard`, `OreProgressBar`, `OreHudBars`, `OreWorldCard`, `OreModal`, `OreToastProvider` | In-game inventory, crafting, hotbar, HUD, world cards, modals & advancement toasts |
+## Architecture & Components (46 Exports)
 
-## Composing Custom Widgets (Example)
+| Layer | Exports |
+| :--- | :--- |
+| **L0 · Theme & Audio** | `OreThemeProvider`, `useOreTheme`, `createOreTheme`, `OreSoundProvider`, `useOreSound` |
+| **L1 · Base Primitives** | `OreBrick`, `OreSurface`, `OreTrack`, `OreThumb`, `OreSlotFrame`, `OreFocusBrackets`, `OreBackground`, `OreStack`, `OreGrid`, `OreJoined`, `OreDivider` |
+| **L2 · Buttons & Nav** | `OreButton`, `OreIconButton`, `OreSplitButton`, `OreTileButton`, `OreSegmentedControl`, `OreTabs`, `OreHeaderBar`, `OreToolbar`, `OreAccordion`, `OreBreadcrumb` |
+| **L2 · Forms & Controls** | `OreSwitch` (4 shapes × 4 sizes), `OreSlider`, `OreRangeSlider`, `OreCounterStepper`, `OreNumberInput`, `OreInput`, `OreTextarea`, `OreSelect`, `OreMultiSelect`, `OreCommandInput`, `OreTagInput`, `OreColorPicker`, `OreRating`, `OreKeybindInput`, `OreCheckbox`, `OreRadioGroup`, `OreDropzone`, `OreFieldset`, `OreFormRow` |
+| **L2 · Feedback & Overlay** | `OreBadge`, `OreBanner`, `OreSpinner`, `OreWindow`, `OreModal`, `OreToastProvider`, `useOreToast` |
+| **L3 · Game Modules & Assets** | `OreInventory`, `OreSlot`, `OreHotbar`, `OreTooltip`, `OreItemTooltipCard`, `OreProgressBar`, `OreHudBars`, `OreWorldCard`, `OreIcon`, `OreItemSprite` |
+
+## Quick Start
+
 ```tsx
 import {
   OreThemeProvider,
-  OreSurface,
-  OreJoined,
-  OreBrick,
+  OreToastProvider,
+  OreWindow,
+  OreButton,
   OreSwitch,
+  OreSlider,
   OreIcon,
   createOreTheme,
 } from '@ore-widget/react';
 import '@ore-widget/react/styles.css';
 
-// 1. Derive a custom theme in 5 lines
-const netherTheme = createOreTheme('ore-dark', {
+const customTheme = createOreTheme('ore-dark', {
   id: 'nether-crimson',
   name: 'Nether Crimson',
   tokens: { brickPrimary: { face: '#B82E42', rim: '#F07587', lipMid: '#7A1A28', lipDeep: '#540F1A' } },
 });
 
-// 2. Compose custom compound OreUI controls from L1 Base Primitives
-export function CustomWorkbenchBar() {
+export function App() {
   return (
-    <OreThemeProvider defaultTheme="ore-dark" defaultHoverStyle="lift" customThemes={[netherTheme]}>
-      <OreSurface variant="toolbar" padding="sm" style={{ display: 'flex', gap: 8 }}>
-        <OreSwitch
-          defaultChecked
-          badge={(on) => <OreIcon name={on ? 'chest' : 'chest-dim'} size={20} />}
-        />
-        <OreJoined>
-          <OreBrick as="button" interactive tone="neutral" led>Enchant</OreBrick>
-          <OreBrick as="button" interactive tone="primary">Craft</OreBrick>
-        </OreJoined>
-      </OreSurface>
+    <OreThemeProvider defaultTheme="ore-dark" defaultHoverStyle="lift" customThemes={[customTheme]}>
+      <OreToastProvider>
+        <OreWindow title="World Settings" icon={<OreIcon name="ui-settings" size={18} />}>
+          <OreSwitch shape="flush" size="sm" defaultChecked label="Show Coordinates" />
+          <OreSlider label="Render Distance" variant="blocks" min={4} max={32} step={4} defaultValue={16} />
+          <OreButton tone="primary" iconLeft={<OreIcon name="play" size={14} />}>
+            Play World
+          </OreButton>
+        </OreWindow>
+      </OreToastProvider>
     </OreThemeProvider>
   );
 }
 ```
 
-## Development
+## Workspace Structure
+
+```text
+OreWidget/
+├── packages/ore-widget/   # @ore-widget/react library (components, themes, CSS, bundled Mojang PNGs)
+└── apps/showcase/         # 6-tab interactive Showcase & Playground
+```
+
+## Scripts
+
 ```bash
-pnpm install
-pnpm test            # Run library unit tests (Vitest + Testing Library)
-pnpm typecheck       # TypeScript strict check across all workspaces
-pnpm build           # Build @ore-widget/react (ESM + CJS + d.ts + styles.css) & showcase
-pnpm dev             # Launch interactive Showcase & Playground
+pnpm install       # Install workspace dependencies
+pnpm dev           # Start interactive Showcase (http://127.0.0.1:5173)
+pnpm test          # Run Vitest unit tests
+pnpm typecheck     # Run strict TypeScript checks across all packages
+pnpm build         # Build library (ESM + CJS + d.ts + styles.css) & showcase
 ```
