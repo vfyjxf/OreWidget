@@ -3039,3 +3039,285 @@
   line-height: 1.5;
   color: #e6ecf5;
 }
+
+.ore-drawer-backdrop--left .ore-drawer {
+  animation-name: ore-drawer-in-left;
+}
+@keyframes ore-drawer-in-left {
+  from {
+    transform: translateX(-18px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   MOTION MODE 2: MODERN SMOOTH (`data-ore-motion="smooth"`)
+   Refined spring & exponential cubic-bezier micro-interactions across all 68
+   components while preserving crisp 2px pixel geometry.
+   ========================================================================== */
+[data-ore-motion='smooth'] {
+  --ore-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ore-ease-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+  --ore-ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Bricks & Buttons: silky tactile hover lift + fluid press compression */
+[data-ore-motion='smooth'] .ore-brick--interactive {
+  transition:
+    transform 150ms var(--ore-ease-out),
+    box-shadow 160ms var(--ore-ease-out),
+    border-color 160ms var(--ore-ease-out),
+    filter 160ms var(--ore-ease-out);
+  will-change: transform;
+}
+[data-ore-motion='smooth'] .ore-brick--interactive .ore-brick__cap,
+[data-ore-motion='smooth'] .ore-brick--interactive .ore-brick__lip,
+[data-ore-motion='smooth'] .ore-brick--interactive .ore-brick__led {
+  transition:
+    background-color 160ms var(--ore-ease-out),
+    box-shadow 160ms var(--ore-ease-out),
+    color 160ms var(--ore-ease-out),
+    height 100ms var(--ore-ease-out),
+    transform 100ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-brick--interactive:hover:not(:disabled):not(.ore-brick--ghost):not(.ore-segmented-item--active) {
+  transform: translateY(-1px);
+}
+[data-ore-motion='smooth'] .ore-brick--interactive:active:not(:disabled) {
+  transform: translateY(1px);
+  transition-duration: 75ms;
+}
+[data-ore-motion='smooth'] .ore-brick--hero:hover:not(:disabled)::after {
+  animation: ore-hero-sheen 620ms var(--ore-ease-out) forwards;
+}
+
+/* Switches (Stepped / Flush / Labeled / Lever): magnetic spring thumb glide */
+[data-ore-motion='smooth'] .ore-switch__thumb,
+[data-ore-motion='smooth'] .ore-switch__contour-thumb {
+  transition:
+    transform 240ms var(--ore-ease-spring),
+    border-color 180ms var(--ore-ease-out);
+  will-change: transform;
+}
+[data-ore-motion='smooth'] .ore-switch__thumb .ore-thumb__cap,
+[data-ore-motion='smooth'] .ore-switch__thumb .ore-thumb__lip,
+[data-ore-motion='smooth'] .ore-switch__thumb .ore-thumb__grip,
+[data-ore-motion='smooth'] .ore-switch__track,
+[data-ore-motion='smooth'] .ore-switch__badge .ore-brick__cap,
+[data-ore-motion='smooth'] .ore-switch__badge .ore-brick__lip,
+[data-ore-motion='smooth'] .ore-switch__badge .ore-brick__led,
+[data-ore-motion='smooth'] .ore-switch__rocker,
+[data-ore-motion='smooth'] .ore-switch__rocker-half {
+  transition:
+    background-color 200ms var(--ore-ease-out),
+    box-shadow 200ms var(--ore-ease-out),
+    border-color 200ms var(--ore-ease-out),
+    color 180ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-switch__glyph-on,
+[data-ore-motion='smooth'] .ore-switch__glyph-off,
+[data-ore-motion='smooth'] .ore-switch__text,
+[data-ore-motion='smooth'] .ore-switch__contour {
+  transition: opacity 180ms var(--ore-ease-out);
+}
+
+/* Sliders & Range Sliders: fluid fill glide + tactile thumb hover */
+[data-ore-motion='smooth'] .ore-slider__fill {
+  transition:
+    width 110ms var(--ore-ease-out),
+    left 110ms var(--ore-ease-out),
+    background-color 180ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-slider__thumb {
+  transition:
+    left 110ms var(--ore-ease-out),
+    box-shadow 180ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-slider__thumb .ore-thumb__cap,
+[data-ore-motion='smooth'] .ore-slider__thumb .ore-thumb__lip,
+[data-ore-motion='smooth'] .ore-slider__step-block {
+  transition:
+    background-color 180ms var(--ore-ease-out),
+    box-shadow 180ms var(--ore-ease-out),
+    transform 160ms var(--ore-ease-spring);
+}
+[data-ore-motion='smooth'] .ore-slider__native:hover + .ore-slider__track .ore-slider__thumb {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+/* Progress Bars: silky ease-out fill & block illumination */
+[data-ore-motion='smooth'] .ore-progress__fill {
+  transition: width 360ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-progress__block {
+  transition:
+    background-color 200ms var(--ore-ease-out),
+    box-shadow 200ms var(--ore-ease-out);
+}
+
+/* Form Controls: Checkbox, Radio, Inputs, Select, Color Swatches, Ratings */
+[data-ore-motion='smooth'] .ore-checkbox__box,
+[data-ore-motion='smooth'] .ore-radio__dot,
+[data-ore-motion='smooth'] .ore-radio-card,
+[data-ore-motion='smooth'] .ore-input-shell,
+[data-ore-motion='smooth'] .ore-dropzone,
+[data-ore-motion='smooth'] .ore-select__trigger {
+  transition:
+    background-color 160ms var(--ore-ease-out),
+    border-color 160ms var(--ore-ease-out),
+    box-shadow 160ms var(--ore-ease-out),
+    transform 150ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-keybind-listening {
+  animation: ore-keybind-pulse 1100ms ease-in-out infinite;
+}
+
+/* Surfaces, Slots, Tables, Trees, Tabs, Sidebar, Stepper */
+[data-ore-motion='smooth'] .ore-surface--interactive,
+[data-ore-motion='smooth'] .ore-slot-frame--interactive,
+[data-ore-motion='smooth'] .ore-tabs__tab,
+[data-ore-motion='smooth'] .ore-sidebar__item,
+[data-ore-motion='smooth'] .ore-tree__row,
+[data-ore-motion='smooth'] .ore-table tbody tr,
+[data-ore-motion='smooth'] .ore-table th[data-sortable='true'],
+[data-ore-motion='smooth'] .ore-menu__item,
+[data-ore-motion='smooth'] .ore-palette__item,
+[data-ore-motion='smooth'] .ore-stepper__badge,
+[data-ore-motion='smooth'] .ore-stepper__connector {
+  transition:
+    background-color 150ms var(--ore-ease-out),
+    border-color 150ms var(--ore-ease-out),
+    box-shadow 150ms var(--ore-ease-out),
+    color 150ms var(--ore-ease-out),
+    transform 160ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-slot-frame--interactive:hover {
+  transform: scale(1.03);
+}
+[data-ore-motion='smooth'] .ore-tabs__panel > * {
+  animation: ore-smooth-panel-in 210ms var(--ore-ease-out);
+}
+
+/* Overlays: Modal, Drawer, Command Palette, Popover, DropdownMenu, Select Menu, Toast */
+[data-ore-motion='smooth'] .ore-modal-backdrop,
+[data-ore-motion='smooth'] .ore-drawer-backdrop,
+[data-ore-motion='smooth'] .ore-palette-backdrop {
+  backdrop-filter: blur(3px);
+  animation: ore-fade-in 200ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-modal,
+[data-ore-motion='smooth'] .ore-palette {
+  animation: ore-smooth-pop-in 240ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-drawer-backdrop--right .ore-drawer {
+  animation: ore-smooth-drawer-right 260ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-drawer-backdrop--left .ore-drawer {
+  animation: ore-smooth-drawer-left 260ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-popover,
+[data-ore-motion='smooth'] .ore-select__menu {
+  transform-origin: top center;
+  animation: ore-smooth-dropdown-in 175ms var(--ore-ease-out);
+}
+[data-ore-motion='smooth'] .ore-toast {
+  animation: ore-smooth-toast-in 340ms var(--ore-ease-spring);
+}
+
+/* Spinner & Skeleton: modern smooth fluid pulse & glossy shimmer sweep */
+[data-ore-motion='smooth'] .ore-spinner__block {
+  animation: ore-spinner-pulse 900ms ease-in-out infinite;
+}
+[data-ore-motion='smooth'] .ore-skeleton {
+  background-image: linear-gradient(
+    90deg,
+    var(--ore-b-neutral-face) 0%,
+    var(--ore-b-neutral-face-hi) 48%,
+    var(--ore-b-neutral-face) 100%
+  );
+  background-size: 220% 100%;
+  animation: ore-smooth-shimmer 1400ms var(--ore-ease-soft) infinite;
+}
+
+@keyframes ore-smooth-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes ore-smooth-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes ore-smooth-drawer-right {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes ore-smooth-drawer-left {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes ore-smooth-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes ore-smooth-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(48px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+@keyframes ore-smooth-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ore-root *,
+  .ore-root *::before,
+  .ore-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

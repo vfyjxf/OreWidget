@@ -7,6 +7,7 @@ A **Minecraft Bedrock OreUI** React + TypeScript component library built on a fi
 - **Authentic OreUI Craft**: Unified `2px` dark outer borders, full 4-sided `2px` bright inner rims, `4+2px` extruded bottom lips, pixel-notched tooltips, official 9-slice advancement toasts, and 3-band center-luminous XP / Boss HUD bars.
 - **2 Core Themes + Factory**: `ore-dark` and `ore-light`, plus `createOreTheme(base, overrides)` for custom biome palettes.
 - **4 Pluggable Hover Modes (`hoverStyle`)**: `lift` (H1), `contour` (H2), `thumb` (H3), and `semantic` (H4).
+- **2 Built-In Motion Styles (`motion`)**: `pixel` (retro frame-stepped `steps()` motion) and `smooth` (modern refined spring & `cubic-bezier` fluid micro-interactions, plus automatic `prefers-reduced-motion` support).
 - **Zero-Network Bundled UI Assets**: 58 official Mojang Bedrock UI icons, 66 official OreUI / HUD textures, 21 pixel glyphs, 7 procedural backgrounds, and optional Web Audio UI SFX. Game-specific item sprites stay decoupled in `apps/showcase` so `@ore-widget/react` remains lean and item-agnostic.
 
 ## Architecture & Components (68 Exports)
@@ -44,7 +45,7 @@ const customTheme = createOreTheme('ore-dark', {
 
 export function App() {
   return (
-    <OreThemeProvider defaultTheme="ore-dark" defaultHoverStyle="lift" customThemes={[customTheme]}>
+    <OreThemeProvider defaultTheme="ore-dark" defaultHoverStyle="lift" defaultMotion="smooth" customThemes={[customTheme]}>
       <OreToastProvider>
         <OreWindow title="World Settings" icon={<OreIcon name="ui-settings" size={18} />}>
           <OreSwitch shape="flush" size="sm" defaultChecked label="Show Coordinates" />

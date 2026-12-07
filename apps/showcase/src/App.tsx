@@ -30,7 +30,7 @@ import { IconsAndAssetsTab } from './tabs/IconsAndAssetsTab';
 import { ORE_ITEM_SPRITE_ASSETS } from './components/OreItemSprite';
 
 function ShowcaseContent() {
-  const { themeId, setTheme, hoverStyle, setHoverStyle, fontMode, setFontMode } = useOreTheme();
+  const { themeId, setTheme, hoverStyle, setHoverStyle, fontMode, setFontMode, motion, setMotion } = useOreTheme();
   const sound = useOreSound();
   const toast = useOreToast();
 
@@ -55,8 +55,8 @@ function ShowcaseContent() {
       {/* Top Sticky OreUI Chrome Header */}
       <div style={{ position: 'sticky', top: 0, zIndex: 40 }}>
         <OreHeaderBar
-          title="OreWidget · @ore-widget/react"
-          subtitle="Game-Authentic Minecraft Bedrock OreUI Component Library · 68 Components & Compositions"
+          title="OreWidget"
+          subtitle="Bedrock OreUI · 68 Components"
           left={<OreIcon name="chest" size={24} />}
           right={
             <>
@@ -79,6 +79,16 @@ function ShowcaseContent() {
                   { value: 'contour', label: 'H2' },
                   { value: 'thumb', label: 'H3' },
                   { value: 'semantic', label: 'H4' },
+                ]}
+              />
+              <OreSegmentedControl
+                aria-label="Motion Style"
+                value={motion}
+                onChange={(v) => setMotion(v)}
+                activeTone="realms"
+                options={[
+                  { value: 'pixel', label: 'Pixel' },
+                  { value: 'smooth', label: 'Smooth' },
                 ]}
               />
               <OreButton
@@ -133,6 +143,7 @@ function ShowcaseContent() {
                 <OreBadge tone="accent">68 Components</OreBadge>
                 <OreBadge tone="neutral">Dark + Light Themes</OreBadge>
                 <OreBadge tone="epic">H1–H4 Hover Modes</OreBadge>
+                <OreBadge tone="warning">Motion: {motion === 'smooth' ? 'Smooth' : 'Pixel'}</OreBadge>
               </OreStack>
               <h1
                 style={{
@@ -307,6 +318,15 @@ function ShowcaseContent() {
             icon: <OreIcon name={themeId === 'ore-dark' ? 'sun' : 'sunset'} size={16} />,
             shortcut: 'T',
             onSelect: () => setTheme(themeId === 'ore-dark' ? 'ore-light' : 'ore-dark'),
+          },
+          {
+            id: 'toggle-motion',
+            label: `Switch Motion to ${motion === 'pixel' ? 'Modern Smooth' : 'Retro Pixel'}`,
+            description: 'Toggle between stepped pixel frames and fluid cubic-bezier spring motion',
+            group: 'Motion',
+            icon: <OreIcon name="ui-trending" size={16} />,
+            shortcut: 'M',
+            onSelect: () => setMotion(motion === 'pixel' ? 'smooth' : 'pixel'),
           },
           {
             id: 'push-toast',

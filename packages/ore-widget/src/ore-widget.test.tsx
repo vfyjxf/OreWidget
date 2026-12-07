@@ -25,33 +25,40 @@ import {
 } from './index';
 
 function ThemeProbe() {
-  const { themeId, setTheme, hoverStyle, setHoverStyle } = useOreTheme();
+  const { themeId, setTheme, hoverStyle, setHoverStyle, motion, setMotion } = useOreTheme();
   return (
     <div>
       <span data-testid="theme-id">{themeId}</span>
       <span data-testid="hover-style">{hoverStyle}</span>
+      <span data-testid="motion-mode">{motion}</span>
       <button onClick={() => setTheme('ore-light')}>to-light</button>
       <button onClick={() => setHoverStyle('contour')}>to-contour</button>
+      <button onClick={() => setMotion('smooth')}>to-smooth</button>
     </div>
   );
 }
 
 describe('@ore-widget/react core library', () => {
-  it('switches built-in themes and hover highlight styles cleanly', () => {
+  it('switches built-in themes, hover highlight styles, and motion modes cleanly', () => {
     render(
-      <OreThemeProvider defaultTheme="ore-dark" defaultHoverStyle="lift">
+      <OreThemeProvider defaultTheme="ore-dark" defaultHoverStyle="lift" defaultMotion="pixel">
         <ThemeProbe />
       </OreThemeProvider>
     );
 
     expect(screen.getByTestId('theme-id')).toHaveTextContent('ore-dark');
     expect(screen.getByTestId('hover-style')).toHaveTextContent('lift');
+    expect(screen.getByTestId('motion-mode')).toHaveTextContent('pixel');
+    expect(document.documentElement.getAttribute('data-ore-motion')).toBe('pixel');
 
     fireEvent.click(screen.getByText('to-light'));
     fireEvent.click(screen.getByText('to-contour'));
+    fireEvent.click(screen.getByText('to-smooth'));
 
     expect(screen.getByTestId('theme-id')).toHaveTextContent('ore-light');
     expect(screen.getByTestId('hover-style')).toHaveTextContent('contour');
+    expect(screen.getByTestId('motion-mode')).toHaveTextContent('smooth');
+    expect(document.documentElement.getAttribute('data-ore-motion')).toBe('smooth');
   });
 
   it('derives custom themes via createOreTheme()', () => {

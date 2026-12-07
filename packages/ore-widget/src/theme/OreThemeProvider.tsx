@@ -4,6 +4,7 @@ import type {
   OreBuiltInThemeId,
   OreFontMode,
   OreHoverStyle,
+  OreMotionMode,
   OreScale,
   OreThemeDefinition,
 } from './types';
@@ -19,6 +20,8 @@ export interface OreThemeContextValue {
   setFontMode: (mode: OreFontMode) => void;
   scale: OreScale;
   setScale: (scale: OreScale) => void;
+  motion: OreMotionMode;
+  setMotion: (mode: OreMotionMode) => void;
 }
 
 const OreThemeContext = createContext<OreThemeContextValue | null>(null);
@@ -31,9 +34,13 @@ export interface OreThemeProviderProps {
   defaultHoverStyle?: OreHoverStyle;
   defaultFontMode?: OreFontMode;
   defaultScale?: OreScale;
+  /** Animation style: 'pixel' (stepped retro frame motion) or 'smooth' (modern fluid spring/cubic-bezier motion) */
+  motion?: OreMotionMode;
+  defaultMotion?: OreMotionMode;
   applyToRoot?: boolean;
   onThemeChange?: (theme: OreThemeDefinition) => void;
   onHoverStyleChange?: (style: OreHoverStyle) => void;
+  onMotionChange?: (mode: OreMotionMode) => void;
   className?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
@@ -47,9 +54,12 @@ export function OreThemeProvider({
   defaultHoverStyle = 'lift',
   defaultFontMode = 'ui',
   defaultScale = 'normal',
+  motion: controlledMotion,
+  defaultMotion = 'pixel',
   applyToRoot = true,
   onThemeChange,
   onHoverStyleChange,
+  onMotionChange,
   className,
   style,
   children,
@@ -74,9 +84,11 @@ export function OreThemeProvider({
   );
   const [fontMode, setFontMode] = useState<OreFontMode>(defaultFontMode);
   const [scale, setScale] = useState<OreScale>(defaultScale);
+  const [internalMotion, setInternalMotion] = useState<OreMotionMode>(controlledMotion ?? defaultMotion);
 
   const activeTheme = controlledTheme ? resolveTheme(controlledTheme) : internalTheme;
   const activeHover = controlledHoverStyle ?? internalHover;
+  const activeMotion = controlledMotion ?? internalMotion;
   const cssVars = useMemo(() => themeTokensToCssVars(activeTheme.tokens), [activeTheme]);
 
   useEffect(() => {
@@ -87,10 +99,11 @@ export function OreThemeProvider({
     root.setAttribute('data-ore-hover', activeHover);
     root.setAttribute('data-ore-font', fontMode);
     root.setAttribute('data-ore-scale', scale);
+    root.setAttribute('data-ore-motion', activeMotion);
     for (const [key, val] of Object.entries(cssVars)) {
       root.style.setProperty(key, val);
     }
-  }, [applyToRoot, activeTheme, activeHover, cssVars, fontMode, scale]);
+  }, [applyToRoot, activeTheme, activeHover, activeMotion, cssVars, fontMode, scale]);
 
   const handleSetTheme = (next: OreBuiltInThemeId | OreThemeDefinition | string) => {
     const resolved = resolveTheme(next);
@@ -101,6 +114,11 @@ export function OreThemeProvider({
   const handleSetHover = (next: OreHoverStyle) => {
     if (!controlledHoverStyle) setInternalHover(next);
     onHoverStyleChange?.(next);
+  };
+
+  const handleSetMotion = (next: OreMotionMode) => {
+    if (!controlledMotion) setInternalMotion(next);
+    onMotionChange?.(next);
   };
 
   const value = useMemo<OreThemeContextValue>(
@@ -115,8 +133,10 @@ export function OreThemeProvider({
       setFontMode,
       scale,
       setScale,
+      motion: activeMotion,
+      setMotion: handleSetMotion,
     }),
-    [activeTheme, allThemes, activeHover, fontMode, scale]
+    [activeTheme, allThemes, activeHover, activeMotion, fontMode, scale]
   );
 
   return (
@@ -128,6 +148,7 @@ export function OreThemeProvider({
         data-ore-hover={activeHover}
         data-ore-font={fontMode}
         data-ore-scale={scale}
+        data-ore-motion={activeMotion}
         style={{ ...(cssVars as React.CSSProperties), ...style }}
       >
         {children}
@@ -150,6 +171,8 @@ export function useOreTheme(): OreThemeContextValue {
       setFontMode: () => {},
       scale: 'normal',
       setScale: () => {},
+      motion: 'pixel',
+      setMotion: () => {},
     };
   }
   return ctx;

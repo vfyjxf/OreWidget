@@ -13,6 +13,7 @@ export type OreHoverStyle = 'lift' | 'contour' | 'thumb' | 'semantic';
 
 export type OreFontMode = 'ui' | 'pixel';
 export type OreScale = 'compact' | 'normal' | 'comfortable';
+export type OreMotionMode = 'pixel' | 'smooth';
 
 export interface OreBrickPalette {
   border: string;

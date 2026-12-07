@@ -14,6 +14,7 @@ export type {
   OreBuiltInThemeId,
   OreFontMode,
   OreHoverStyle,
+  OreMotionMode,
   OreScale,
   OreThemeDefinition,
   OreThemeMode,
