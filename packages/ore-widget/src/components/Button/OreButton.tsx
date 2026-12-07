@@ -235,7 +235,7 @@ export function OreSplitButton({
   }, [open]);
 
   return (
-    <div ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
+    <div ref={ref} style={{ position: 'relative', display: 'inline-flex', alignItems: 'flex-end', alignSelf: 'flex-end' }}>
       <OreJoined>
         <OreButton tone={tone} size={size} iconLeft={iconLeft} disabled={disabled} onClick={onClick}>
           {label}

@@ -266,6 +266,7 @@
 
 .ore-brick__cap {
   position: relative;
+  flex: 1 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -275,7 +276,7 @@
   color: var(--_text);
   text-shadow: var(--_text-shadow);
   box-shadow: inset 0 0 0 2px var(--_rim);
-  min-height: 28px;
+  min-height: 30px;
   padding: 5px 14px;
   font-size: 13px;
   font-weight: 600;
@@ -288,6 +289,7 @@
   display: block;
   width: 100%;
   height: var(--_lip-h);
+  overflow: hidden;
   background: linear-gradient(
     to bottom,
     var(--_lip-mid) 0 var(--_lip-split),
@@ -490,14 +492,16 @@
   box-shadow: inset 0 0 0 2px var(--_sem-rim);
 }
 
-/* Mechanical Press Physics (layout-stable inside outer frame!) */
+/* Authentic OreUI Stationary-Base Mechanical Press Physics:
+   Bottom baseline NEVER sinks — the top cap compresses downward by --_lip-h
+   while the bottom 3D lip collapses to 0px inside the exact same vertical footprint! */
 .ore-brick--interactive:active:not(:disabled):not(.ore-brick--lip-none),
 .ore-brick[data-pressed='true']:not(.ore-brick--lip-none) {
-  transform: translateY(4px);
+  margin-top: var(--_lip-h);
 }
 .ore-brick--interactive:active:not(:disabled):not(.ore-brick--lip-none) .ore-brick__lip,
 .ore-brick[data-pressed='true']:not(.ore-brick--lip-none) .ore-brick__lip {
-  height: 2px;
+  height: 0px;
 }
 .ore-brick--interactive:active:not(:disabled) .ore-brick__cap,
 .ore-brick[data-pressed='true'] .ore-brick__cap {
@@ -522,15 +526,15 @@
   filter: saturate(0.5);
 }
 
-/* Button Sizes (xs / sm / md / lg / xl / hero) */
+/* Button Sizes (xs / sm / md / lg / xl / hero — exact cap height parity with IconButton!) */
 .ore-brick--xs .ore-brick__cap {
-  min-height: 18px;
+  min-height: 20px;
   padding: 2px 7px;
   font-size: 11px;
   gap: 4px;
 }
 .ore-brick--sm .ore-brick__cap {
-  min-height: 22px;
+  min-height: 24px;
   padding: 3px 10px;
   font-size: 12px;
 }
@@ -540,7 +544,7 @@
   font-size: 14.5px;
 }
 .ore-brick--xl .ore-brick__cap {
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 24px;
   font-size: 15.5px;
   font-weight: 700;
@@ -784,7 +788,7 @@
 
 .ore-joined {
   display: inline-flex;
-  align-items: stretch;
+  align-items: flex-end;
 }
 .ore-joined > * + * {
   margin-left: -2px;
@@ -3065,14 +3069,13 @@
   --ore-ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Bricks & Buttons: silky tactile hover lift + fluid press compression */
+/* Bricks & Buttons: smooth stationary-base press compression + fluid color/rim transitions */
 [data-ore-motion='smooth'] .ore-brick--interactive {
   transition:
-    transform 150ms var(--ore-ease-out),
+    margin-top 90ms var(--ore-ease-out),
     box-shadow 160ms var(--ore-ease-out),
     border-color 160ms var(--ore-ease-out),
     filter 160ms var(--ore-ease-out);
-  will-change: transform;
 }
 [data-ore-motion='smooth'] .ore-brick--interactive .ore-brick__cap,
 [data-ore-motion='smooth'] .ore-brick--interactive .ore-brick__lip,
@@ -3081,17 +3084,9 @@
     background-color 160ms var(--ore-ease-out),
     box-shadow 160ms var(--ore-ease-out),
     color 160ms var(--ore-ease-out),
-    height 100ms var(--ore-ease-out),
-    transform 100ms var(--ore-ease-out);
+    height 90ms var(--ore-ease-out);
 }
-[data-ore-motion='smooth'] .ore-brick--interactive:hover:not(:disabled):not(.ore-brick--ghost):not(.ore-segmented-item--active) {
-  transform: translateY(-1px);
-}
-[data-ore-motion='smooth'] .ore-brick--interactive:active:not(:disabled) {
-  transform: translateY(1px);
-  transition-duration: 75ms;
-}
-[data-ore-motion='smooth'] .ore-brick--hero:hover:not(:disabled)::after {
+[data-ore-motion='smooth'] .ore-brick--hero:hover:not(:disabled) .ore-brick__cap::after {
   animation: ore-hero-sheen 620ms var(--ore-ease-out) forwards;
 }
 
@@ -3142,11 +3137,7 @@
 [data-ore-motion='smooth'] .ore-slider__step-block {
   transition:
     background-color 180ms var(--ore-ease-out),
-    box-shadow 180ms var(--ore-ease-out),
-    transform 160ms var(--ore-ease-spring);
-}
-[data-ore-motion='smooth'] .ore-slider__native:hover + .ore-slider__track .ore-slider__thumb {
-  transform: translate(-50%, -50%) scale(1.06);
+    box-shadow 180ms var(--ore-ease-out);
 }
 
 /* Progress Bars: silky ease-out fill & block illumination */
@@ -3194,9 +3185,6 @@
     box-shadow 150ms var(--ore-ease-out),
     color 150ms var(--ore-ease-out),
     transform 160ms var(--ore-ease-out);
-}
-[data-ore-motion='smooth'] .ore-slot-frame--interactive:hover {
-  transform: scale(1.03);
 }
 [data-ore-motion='smooth'] .ore-tabs__panel > * {
   animation: ore-smooth-panel-in 210ms var(--ore-ease-out);
