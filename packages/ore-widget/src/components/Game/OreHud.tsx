@@ -6,21 +6,55 @@ import { OreBadge } from '../Feedback/OreFeedback';
 import { OreIconButton } from '../Button/OreButton';
 
 /* ==========================================================================
-   OreProgressBar (Segmented XP / Health / Boss / Accent Meter)
+   OreProgressBar
+   - 'xp' & 'boss': Exact 3-band center-luminous in-game Minecraft HUD bars
+     (decoded directly from experiencebarempty.png / experiencebarfull.png & Boss Bar)
+   - 'primary' | 'accent' | 'health' | 'gold' | 'realms': Authentic Bedrock OreUI
+     chunky 16px progress bars with full 4-sided 2px bright inner rim
+     (decoded directly from Ore UI - "Progress Bar Default/Negative Fill".png)
    ========================================================================== */
-export type OreProgressTone = 'xp' | 'health' | 'accent' | 'boss';
+export type OreProgressTone = 'primary' | 'xp' | 'health' | 'accent' | 'boss' | 'gold' | 'realms';
 
-const PROGRESS_PALETTE: Record<OreProgressTone, { fill: string; hi: string; sh: string; track: string }> = {
-  xp: { fill: '#7CE832', hi: '#BAFF85', sh: '#449113', track: '#1B2217' },
-  health: { fill: '#D92B2B', hi: '#FF7D7D', sh: '#8A1414', track: '#241414' },
-  accent: { fill: 'var(--ore-b-accent-face)', hi: 'var(--ore-b-accent-rim)', sh: 'var(--ore-b-accent-lip-mid)', track: 'var(--ore-bg-inset)' },
-  boss: { fill: '#C724D9', hi: '#F599FF', sh: '#781085', track: '#221026' },
+const OREUI_PROGRESS_PALETTE: Record<
+  Exclude<OreProgressTone, 'xp' | 'boss'>,
+  { fill: string; rim: string; sh: string; border?: string; bg?: string }
+> = {
+  primary: {
+    fill: 'var(--ore-b-primary-face)',
+    rim: 'var(--ore-b-primary-rim)',
+    sh: 'var(--ore-b-primary-lip-mid)',
+  },
+  accent: {
+    fill: '#067BFF',
+    rim: '#48B7FF',
+    sh: '#0455B8',
+    border: '#1F364C',
+    bg: '#1F364C',
+  },
+  health: {
+    fill: '#CC2A2D',
+    rim: '#FB7876',
+    sh: '#8A181A',
+    border: '#5A0E0E',
+    bg: '#3B0D0E',
+  },
+  gold: {
+    fill: 'var(--ore-b-gold-face)',
+    rim: 'var(--ore-b-gold-rim)',
+    sh: 'var(--ore-b-gold-lip-mid)',
+  },
+  realms: {
+    fill: 'var(--ore-b-realms-face)',
+    rim: 'var(--ore-b-realms-rim)',
+    sh: 'var(--ore-b-realms-lip-mid)',
+  },
 };
 
 export interface OreProgressBarProps {
   value: number;
   max?: number;
   tone?: OreProgressTone;
+  /** Number of discrete blocks (for OreUI bars) or pixel nub notches (for XP / Boss bars). 0 = smooth */
   segments?: number;
   label?: string;
   rightText?: string;
@@ -32,7 +66,7 @@ export interface OreProgressBarProps {
 export function OreProgressBar({
   value,
   max = 100,
-  tone = 'xp',
+  tone = 'primary',
   segments,
   label,
   rightText,
@@ -40,88 +74,124 @@ export function OreProgressBar({
   height,
 }: OreProgressBarProps) {
   const pct = max <= 0 ? 0 : Math.min(100, Math.max(0, (value / max) * 100));
-  const p = PROGRESS_PALETTE[tone];
+  const isXp = tone === 'xp';
   const isBoss = tone === 'boss';
-  const resolvedSegments = segments ?? (tone === 'xp' ? 18 : isBoss ? 10 : 10);
-  const resolvedHeight = height ?? (tone === 'xp' ? 10 : isBoss ? 10 : 12);
+  const isGameHudBar = isXp || isBoss;
+
+  const resolvedSegments = segments ?? (isXp ? 18 : isBoss ? 12 : 0);
+  const resolvedHeight = height ?? (isGameHudBar ? 10 : 16);
   const isCentered = centeredLabel ?? isBoss;
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 5, width: '100%' }}>
-      {(label || rightText) && (
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: isCentered ? 'center' : 'space-between',
-            alignItems: 'center',
-            gap: 8,
-            fontSize: 12.5,
-          }}
-        >
-          <span
-            style={{
-              fontWeight: 700,
-              letterSpacing: isBoss ? '0.03em' : undefined,
-              textShadow: isBoss ? '0 1px 0 rgba(0, 0, 0, 0.55)' : undefined,
-            }}
-          >
-            {label}
-          </span>
-          {!isCentered && rightText && (
-            <span style={{ color: 'var(--ore-muted)', fontWeight: 600 }}>{rightText}</span>
-          )}
-        </div>
+  const header = (label || rightText) && (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: isCentered ? 'center' : 'space-between',
+        alignItems: 'center',
+        gap: 8,
+        fontSize: 12.5,
+      }}
+    >
+      <span
+        style={{
+          fontWeight: 700,
+          letterSpacing: isBoss ? '0.03em' : undefined,
+          textShadow: isBoss ? '0 2px 0 rgba(0, 0, 0, 0.7)' : undefined,
+        }}
+      >
+        {label}
+      </span>
+      {!isCentered && rightText && (
+        <span style={{ color: 'var(--ore-muted)', fontWeight: 600 }}>{rightText}</span>
       )}
-      <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-        {isBoss && (
-          <span
-            aria-hidden="true"
-            style={{
-              width: 6,
-              height: resolvedHeight + 4,
-              background: '#52155C',
-              border: '2px solid var(--ore-ctrl-border)',
-              marginRight: -2,
-              zIndex: 2,
-              flexShrink: 0,
-            }}
-          />
-        )}
+    </div>
+  );
+
+  // Authentic Minecraft 3-band center-luminous pixel bars (XP Bar & Boss Bar)
+  if (isGameHudBar) {
+    const borderColor = isXp ? '#0E1110' : '#1A0820';
+    const emptyBg = isXp
+      ? 'linear-gradient(to bottom, #26302B 0 2px, #121E1A 2px calc(100% - 2px), #26302B calc(100% - 2px) 100%)'
+      : 'linear-gradient(to bottom, #36143D 0 2px, #1E0A24 2px calc(100% - 2px), #36143D calc(100% - 2px) 100%)';
+    const fillBg = isXp
+      ? 'linear-gradient(to bottom, #74A74A 0 2px, #AEEE7A 2px calc(100% - 2px), #699843 calc(100% - 2px) 100%)'
+      : 'linear-gradient(to bottom, #B825BF 0 2px, #F25CF7 2px calc(100% - 2px), #8A1591 calc(100% - 2px) 100%)';
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5, width: '100%' }}>
+        {header}
         <div
           role="progressbar"
           aria-valuenow={value}
           aria-valuemin={0}
           aria-valuemax={max}
           className="ore-progress__bar"
-          style={{ height: resolvedHeight, background: p.track, flex: 1 }}
+          style={{
+            height: resolvedHeight,
+            background: emptyBg,
+            borderColor: borderColor,
+            boxShadow: 'none',
+          }}
         >
-          <div
-            className="ore-progress__fill"
-            style={{
-              width: `${pct}%`,
-              background: p.fill,
-              boxShadow: `inset 0 2px 0 ${p.hi}, inset 0 -2px 0 ${p.sh}`,
-            }}
-          />
+          <div className="ore-progress__fill" style={{ width: `${pct}%`, background: fillBg }} />
           {resolvedSegments > 1 && (
-            <div className="ore-progress__segments" aria-hidden="true">
+            <div className="ore-progress__nubs" aria-hidden="true">
               {Array.from({ length: resolvedSegments }, (_, i) => (
-                <span key={i} className="ore-progress__segment" />
+                <span
+                  key={i}
+                  className="ore-progress__nub"
+                  style={{ borderRightColor: isXp ? 'rgba(14, 17, 16, 0.62)' : 'rgba(26, 8, 32, 0.72)' }}
+                />
               ))}
             </div>
           )}
         </div>
-        {isBoss && (
-          <span
-            aria-hidden="true"
+      </div>
+    );
+  }
+
+  // Authentic Bedrock OreUI Progress Bar (decoded from Ore UI - "Progress Bar".png: chunky 4-sided bright inner rim)
+  const pal = OREUI_PROGRESS_PALETTE[tone];
+  const filledBlocks = resolvedSegments > 1 ? Math.round((pct / 100) * resolvedSegments) : 0;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%' }}>
+      {header}
+      <div
+        role="progressbar"
+        aria-valuenow={value}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        className="ore-progress__bar"
+        style={
+          {
+            height: resolvedHeight,
+            borderColor: pal.border ?? 'var(--ore-ctrl-border)',
+            background: pal.bg ?? 'var(--ore-tr-off-bg)',
+            '--_prog-fill': pal.fill,
+            '--_prog-rim': pal.rim,
+            '--_prog-sh': pal.sh,
+          } as React.CSSProperties
+        }
+      >
+        {resolvedSegments > 1 ? (
+          <div className="ore-progress__blocks" aria-hidden="true">
+            {Array.from({ length: resolvedSegments }, (_, i) => (
+              <span
+                key={i}
+                className="ore-progress__block"
+                data-filled={i < filledBlocks ? 'true' : undefined}
+                style={{ background: i < filledBlocks ? pal.fill : (pal.bg ?? undefined) }}
+              />
+            ))}
+          </div>
+        ) : (
+          <div
+            className="ore-progress__fill ore-progress__fill--oreui"
             style={{
-              width: 6,
-              height: resolvedHeight + 4,
-              background: '#52155C',
-              border: '2px solid var(--ore-ctrl-border)',
-              marginLeft: -2,
-              zIndex: 2,
-              flexShrink: 0,
+              width: `${pct}%`,
+              background: pal.fill,
+              borderRightWidth: pct <= 0 || pct >= 100 ? 0 : 2,
             }}
           />
         )}

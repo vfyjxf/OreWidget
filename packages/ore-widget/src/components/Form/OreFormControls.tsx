@@ -298,7 +298,7 @@ export type OreSliderSize = 'sm' | 'md' | 'lg';
 export type OreSliderTone = 'primary' | 'accent' | 'realms' | 'gold' | 'danger';
 export type OreSliderVariant = 'default' | 'blocks';
 
-const SLIDER_THUMB_W: Record<OreSliderSize, number> = { sm: 16, md: 20, lg: 26 };
+const SLIDER_THUMB_W: Record<OreSliderSize, number> = { sm: 22, md: 28, lg: 34 };
 
 const BLOCK_TONE_VARS: Record<OreSliderTone, { fill: string; rim: string }> = {
   primary: { fill: 'var(--ore-b-primary-face)', rim: 'var(--ore-b-primary-rim)' },
@@ -431,7 +431,13 @@ export function OreSlider({
                 ))}
               </div>
             ) : (
-              <div className="ore-slider__fill" style={{ width: `${pct}%` }} />
+              <div
+                className="ore-slider__fill"
+                style={{
+                  width: pct <= 0 ? '0px' : `calc(${halfThumb}px + (100% - ${thumbW}px) * ${pct / 100})`,
+                  borderRightWidth: pct <= 0 || pct >= 100 ? 0 : 2,
+                }}
+              />
             )}
 
             {variant === 'default' && showTicks && stepCount > 1 && stepCount <= 16 && (
@@ -442,7 +448,7 @@ export function OreSlider({
               </div>
             )}
             <OreThumb
-              ridges={size === 'lg' ? 2 : 1}
+              ridges={size === 'sm' ? 1 : 2}
               className="ore-slider__thumb"
               style={{ left: `calc(${halfThumb}px + (100% - ${thumbW}px) * ${pct / 100})` }}
             />
@@ -541,15 +547,19 @@ export function OreRangeSlider({
         <div className="ore-slider__track">
           <div
             className="ore-slider__fill"
-            style={{ left: `${pLow}%`, width: `${Math.max(0, pHigh - pLow)}%` }}
+            style={{
+              left: `calc(${half}px + (100% - ${thumbW}px) * ${pLow / 100})`,
+              width: `calc((100% - ${thumbW}px) * ${Math.max(0, pHigh - pLow) / 100})`,
+              borderRightWidth: 0,
+            }}
           />
           <OreThumb
-            ridges={size === 'lg' ? 2 : 1}
+            ridges={size === 'sm' ? 1 : 2}
             className="ore-slider__thumb"
             style={{ left: `calc(${half}px + (100% - ${thumbW}px) * ${pLow / 100})` }}
           />
           <OreThumb
-            ridges={size === 'lg' ? 2 : 1}
+            ridges={size === 'sm' ? 1 : 2}
             className="ore-slider__thumb"
             style={{ left: `calc(${half}px + (100% - ${thumbW}px) * ${pHigh / 100})` }}
           />

@@ -197,17 +197,18 @@ export function FeedbackAndNavTab() {
                 </OreStack>
               </div>
 
-              <OreDivider label="OreProgressBar — xp · health · accent · boss" />
+              <OreDivider label="OreProgressBar — Official OreUI Bars + In-Game XP & Boss Bars" />
 
-              <OreStack gap={10}>
-                <OreProgressBar label="XP Level 30 (18 Segments)" rightText={`${liveProgress}%`} value={liveProgress} tone="xp" />
-                <OreProgressBar label="Player Health (10 Segments)" rightText={`${Math.round(liveProgress / 5)}/20 HP`} value={liveProgress} tone="health" />
-                <OreProgressBar label="Resource Pack Download (Smooth)" rightText={`${liveProgress}%`} value={liveProgress} tone="accent" segments={0} height={12} />
-                <OreProgressBar label="Wither Boss" value={liveProgress} tone="boss" segments={12} />
+              <OreStack gap={12}>
+                <OreProgressBar label="OreUI Download (Official 4-Sided Rim)" rightText={`${liveProgress}%`} value={liveProgress} tone="accent" />
+                <OreProgressBar label="OreUI Storage Health (10 Discrete Blocks)" rightText={`${Math.round(liveProgress / 10)}/10 Blocks`} value={liveProgress} tone="health" segments={10} />
+                <OreProgressBar label="OreUI World Sync (Emerald)" rightText={`${liveProgress}%`} value={liveProgress} tone="primary" />
+                <OreProgressBar label="In-Game XP Bar (3-Band Lime · 18 Nubs)" rightText={`${liveProgress}%`} value={liveProgress} tone="xp" />
+                <OreProgressBar label="Wither" value={liveProgress} tone="boss" segments={12} />
                 <OreSlider
-                  size="sm"
+                  size="md"
                   tone="primary"
-                  label="Adjust All Progress Bars"
+                  label="Adjust All Progress Bars (Chunky OreUI Slider)"
                   min={0}
                   max={100}
                   step={4}
