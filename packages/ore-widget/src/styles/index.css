@@ -772,18 +772,16 @@
   background: var(--ore-tr-off-bg-hi);
 }
 
-/* H2: Stepped Silhouette White Contour on Switch */
-[data-ore-hover='contour'] .ore-switch:hover:not(:disabled) .ore-switch__badge,
-[data-ore-hover='contour'] .ore-switch:hover:not(:disabled) .ore-switch__track,
-[data-ore-hover='contour'] .ore-switch:hover:not(:disabled) .ore-switch__thumb,
-.ore-switch[data-force-hover='contour'] .ore-switch__badge,
-.ore-switch[data-force-hover='contour'] .ore-switch__track,
-.ore-switch[data-force-hover='contour'] .ore-switch__thumb {
+/* H2: Single Continuous Stepped Silhouette White Contour on Compound Switch */
+[data-ore-hover='contour'] .ore-switch:hover:not(:disabled),
+.ore-switch[data-ore-hover='contour']:hover:not(:disabled),
+.ore-switch[data-force-hover='contour'] {
   filter:
     drop-shadow(2px 0 0 var(--ore-contour-white))
     drop-shadow(-2px 0 0 var(--ore-contour-white))
     drop-shadow(0 2px 0 var(--ore-contour-white))
     drop-shadow(0 -2px 0 var(--ore-contour-white));
+  z-index: 3;
 }
 
 /* H3: Focused Thumb Lift */
@@ -813,8 +811,7 @@
   box-shadow: inset 0 0 0 2px var(--ore-b-neutral-sem-rim);
 }
 
-.ore-switch:focus-visible .ore-switch__track,
-.ore-switch:focus-visible .ore-switch__thumb {
+.ore-switch:focus-visible {
   filter:
     drop-shadow(2px 0 0 var(--ore-contour-white))
     drop-shadow(-2px 0 0 var(--ore-contour-white))
@@ -1079,7 +1076,7 @@
 .ore-tabs--vertical .ore-tabs__list {
   display: flex;
   flex-direction: column;
-  width: 210px;
+  width: 168px;
   flex-shrink: 0;
   padding: 6px;
   gap: 4px;
@@ -1232,7 +1229,7 @@
 /* Advancement Toast */
 .ore-toast-viewport {
   position: fixed;
-  top: 16px;
+  top: 68px;
   right: 16px;
   z-index: 1200;
   display: flex;

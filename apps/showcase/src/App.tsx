@@ -429,7 +429,7 @@ function ShowcaseContent() {
 
                     <OreDivider strong label="L1 OreBrick Anatomy & Composable Primitives" />
 
-                    <OreGrid columns={2} gap={14}>
+                    <OreGrid columns="auto-fill" minColumnWidth={360} gap={14} style={{ alignItems: 'start' }}>
                       <OreWindow title="OreBrick Tones & Lip Depths" variant="elevated" bodyPadding="md">
                         <OreStack gap={12}>
                           <OreStack direction="row" gap={8} wrap>
@@ -495,7 +495,7 @@ function ShowcaseContent() {
               icon: <OreIcon name="gear" size={14} />,
               content: (
                 <OreSurface variant="panel" padding="lg" style={{ borderTop: 'none' }}>
-                  <OreGrid columns={2} gap={16}>
+                  <OreGrid columns="auto-fill" minColumnWidth={380} gap={16} style={{ alignItems: 'start' }}>
                     <OreWindow title="Inputs, Select & Sliders" variant="elevated">
                       <OreStack gap={14}>
                         <OreInput
@@ -604,7 +604,7 @@ function ShowcaseContent() {
               content: (
                 <OreSurface variant="panel" padding="lg" style={{ borderTop: 'none' }}>
                   <OreStack gap={20}>
-                    <OreGrid columns={2} gap={16} style={{ gridTemplateColumns: 'minmax(0, 1.35fr) minmax(260px, 1fr)' }}>
+                    <OreGrid columns="auto-fill" minColumnWidth={450} gap={16} style={{ alignItems: 'start' }}>
                       <OreWindow
                         title="Survival Inventory"
                         subtitle="左键拾取/交换/合并堆叠 · 右键拆分 · Shift+左键快捷转移"
@@ -704,7 +704,7 @@ function ShowcaseContent() {
               icon: <OreIcon name="globe" size={14} />,
               content: (
                 <OreSurface variant="panel" padding="lg" style={{ borderTop: 'none' }}>
-                  <OreGrid columns={2} gap={18}>
+                  <OreGrid columns="auto-fill" minColumnWidth={460} gap={18} style={{ alignItems: 'start' }}>
                     {/* Play Screen World List */}
                     <OreWindow
                       title="Play · Worlds"

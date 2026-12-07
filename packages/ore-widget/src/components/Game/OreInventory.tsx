@@ -198,11 +198,14 @@ export function OreHotbar({
       {showItemName && (
         <div
           style={{
-            minHeight: 18,
-            fontSize: 13,
-            fontWeight: 600,
+            minHeight: 22,
+            padding: activeItem ? '2px 10px' : '2px 0',
+            fontSize: 12.5,
+            fontWeight: 700,
             color: activeItem ? RARITY_COLOR[activeItem.rarity ?? 'common'] : 'var(--ore-muted)',
-            textShadow: '0 1px 0 rgba(0, 0, 0, 0.55)',
+            background: activeItem ? 'rgba(16, 17, 20, 0.78)' : 'transparent',
+            border: activeItem ? '2px solid var(--ore-ctrl-border)' : '2px solid transparent',
+            textShadow: '0 1px 0 rgba(0, 0, 0, 0.7)',
           }}
         >
           {activeItem?.name ?? ''}

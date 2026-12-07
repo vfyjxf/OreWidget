@@ -329,6 +329,8 @@ export function OreSlider({
               background: 'var(--ore-bg-inset)',
               border: '2px solid var(--ore-outer-frame)',
               color: 'var(--ore-led-on)',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
             }}
           >
             {formatValue(val)}
