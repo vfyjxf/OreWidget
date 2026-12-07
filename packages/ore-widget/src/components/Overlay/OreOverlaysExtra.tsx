@@ -54,7 +54,7 @@ export function OreDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="ore-drawer" style={{ width }}>
+      <div className={`ore-drawer ore-drawer--${side}`} style={{ width }}>
         <div
           className="ore-surface--header"
           style={{

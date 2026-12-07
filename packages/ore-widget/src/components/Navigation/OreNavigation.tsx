@@ -67,7 +67,7 @@ export function OreTabs({
           );
         })}
       </div>
-      <div role="tabpanel" className="ore-tabs__panel">
+      <div key={activeItem?.id} role="tabpanel" className="ore-tabs__panel">
         {activeItem?.content}
       </div>
     </div>
@@ -147,28 +147,14 @@ export function OreAccordion({ title, subtitle, icon, defaultOpen = false, child
   const sound = useOreSound();
 
   return (
-    <OreSurface variant="panel">
+    <OreSurface variant="panel" className="ore-accordion" data-open={open ? 'true' : undefined}>
       <button
         type="button"
         aria-expanded={open}
+        className="ore-accordion__trigger"
         onClick={() => {
           sound.play('tab');
           setOpen((v) => !v);
-        }}
-        style={{
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          padding: '10px 14px',
-          background: 'var(--ore-bg-header)',
-          border: 'none',
-          borderBottom: open ? '2px solid var(--ore-panel-bot-sh)' : 'none',
-          color: 'var(--ore-ink)',
-          fontFamily: 'inherit',
-          textAlign: 'left',
-          cursor: 'pointer',
         }}
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -180,9 +166,13 @@ export function OreAccordion({ title, subtitle, icon, defaultOpen = false, child
             )}
           </span>
         </span>
-        <OreIcon name={open ? 'chevron-up' : 'chevron-down'} size={14} />
+        <span className="ore-accordion__chevron" aria-hidden="true">
+          <OreIcon name="chevron-down" size={14} />
+        </span>
       </button>
-      {open && <div style={{ padding: 14 }}>{children}</div>}
+      <div className="ore-accordion__collapse" aria-hidden={!open}>
+        <div className="ore-accordion__body">{children}</div>
+      </div>
     </OreSurface>
   );
 }

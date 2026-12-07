@@ -55,7 +55,7 @@ export function OreThemeProvider({
   defaultFontMode = 'ui',
   defaultScale = 'normal',
   motion: controlledMotion,
-  defaultMotion = 'pixel',
+  defaultMotion = 'smooth',
   applyToRoot = true,
   onThemeChange,
   onHoverStyleChange,
@@ -171,7 +171,7 @@ export function useOreTheme(): OreThemeContextValue {
       setFontMode: () => {},
       scale: 'normal',
       setScale: () => {},
-      motion: 'pixel',
+      motion: 'smooth',
       setMotion: () => {},
     };
   }

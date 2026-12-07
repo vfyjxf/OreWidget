@@ -152,7 +152,7 @@ export function OreSegmentedControl<T extends string = string>({
   const sound = useOreSound();
 
   return (
-    <OreJoined fullWidth={fullWidth} role="radiogroup" aria-label={ariaLabel} style={{ alignItems: 'flex-end' }}>
+    <OreJoined fullWidth={fullWidth} role="radiogroup" aria-label={ariaLabel} style={{ alignItems: 'stretch' }}>
       {options.map((opt) => {
         const isActive = opt.value === value;
         return (
@@ -163,11 +163,12 @@ export function OreSegmentedControl<T extends string = string>({
             aria-checked={isActive}
             tone={isActive ? activeTone : 'neutral'}
             size={size}
-            lip={isActive ? 'none' : 'sm'}
+            lip="sm"
             interactive
+            pressed={isActive}
             disabled={opt.disabled}
             fullWidth={fullWidth}
-            className={isActive ? 'ore-segmented-item--active' : undefined}
+            className={isActive ? 'ore-segmented-item--active' : 'ore-segmented-item'}
             style={{ flex: fullWidth ? 1 : undefined, zIndex: isActive ? 2 : undefined }}
             onClick={() => {
               if (opt.disabled || isActive) return;
@@ -316,6 +317,7 @@ export function OreTileButton({
       selected={selected}
       led={led || selected}
       disabled={disabled}
+      className="ore-tile-btn"
       onClick={() => {
         if (disabled) return;
         sound.play('click');
@@ -327,7 +329,7 @@ export function OreTileButton({
         justifyContent: 'center',
         padding: '14px 12px',
         gap: 6,
-        minHeight: 94,
+        minHeight: 96,
         whiteSpace: 'normal',
         textAlign: 'center',
       }}
@@ -335,7 +337,7 @@ export function OreTileButton({
       {badge && (
         <span style={{ position: 'absolute', top: 6, right: 6 }}>{badge}</span>
       )}
-      {icon}
+      <span className="ore-tile-btn__icon">{icon}</span>
       <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.2 }}>{title}</span>
       {subtitle && (
         <span style={{ fontSize: 11, opacity: 0.78, fontWeight: 400, lineHeight: 1.25 }}>{subtitle}</span>
