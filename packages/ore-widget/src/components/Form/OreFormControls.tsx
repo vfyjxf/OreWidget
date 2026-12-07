@@ -353,7 +353,7 @@ export function OreSlider({
             onChange?.(next);
           }}
         />
-        <OreTrack className="ore-slider__track">
+        <div className="ore-slider__track">
           <div className="ore-slider__fill" style={{ width: `${pct}%` }} />
           {showTicks && stepCount > 1 && stepCount <= 16 && (
             <div className="ore-slider__ticks" aria-hidden="true">
@@ -362,8 +362,12 @@ export function OreSlider({
               ))}
             </div>
           )}
-          <OreThumb ridges={1} className="ore-slider__thumb" style={{ left: `${pct}%` }} />
-        </OreTrack>
+          <OreThumb
+            ridges={1}
+            className="ore-slider__thumb"
+            style={{ left: `calc(10px + (100% - 20px) * ${pct / 100})` }}
+          />
+        </div>
       </div>
     </div>
   );

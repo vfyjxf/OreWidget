@@ -84,7 +84,27 @@ export interface OreThemeTokens {
   thumbLipDeep: string;
   thumbFaceHover: string;
   thumbRimHover: string;
+  thumbLipMidHover: string;
+  thumbLipDeepHover: string;
+  // H3 Focused Thumb harmonious lifted palette
   thumbFocusFace: string;
+  thumbFocusRim: string;
+  thumbFocusGripShadow: string;
+  thumbFocusGripHighlight: string;
+  thumbFocusLipMid: string;
+  thumbFocusLipDeep: string;
+  // H4 Semantic ON harmonious tinted palette
+  semOnBorder: string;
+  semOnBadgeRim: string;
+  semOnBadgeFace: string;
+  semOnBadgeLipMid: string;
+  semOnBadgeLipDeep: string;
+  semOnThumbRim: string;
+  semOnThumbFace: string;
+  semOnThumbGripShadow: string;
+  semOnThumbGripHighlight: string;
+  semOnThumbLipMid: string;
+  semOnThumbLipDeep: string;
 
   // Hover & Highlight Accents
   contourWhite: string;

@@ -109,7 +109,7 @@ const INITIAL_INVENTORY: (OreInventoryItem | null)[] = [
   },
   { id: 'i16', sprite: 'potion-healing', name: 'Potion of Healing II', rarity: 'rare', count: 1, maxStack: 1, stats: ['Restores 4 Hearts'] },
   { id: 'i17', sprite: 'compass', name: 'Compass', count: 1, maxStack: 1, lore: ['Points to World Spawn'] },
-  null,
+  null, null, null, null, null, null, null, null, null, null,
   // Hotbar (9 slots)
   {
     id: 'h1',
@@ -330,10 +330,10 @@ function ShowcaseContent() {
           items={[
             {
               id: 'base',
-              label: 'Base Primitives & Hover Spec',
+              label: 'Base & Hover',
               icon: <OreIcon name="layers" size={14} />,
               content: (
-                <OreSurface variant="panel" padding="lg" style={{ borderTop: 'none' }}>
+                <OreSurface variant="panel" padding="lg">
                   <OreStack gap={20}>
                     {/* Real Toolbar Composition */}
                     <div>
@@ -381,50 +381,69 @@ function ShowcaseContent() {
 
                     <OreDivider strong label="H1–H4 Hover Highlight Matrix (Reference SVG Spec)" />
 
-                    {/* H1–H4 Comparison Matrix */}
+                    {/* H1–H4 Comparison Matrix (Normal -> Hovered side-by-side matching reference SVG) */}
                     <OreSurface variant="well" padding="md">
-                      <OreStack gap={12}>
-                        {HOVER_MODES.map((m, idx) => (
+                      <div style={{ overflowX: 'auto', overflowY: 'hidden', padding: '4px 2px' }}>
+                        <OreStack gap={14} style={{ minWidth: 760 }}>
                           <div
-                            key={m.id}
                             style={{
                               display: 'grid',
-                              gridTemplateColumns: 'minmax(180px, 1.4fr) repeat(3, auto)',
+                              gridTemplateColumns: 'minmax(180px, 1.3fr) 110px 110px 110px 110px 160px',
                               alignItems: 'center',
-                              gap: 16,
-                              paddingBottom: idx < HOVER_MODES.length - 1 ? 12 : 0,
-                              borderBottom: idx < HOVER_MODES.length - 1 ? '1px solid var(--ore-rule)' : 'none',
+                              gap: 12,
+                              fontSize: 11.5,
+                              color: 'var(--ore-muted)',
+                              paddingBottom: 6,
+                              borderBottom: '1px solid var(--ore-rule)',
                             }}
                           >
-                            <div>
-                              <div style={{ fontSize: 13, fontWeight: 700 }}>{m.label}</div>
-                              <div style={{ fontSize: 11.5, color: 'var(--ore-muted)' }}>{m.desc}</div>
-                            </div>
-                            <OreSwitch
-                              checked
-                              onChange={() => {}}
-                              forceHover={m.id}
-                              aria-label={`${m.label} ON`}
-                              badge={<OreIcon name="chest" size={20} />}
-                            />
-                            <OreSwitch
-                              checked={false}
-                              onChange={() => {}}
-                              forceHover={m.id}
-                              aria-label={`${m.label} OFF`}
-                              badge={<OreIcon name="chest-dim" size={20} />}
-                            />
-                            <OreStack direction="row" gap={8}>
-                              <OreButton tone="neutral" forceHover={m.id}>
-                                Neutral
-                              </OreButton>
-                              <OreButton tone="primary" forceHover={m.id}>
-                                Primary
-                              </OreButton>
-                            </OreStack>
+                            <span>Hover 策略</span>
+                            <span style={{ textAlign: 'center' }}>ON · 常态</span>
+                            <span style={{ textAlign: 'center' }}>ON · 悬停</span>
+                            <span style={{ textAlign: 'center' }}>OFF · 常态</span>
+                            <span style={{ textAlign: 'center' }}>OFF · 悬停</span>
+                            <span style={{ textAlign: 'center' }}>按钮悬停</span>
                           </div>
-                        ))}
-                      </OreStack>
+                          {HOVER_MODES.map((m, idx) => (
+                            <div
+                              key={m.id}
+                              style={{
+                                display: 'grid',
+                                gridTemplateColumns: 'minmax(180px, 1.3fr) 110px 110px 110px 110px 160px',
+                                alignItems: 'center',
+                                gap: 12,
+                                paddingBottom: idx < HOVER_MODES.length - 1 ? 14 : 2,
+                                borderBottom: idx < HOVER_MODES.length - 1 ? '1px solid var(--ore-rule)' : 'none',
+                              }}
+                            >
+                              <div>
+                                <div style={{ fontSize: 12.5, fontWeight: 700 }}>{m.label}</div>
+                                <div style={{ fontSize: 11, color: 'var(--ore-muted)' }}>{m.desc}</div>
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                                <OreSwitch checked onChange={() => {}} aria-label={`${m.label} ON Normal`} badge={<OreIcon name="chest" size={20} />} />
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                                <OreSwitch checked onChange={() => {}} forceHover={m.id} aria-label={`${m.label} ON Hover`} badge={<OreIcon name="chest" size={20} />} />
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                                <OreSwitch checked={false} onChange={() => {}} aria-label={`${m.label} OFF Normal`} badge={<OreIcon name="chest-dim" size={20} />} />
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                                <OreSwitch checked={false} onChange={() => {}} forceHover={m.id} aria-label={`${m.label} OFF Hover`} badge={<OreIcon name="chest-dim" size={20} />} />
+                              </div>
+                              <OreStack direction="row" gap={6} justify="center">
+                                <OreButton size="sm" tone="neutral" forceHover={m.id}>
+                                  Neutral
+                                </OreButton>
+                                <OreButton size="sm" tone="primary" forceHover={m.id}>
+                                  Primary
+                                </OreButton>
+                              </OreStack>
+                            </div>
+                          ))}
+                        </OreStack>
+                      </div>
                     </OreSurface>
 
                     <OreDivider strong label="L1 OreBrick Anatomy & Composable Primitives" />
@@ -491,10 +510,10 @@ function ShowcaseContent() {
             },
             {
               id: 'controls',
-              label: 'Form & Feedback Controls',
+              label: 'Controls & Forms',
               icon: <OreIcon name="gear" size={14} />,
               content: (
-                <OreSurface variant="panel" padding="lg" style={{ borderTop: 'none' }}>
+                <OreSurface variant="panel" padding="lg">
                   <OreGrid columns="auto-fill" minColumnWidth={380} gap={16} style={{ alignItems: 'start' }}>
                     <OreWindow title="Inputs, Select & Sliders" variant="elevated">
                       <OreStack gap={14}>
@@ -599,10 +618,10 @@ function ShowcaseContent() {
             },
             {
               id: 'inventory',
-              label: 'Inventory, Crafting & HUD',
+              label: 'Inventory & HUD',
               icon: <OreIcon name="chest" size={16} />,
               content: (
-                <OreSurface variant="panel" padding="lg" style={{ borderTop: 'none' }}>
+                <OreSurface variant="panel" padding="lg">
                   <OreStack gap={20}>
                     <OreGrid columns="auto-fill" minColumnWidth={450} gap={16} style={{ alignItems: 'start' }}>
                       <OreWindow
@@ -617,7 +636,7 @@ function ShowcaseContent() {
                             onChange={setInvItems}
                             columns={9}
                             hotbarSlots={9}
-                            slotSize={48}
+                            slotSize={44}
                             onHoverItem={setHoveredItem}
                           />
                         </div>
@@ -628,18 +647,20 @@ function ShowcaseContent() {
                           <OreStack gap={12}>
                             <OreSurface variant="well" padding="md">
                               <OreStack direction="row" align="center" justify="center" gap={14}>
-                                <OreGrid columns={2} cellSize={44} gap={4}>
+                                <div className="ore-slot-well" style={{ gridTemplateColumns: 'repeat(2, 42px)' }}>
                                   {[0, 1, 2, 3].map((k) => (
                                     <OreSlot
                                       key={k}
-                                      size={44}
+                                      size={42}
+                                      standalone={false}
                                       item={{ id: `p${k}`, sprite: 'oak-planks', name: 'Oak Planks' }}
                                     />
                                   ))}
-                                </OreGrid>
+                                </div>
                                 <OreIcon name="chevron-right" size={18} />
                                 <OreSlot
-                                  size={50}
+                                  size={48}
+                                  standalone
                                   selected
                                   item={{
                                     id: 'ct',
@@ -688,9 +709,10 @@ function ShowcaseContent() {
                     {/* Standalone Hotbar Demo */}
                     <OreSurface variant="well" padding="md" style={{ display: 'flex', justifyContent: 'center' }}>
                       <OreHotbar
-                        items={invItems.slice(18, 27)}
+                        items={invItems.slice(27, 36)}
                         selectedIndex={hotbarIdx}
                         onSelect={setHotbarIdx}
+                        slotSize={46}
                         enableNumberKeys
                       />
                     </OreSurface>
@@ -700,10 +722,10 @@ function ShowcaseContent() {
             },
             {
               id: 'screens',
-              label: 'Composed Bedrock Screens',
+              label: 'Bedrock Screens',
               icon: <OreIcon name="globe" size={14} />,
               content: (
-                <OreSurface variant="panel" padding="lg" style={{ borderTop: 'none' }}>
+                <OreSurface variant="panel" padding="lg">
                   <OreGrid columns="auto-fill" minColumnWidth={460} gap={18} style={{ alignItems: 'start' }}>
                     {/* Play Screen World List */}
                     <OreWindow
@@ -863,10 +885,10 @@ function ShowcaseContent() {
             },
             {
               id: 'assets',
-              label: 'Icons, Sprites & Backgrounds',
+              label: 'Icons & Assets',
               icon: <OreIcon name="sparkle" size={14} />,
               content: (
-                <OreSurface variant="panel" padding="lg" style={{ borderTop: 'none' }}>
+                <OreSurface variant="panel" padding="lg">
                   <OreStack gap={20}>
                     <OreWindow
                       title={`OreItemSprite (${ALL_SPRITES.length} Hand-Crafted Pixel Sprites)`}

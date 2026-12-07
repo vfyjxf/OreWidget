@@ -1,8 +1,10 @@
 import React, { forwardRef } from 'react';
 
 export interface OreSlotFrameProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Pixel slot width & height (defaults to 52px) */
+  /** Pixel slot width & height (defaults to 44px) */
   size?: number;
+  /** Adds an outer 2px border when rendered outside an .ore-slot-well grid */
+  standalone?: boolean;
   interactive?: boolean;
   selected?: boolean;
   picked?: boolean;
@@ -17,7 +19,8 @@ export interface OreSlotFrameProps extends React.ButtonHTMLAttributes<HTMLButton
  */
 export const OreSlotFrame = forwardRef<HTMLButtonElement, OreSlotFrameProps>(function OreSlotFrame(
   {
-    size = 52,
+    size = 44,
+    standalone = false,
     interactive = true,
     selected = false,
     picked = false,
@@ -34,7 +37,14 @@ export const OreSlotFrame = forwardRef<HTMLButtonElement, OreSlotFrameProps>(fun
     <button
       ref={ref}
       type={type}
-      className={`ore-slot-frame${interactive ? ' ore-slot-frame--interactive' : ''}${className ? ` ${className}` : ''}`}
+      className={[
+        'ore-slot-frame',
+        standalone ? 'ore-slot-frame--standalone' : '',
+        interactive ? 'ore-slot-frame--interactive' : '',
+        className ?? '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       data-selected={selected ? 'true' : undefined}
       data-picked={picked ? 'true' : undefined}
       style={{ '--ore-slot-size': `${size}px`, ...style } as React.CSSProperties}

@@ -71,6 +71,13 @@ export function OreSwitch({
       data-force-hover={forceHover}
       className={`ore-switch${renderedBadge ? ' ore-switch--has-badge' : ''}${className ? ` ${className}` : ''}`}
     >
+      {/* Razor-sharp stepped white silhouette backing layer for H2 / focus-visible */}
+      <span className="ore-switch__contour" aria-hidden="true">
+        {renderedBadge && <span className="ore-switch__contour-badge" />}
+        <span className="ore-switch__contour-track" />
+        <span className="ore-switch__contour-thumb" />
+      </span>
+
       {renderedBadge && (
         <OreBrick
           as="span"

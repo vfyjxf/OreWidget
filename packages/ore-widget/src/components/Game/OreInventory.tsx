@@ -24,6 +24,7 @@ export interface OreInventoryItem {
 export interface OreSlotProps {
   item?: OreInventoryItem | null;
   size?: number;
+  standalone?: boolean;
   selected?: boolean;
   picked?: boolean;
   hotkey?: string | number;
@@ -41,7 +42,8 @@ function durabilityColor(pct: number): string {
 
 export function OreSlot({
   item = null,
-  size = 52,
+  size = 44,
+  standalone = true,
   selected = false,
   picked = false,
   hotkey,
@@ -50,11 +52,12 @@ export function OreSlot({
   onContextMenu,
   onHoverItem,
 }: OreSlotProps) {
-  const spriteSize = Math.max(20, Math.round(size * 0.62));
+  const spriteSize = Math.max(20, Math.round(size * 0.64));
 
   const slotEl = (
     <OreSlotFrame
       size={size}
+      standalone={standalone}
       selected={selected}
       picked={picked}
       glint={Boolean(item?.enchanted)}
@@ -211,18 +214,22 @@ export function OreHotbar({
           {activeItem?.name ?? ''}
         </div>
       )}
-      <OreSurface variant="panel" padding="xs" style={{ display: 'inline-flex', gap: 2 }}>
+      <div
+        className="ore-slot-well"
+        style={{ gridTemplateColumns: `repeat(${items.length}, ${slotSize}px)` }}
+      >
         {items.map((item, i) => (
           <OreSlot
             key={i}
             item={item}
             size={slotSize}
+            standalone={false}
             hotkey={i + 1}
             selected={i === active}
             onClick={() => select(i)}
           />
         ))}
-      </OreSurface>
+      </div>
     </div>
   );
 }
@@ -339,40 +346,45 @@ export function OreInventory({
   return (
     <div style={{ display: 'inline-flex', flexDirection: 'column', gap: 10 }}>
       {mainSlots.length > 0 && (
-        <OreGrid columns={columns} cellSize={slotSize} gap={4}>
+        <div
+          className="ore-slot-well"
+          style={{ gridTemplateColumns: `repeat(${columns}, ${slotSize}px)` }}
+        >
           {mainSlots.map((item, i) => (
             <OreSlot
               key={i}
               item={item}
               size={slotSize}
+              standalone={false}
               picked={pickedIndex === i}
               onClick={(e) => handleLeftClick(i, e)}
               onContextMenu={(e) => handleRightClick(i, e)}
               onHoverItem={onHoverItem}
             />
           ))}
-        </OreGrid>
+        </div>
       )}
 
       {hotbar.length > 0 && (
-        <div style={{ paddingTop: 6, borderTop: '2px solid var(--ore-panel-bot-sh)' }}>
-          <OreGrid columns={columns} cellSize={slotSize} gap={4}>
-            {hotbar.map((item, offset) => {
-              const idx = mainCount + offset;
-              return (
-                <OreSlot
-                  key={idx}
-                  item={item}
-                  size={slotSize}
-                  hotkey={offset + 1}
-                  picked={pickedIndex === idx}
-                  onClick={(e) => handleLeftClick(idx, e)}
-                  onContextMenu={(e) => handleRightClick(idx, e)}
-                  onHoverItem={onHoverItem}
-                />
-              );
-            })}
-          </OreGrid>
+        <div
+          className="ore-slot-well"
+          style={{ gridTemplateColumns: `repeat(${columns}, ${slotSize}px)` }}
+        >
+          {hotbar.map((item, offset) => {
+            const idx = mainCount + offset;
+            return (
+              <OreSlot
+                key={idx}
+                item={item}
+                size={slotSize}
+                standalone={false}
+                picked={pickedIndex === idx}
+                onClick={(e) => handleLeftClick(idx, e)}
+                onContextMenu={(e) => handleRightClick(idx, e)}
+                onHoverItem={onHoverItem}
+              />
+            );
+          })}
         </div>
       )}
     </div>
