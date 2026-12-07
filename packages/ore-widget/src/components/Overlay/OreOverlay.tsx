@@ -1,7 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import toastFrameImg from '../../assets/ui/toast-frame.png';
-import { OreItemSprite } from '../../icons';
-import type { OreItemSpriteId } from '../../icons';
+import { OreIcon } from '../../icons';
 import { useOreSound } from '../../audio/OreSoundProvider';
 import { OreWindow } from '../Feedback/OreFeedback';
 
@@ -79,7 +78,10 @@ export interface OreToastOptions {
   title: string;
   /** Optional subtitle; if omitted, renders classic crisp 2-line Minecraft toast */
   description?: string;
-  item?: OreItemSpriteId;
+  /** Custom 32x32 icon/sprite node rendered on the left */
+  icon?: React.ReactNode;
+  /** Convenience image URL rendered crisp & pixelated at 32x32 */
+  iconSrc?: string;
   durationMs?: number;
 }
 
@@ -122,7 +124,21 @@ export function OreToastProvider({ children }: { children: React.ReactNode }) {
               className="ore-toast"
               style={{ borderImageSource: `url(${toastFrameImg})` }}
             >
-              <OreItemSprite item={t.item ?? 'diamond'} size={32} />
+              {t.icon ? (
+                t.icon
+              ) : t.iconSrc ? (
+                <img
+                  src={t.iconSrc}
+                  alt=""
+                  width={32}
+                  height={32}
+                  draggable={false}
+                  className="ore-pixel-crisp"
+                  style={{ width: 32, height: 32, objectFit: 'contain', flexShrink: 0 }}
+                />
+              ) : (
+                <OreIcon name="star-gold" size={28} />
+              )}
               <div style={{ minWidth: 0, flex: 1, lineHeight: 1.25 }}>
                 <div
                   style={{

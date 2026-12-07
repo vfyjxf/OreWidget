@@ -60,15 +60,13 @@ export type {
   OreTrackProps,
 } from './base';
 
-// Pixel Icons & Item Sprites (Official Mojang OreUI + Vanilla + Bespoke 20x20 Pixel Craft)
-export { ORE_BESPOKE_ICONS, ORE_ITEM_SPRITE_ASSETS, ORE_PIXEL_ICON_ASSETS, OreIcon, OreItemSprite } from './icons';
+// Pixel UI Icons (Official Mojang OreUI + Bedrock UI + HUD + Bespoke)
+export { ORE_BESPOKE_ICONS, ORE_PIXEL_ICON_ASSETS, OreIcon } from './icons';
 export type {
   OreBespokePixelIconName,
   OreGlyphIconName,
   OreIconName,
   OreIconProps,
-  OreItemSpriteId,
-  OreItemSpriteProps,
   OrePixelIconAssetName,
 } from './icons';
 
@@ -270,7 +268,6 @@ export type {
 } from './components/Overlay/OreOverlaysExtra';
 
 export {
-  DEFAULT_CRAFTING_RECIPES,
   OreChatBox,
   OreCraftingGrid,
   OreScoreboard,
@@ -280,6 +277,7 @@ export type {
   OreChatBoxProps,
   OreChatMessage,
   OreCraftingGridProps,
+  OreCraftingIngredient,
   OreCraftingRecipe,
   OreScoreboardEntry,
   OreScoreboardProps,

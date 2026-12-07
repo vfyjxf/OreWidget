@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { OreSurface } from '../../base';
-import { OreIcon, OreItemSprite } from '../../icons';
-import type { OreIconName, OreItemSpriteId } from '../../icons';
+import { OreIcon } from '../../icons';
+import type { OreIconName } from '../../icons';
 import { useOreSound } from '../../audio/OreSoundProvider';
 import { OreButton, OreIconButton } from '../Button/OreButton';
 import { OreBadge } from '../Feedback/OreFeedback';
@@ -331,12 +331,12 @@ export function OreAvatarGroup({ avatars, max = 4, size = 'sm' }: OreAvatarGroup
 export interface OreEmptyStateProps {
   title: string;
   description?: string;
-  icon?: OreIconName;
-  sprite?: OreItemSpriteId;
+  /** Built-in OreIcon name OR any custom ReactNode (e.g. sprite/image) */
+  icon?: OreIconName | React.ReactNode;
   action?: React.ReactNode;
 }
 
-export function OreEmptyState({ title, description, icon, sprite, action }: OreEmptyStateProps) {
+export function OreEmptyState({ title, description, icon, action }: OreEmptyStateProps) {
   return (
     <OreSurface
       variant="well"
@@ -350,10 +350,10 @@ export function OreEmptyState({ title, description, icon, sprite, action }: OreE
         padding: '28px 20px',
       }}
     >
-      {sprite ? (
-        <OreItemSprite item={sprite} size={40} />
+      {typeof icon === 'string' ? (
+        <OreIcon name={icon as OreIconName} size={36} />
       ) : icon ? (
-        <OreIcon name={icon} size={36} />
+        icon
       ) : (
         <OreIcon name="chest-dim" size={36} />
       )}

@@ -44,13 +44,13 @@ import spriteTnt from '../assets/items/tnt.png';
 import spriteTorch from '../assets/items/torch.png';
 import spriteTotem from '../assets/items/totem.png';
 import spriteTrident from '../assets/items/trident.png';
-import spriteOakChest from '../assets/icons/chest.png';
+import { ORE_PIXEL_ICON_ASSETS } from '@ore-widget/react';
 
 export const ORE_ITEM_SPRITE_ASSETS = {
   'diamond-sword': spriteDiamondSword,
   'netherite-pickaxe': spriteNetheritePickaxe,
   'golden-apple': spriteGoldenApple,
-  'oak-chest': spriteOakChest,
+  'oak-chest': ORE_PIXEL_ICON_ASSETS.chest,
   emerald: spriteEmerald,
   diamond: spriteDiamond,
   redstone: spriteRedstone,

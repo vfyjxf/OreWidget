@@ -32,6 +32,8 @@ import {
   useOreToast,
 } from '@ore-widget/react';
 
+import { ORE_ITEM_SPRITE_ASSETS } from '../components/OreItemSprite';
+
 export interface CompositionsTabProps {
   worldName: string;
   onWorldNameChange: (v: string) => void;
@@ -112,7 +114,7 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
                 label="Create New"
                 tone="primary"
                 iconLeft={<OreIcon name="plus" size={13} />}
-                onClick={() => toast.push({ variant: 'task', title: 'New World Ready', item: 'grass-block' })}
+                onClick={() => toast.push({ variant: 'task', title: 'New World Ready', iconSrc: ORE_ITEM_SPRITE_ASSETS['grass-block'] })}
                 actions={[
                   { id: 'tpl', label: 'From Template', icon: <OreIcon name="explore" size={16} />, onClick: () => {} },
                   { id: 'import', label: 'Import .mcworld', icon: <OreIcon name="chest" size={16} />, onClick: onOpenModal },
@@ -154,7 +156,7 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
                   thumbnailPattern={w.thumbnailPattern}
                   selected={selectedWorld === w.id}
                   onSelect={() => setSelectedWorld(w.id)}
-                  onPlay={() => toast.push({ variant: 'task', title: 'Joining World', description: w.name, item: w.sprite })}
+                  onPlay={() => toast.push({ variant: 'task', title: 'Joining World', description: w.name, iconSrc: ORE_ITEM_SPRITE_ASSETS[w.sprite] })}
                   onEdit={onOpenModal}
                 />
               ))}
@@ -179,7 +181,7 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
                       eyebrow: 'WORLD CREATED!',
                       title: worldName,
                       description: `${gameMode} · Ready to explore`,
-                      item: 'crafting-table',
+                      iconSrc: ORE_ITEM_SPRITE_ASSETS['crafting-table'],
                     })
                   }
                 >
@@ -309,7 +311,7 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
                 label="Live RCON Console"
                 onSubmit={(cmd) => {
                   setCmdLogs((prev) => [...prev, `[NOW] [RCON] Executed: ${cmd}`]);
-                  toast.push({ variant: 'goal', eyebrow: 'RCON Executed', title: cmd, item: 'redstone' });
+                  toast.push({ variant: 'goal', eyebrow: 'RCON Executed', title: cmd, iconSrc: ORE_ITEM_SPRITE_ASSETS['redstone'] });
                 }}
               />
 
@@ -348,7 +350,7 @@ export function CompositionsTab({ worldName, onWorldNameChange, onOpenModal }: C
                   tone="gold"
                   iconLeft={<OreIcon name="minecoin" size={16} />}
                   onClick={() =>
-                    toast.push({ variant: 'challenge', eyebrow: 'UNLOCKED!', title: 'OreUI Neon Add-On', item: 'emerald' })
+                    toast.push({ variant: 'challenge', eyebrow: 'UNLOCKED!', title: 'OreUI Neon Add-On', iconSrc: ORE_ITEM_SPRITE_ASSETS['emerald'] })
                   }
                 >
                   Unlock · 660 Minecoins

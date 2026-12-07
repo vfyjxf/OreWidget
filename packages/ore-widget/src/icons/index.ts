@@ -6,6 +6,3 @@ export type {
   OreIconProps,
   OrePixelIconAssetName,
 } from './OreIcon';
-
-export { ORE_ITEM_SPRITE_ASSETS, OreItemSprite } from './OreItemSprite';
-export type { OreItemSpriteId, OreItemSpriteProps } from './OreItemSprite';

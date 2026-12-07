@@ -134,7 +134,7 @@ describe('@ore-widget/react core library', () => {
           hotbarSlots={0}
           onChange={onInvChange}
           defaultItems={[
-            { id: '1', sprite: 'diamond-sword', name: 'Diamond Sword' },
+            { id: '1', itemKey: 'sword', name: 'Diamond Sword', icon: <OreIcon name="sword" size={24} /> },
             null,
             null,
           ]}
@@ -222,7 +222,21 @@ describe('@ore-widget/react core library', () => {
           onClose={() => {}}
           items={[{ id: 'c1', label: 'Teleport Spawn', onSelect: onPaletteRun }]}
         />
-        <OreCraftingGrid onCraft={onCraft} />
+        <OreCraftingGrid
+          ingredients={{
+            gem: { id: 'gem', name: 'Diamond', icon: <OreIcon name="star-gold" size={20} /> },
+            stick: { id: 'stick', name: 'Stick', icon: <OreIcon name="construction" size={20} /> },
+          }}
+          recipes={[
+            {
+              id: 'sword',
+              label: 'Diamond Sword',
+              pattern: [null, 'gem', null, null, 'gem', null, null, 'stick', null],
+              result: { id: 'out-sword', name: 'Diamond Sword', icon: <OreIcon name="sword" size={24} /> },
+            },
+          ]}
+          onCraft={onCraft}
+        />
         <OreChatBox messages={[{ id: 'm1', sender: 'Steve', text: 'Hello' }]} onSend={onChat} />
       </OreThemeProvider>
     );

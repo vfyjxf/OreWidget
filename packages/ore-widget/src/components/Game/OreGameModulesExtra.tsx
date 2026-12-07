@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { OreSurface } from '../../base';
-import { OreIcon, OreItemSprite } from '../../icons';
-import type { OreIconName, OreItemSpriteId } from '../../icons';
+import { OreIcon } from '../../icons';
+import type { OreIconName } from '../../icons';
 import { useOreSound } from '../../audio/OreSoundProvider';
 import { OreButton, OreIconButton } from '../Button/OreButton';
 import { OreBadge } from '../Feedback/OreFeedback';
@@ -127,82 +127,44 @@ export function OreScoreboard({ title, entries, footer }: OreScoreboardProps) {
 }
 
 /* ==========================================================================
-   3. OreCraftingGrid (Interactive 3×3 Crafting Table with Live Recipe Matcher)
+   3. OreCraftingGrid (Item-Agnostic Interactive 3×3 Crafting Table)
    ========================================================================== */
+export interface OreCraftingIngredient {
+  id: string;
+  name: string;
+  icon?: React.ReactNode;
+  src?: string;
+}
+
 export interface OreCraftingRecipe {
   id: string;
   label: string;
-  /** 9-slot 3x3 sprite grid (null for empty cell) */
-  pattern: (OreItemSpriteId | null)[];
+  /** 9-slot 3x3 ingredient id grid (null for empty cell) */
+  pattern: (string | null)[];
   result: OreInventoryItem;
 }
 
-export const DEFAULT_CRAFTING_RECIPES: OreCraftingRecipe[] = [
-  {
-    id: 'diamond-sword',
-    label: 'Diamond Sword',
-    pattern: [null, 'diamond', null, null, 'diamond', null, null, 'oak-planks', null],
-    result: {
-      id: 'out-sword',
-      sprite: 'diamond-sword',
-      name: 'Diamond Sword',
-      rarity: 'rare',
-      stats: ['+7 Attack Damage'],
-    },
-  },
-  {
-    id: 'netherite-pickaxe',
-    label: 'Diamond Pickaxe',
-    pattern: ['diamond', 'diamond', 'diamond', null, 'oak-planks', null, null, 'oak-planks', null],
-    result: {
-      id: 'out-pick',
-      sprite: 'netherite-pickaxe',
-      name: 'Master Pickaxe',
-      rarity: 'epic',
-      enchanted: true,
-      stats: ['Fast Obsidian Mining'],
-    },
-  },
-  {
-    id: 'oak-chest',
-    label: 'Oak Chest',
-    pattern: ['oak-planks', 'oak-planks', 'oak-planks', 'oak-planks', null, 'oak-planks', 'oak-planks', 'oak-planks', 'oak-planks'],
-    result: {
-      id: 'out-chest',
-      sprite: 'oak-chest',
-      name: 'Oak Chest',
-      rarity: 'uncommon',
-      stats: ['27 Storage Slots'],
-    },
-  },
-  {
-    id: 'beacon',
-    label: 'Beacon',
-    pattern: ['diamond', 'diamond', 'diamond', 'diamond', 'nether-star', 'diamond', 'cobblestone', 'cobblestone', 'cobblestone'],
-    result: {
-      id: 'out-beacon',
-      sprite: 'beacon',
-      name: 'Beacon',
-      rarity: 'epic',
-      enchanted: true,
-      stats: ['Haste II & Speed II'],
-    },
-  },
-];
-
 export interface OreCraftingGridProps {
-  recipes?: OreCraftingRecipe[];
+  recipes: OreCraftingRecipe[];
+  ingredients: Record<string, OreCraftingIngredient>;
+  /** Ingredient toggled when clicking an empty slot (defaults to first ingredient) */
+  defaultIngredientId?: string;
   slotSize?: number;
   onCraft?: (item: OreInventoryItem) => void;
 }
 
 export function OreCraftingGrid({
-  recipes = DEFAULT_CRAFTING_RECIPES,
+  recipes,
+  ingredients,
+  defaultIngredientId,
   slotSize = 42,
   onCraft,
 }: OreCraftingGridProps) {
-  const [grid, setGrid] = useState<(OreItemSpriteId | null)[]>(() => [...recipes[0].pattern]);
+  const [grid, setGrid] = useState<(string | null)[]>(() =>
+    recipes[0] ? [...recipes[0].pattern] : Array(9).fill(null)
+  );
   const sound = useOreSound();
+  const fallbackIngredient = defaultIngredientId ?? Object.keys(ingredients)[0];
 
   const matched = useMemo(() => {
     return recipes.find((r) => r.pattern.every((cell, idx) => cell === grid[idx])) ?? null;
@@ -218,7 +180,20 @@ export function OreCraftingGrid({
             key={r.id}
             size="xs"
             tone={matched?.id === r.id ? 'primary' : 'neutral'}
-            iconLeft={<OreItemSprite item={r.result.sprite} size={14} />}
+            iconLeft={
+              r.result.src ? (
+                <img
+                  src={r.result.src}
+                  alt=""
+                  width={14}
+                  height={14}
+                  className="ore-pixel-crisp"
+                  style={{ width: 14, height: 14, objectFit: 'contain' }}
+                />
+              ) : (
+                r.result.icon
+              )
+            }
             onClick={() => setGrid([...r.pattern])}
           >
             {r.label}
@@ -232,22 +207,25 @@ export function OreCraftingGrid({
       {/* 3x3 Slot Well + Arrow + Output Slot */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
         <div className="ore-slot-well" style={{ gridTemplateColumns: `repeat(3, ${slotSize}px)` }}>
-          {grid.map((sprite, idx) => (
-            <OreSlot
-              key={idx}
-              size={slotSize}
-              standalone={false}
-              item={sprite ? { id: `c-${idx}`, sprite, name: sprite.replace(/-/g, ' ') } : null}
-              onClick={() => {
-                sound.play('click');
-                setGrid((prev) => {
-                  const next = [...prev];
-                  next[idx] = next[idx] ? null : 'diamond';
-                  return next;
-                });
-              }}
-            />
-          ))}
+          {grid.map((ingId, idx) => {
+            const ing = ingId ? ingredients[ingId] : undefined;
+            return (
+              <OreSlot
+                key={idx}
+                size={slotSize}
+                standalone={false}
+                item={ing ? { id: `c-${idx}`, itemKey: ing.id, name: ing.name, icon: ing.icon, src: ing.src } : null}
+                onClick={() => {
+                  sound.play('click');
+                  setGrid((prev) => {
+                    const next = [...prev];
+                    next[idx] = next[idx] ? null : (fallbackIngredient ?? null);
+                    return next;
+                  });
+                }}
+              />
+            );
+          })}
         </div>
 
         <OreIcon name="arrow" size={28} />

@@ -27,6 +27,7 @@ import { FeedbackAndNavTab } from './tabs/FeedbackAndNavTab';
 import { InventoryAndHudTab } from './tabs/InventoryAndHudTab';
 import { CompositionsTab } from './tabs/CompositionsTab';
 import { IconsAndAssetsTab } from './tabs/IconsAndAssetsTab';
+import { ORE_ITEM_SPRITE_ASSETS } from './components/OreItemSprite';
 
 function ShowcaseContent() {
   const { themeId, setTheme, hoverStyle, setHoverStyle, fontMode, setFontMode } = useOreTheme();
@@ -55,7 +56,7 @@ function ShowcaseContent() {
       <div style={{ position: 'sticky', top: 0, zIndex: 40 }}>
         <OreHeaderBar
           title="OreWidget · @ore-widget/react"
-          subtitle="Game-Authentic Minecraft Bedrock OreUI Component Library · 69 Components & Compositions"
+          subtitle="Game-Authentic Minecraft Bedrock OreUI Component Library · 68 Components & Compositions"
           left={<OreIcon name="chest" size={24} />}
           right={
             <>
@@ -111,7 +112,7 @@ function ShowcaseContent() {
                   toast.push({
                     variant: 'task',
                     title: 'Diamonds!',
-                    item: 'diamond',
+                    iconSrc: ORE_ITEM_SPRITE_ASSETS['diamond'],
                   })
                 }
               >
@@ -129,7 +130,7 @@ function ShowcaseContent() {
             <div style={{ maxWidth: 650 }}>
               <OreStack direction="row" gap={8} wrap style={{ marginBottom: 10 }}>
                 <OreBadge tone="primary">Bedrock OreUI</OreBadge>
-                <OreBadge tone="accent">69 Components</OreBadge>
+                <OreBadge tone="accent">68 Components</OreBadge>
                 <OreBadge tone="neutral">Dark + Light Themes</OreBadge>
                 <OreBadge tone="epic">H1–H4 Hover Modes</OreBadge>
               </OreStack>
@@ -167,7 +168,7 @@ function ShowcaseContent() {
                     eyebrow: 'WORLD LOADED',
                     title: worldName,
                     description: 'Spawned in Overworld · Survival',
-                    item: 'grass-block',
+                    iconSrc: ORE_ITEM_SPRITE_ASSETS['grass-block'],
                   })
                 }
               >
@@ -260,7 +261,7 @@ function ShowcaseContent() {
                   eyebrow: 'BACKUP SAVED',
                   title: worldName,
                   description: 'Exported .mcworld snapshot safely',
-                  item: 'oak-chest',
+                  iconSrc: ORE_ITEM_SPRITE_ASSETS['oak-chest'],
                 });
               }}
             >
@@ -313,7 +314,7 @@ function ShowcaseContent() {
             description: 'Test official 9-slice Minecraft advancement toast',
             group: 'Action',
             icon: <OreIcon name="challenge" size={16} />,
-            onSelect: () => toast.push({ variant: 'challenge', title: 'Cover Me in Debris', item: 'netherite-pickaxe' }),
+            onSelect: () => toast.push({ variant: 'challenge', title: 'Cover Me in Debris', iconSrc: ORE_ITEM_SPRITE_ASSETS['netherite-pickaxe'] }),
           },
           {
             id: 'open-backup',

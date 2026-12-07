@@ -7,9 +7,9 @@ A **Minecraft Bedrock OreUI** React + TypeScript component library built on a fi
 - **Authentic OreUI Craft**: Unified `2px` dark outer borders, full 4-sided `2px` bright inner rims, `4+2px` extruded bottom lips, pixel-notched tooltips, official 9-slice advancement toasts, and 3-band center-luminous XP / Boss HUD bars.
 - **2 Core Themes + Factory**: `ore-dark` and `ore-light`, plus `createOreTheme(base, overrides)` for custom biome palettes.
 - **4 Pluggable Hover Modes (`hoverStyle`)**: `lift` (H1), `contour` (H2), `thumb` (H3), and `semantic` (H4).
-- **Zero-Network Bundled Assets**: 58 official Mojang Bedrock UI icons, 66 official OreUI / HUD textures, 44 official 16×16 item sprites, 21 pixel glyphs, 7 procedural backgrounds, and optional Web Audio UI SFX.
+- **Zero-Network Bundled UI Assets**: 58 official Mojang Bedrock UI icons, 66 official OreUI / HUD textures, 21 pixel glyphs, 7 procedural backgrounds, and optional Web Audio UI SFX. Game-specific item sprites stay decoupled in `apps/showcase` so `@ore-widget/react` remains lean and item-agnostic.
 
-## Architecture & Components (69 Exports)
+## Architecture & Components (68 Exports)
 
 | Layer | Exports |
 | :--- | :--- |
@@ -19,7 +19,7 @@ A **Minecraft Bedrock OreUI** React + TypeScript component library built on a fi
 | **L2 · Forms & Controls** | `OreSwitch` (4 shapes × 4 sizes), `OreSlider`, `OreRangeSlider`, `OreCounterStepper`, `OreNumberInput`, `OreInput`, `OreTextarea`, `OreSelect`, `OreMultiSelect`, `OreCommandInput`, `OreTagInput`, `OreColorPicker`, `OreRating`, `OreKeybindInput`, `OreCheckbox`, `OreRadioGroup`, `OreDropzone`, `OreFieldset`, `OreFormRow` |
 | **L2 · Data Display** | `OreTable`, `OreStatCard`, `OreKeyValueList`, `OreAvatar`, `OreAvatarGroup`, `OreEmptyState`, `OreCodeBlock`, `OreTimeline`, `OreTreeView`, `OreSkeleton` |
 | **L2 · Feedback & Overlays** | `OreBadge`, `OreBanner`, `OreSpinner`, `OreWindow`, `OreModal`, `OreDrawer`, `OrePopover`, `OreDropdownMenu`, `OreConfirmDialog`, `OreCommandPalette`, `OreToastProvider`, `useOreToast` |
-| **L3 · Game Modules & Assets** | `OreInventory`, `OreSlot`, `OreHotbar`, `OreCraftingGrid`, `OreChatBox`, `OreScoreboard`, `OreServerCard`, `OreTooltip`, `OreItemTooltipCard`, `OreProgressBar`, `OreHudBars`, `OreWorldCard`, `OreIcon`, `OreItemSprite` |
+| **L3 · Game Modules & Assets** | `OreInventory`, `OreSlot`, `OreHotbar`, `OreCraftingGrid`, `OreChatBox`, `OreScoreboard`, `OreServerCard`, `OreTooltip`, `OreItemTooltipCard`, `OreProgressBar`, `OreHudBars`, `OreWorldCard`, `OreIcon` |
 
 ## Quick Start
 

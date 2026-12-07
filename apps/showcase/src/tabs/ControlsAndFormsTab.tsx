@@ -28,6 +28,8 @@ import {
   useOreToast,
 } from '@ore-widget/react';
 
+import { ORE_ITEM_SPRITE_ASSETS } from '../components/OreItemSprite';
+
 export function ControlsAndFormsTab() {
   const toast = useOreToast();
   const [masterVol, setMasterVol] = useState(80);
@@ -226,7 +228,7 @@ export function ControlsAndFormsTab() {
                 <OreCommandInput
                   label="Command Block Console (Tab / Enter Autocomplete)"
                   onSubmit={(cmd) =>
-                    toast.push({ variant: 'goal', eyebrow: 'Command Executed', title: cmd, item: 'redstone' })
+                    toast.push({ variant: 'goal', eyebrow: 'Command Executed', title: cmd, iconSrc: ORE_ITEM_SPRITE_ASSETS['redstone'] })
                   }
                 />
                 <OreGrid columns={3} gap={8}>

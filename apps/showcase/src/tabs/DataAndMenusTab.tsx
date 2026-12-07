@@ -30,6 +30,7 @@ import {
   useOreToast,
 } from '@ore-widget/react';
 import type { OreTableColumn, OreTreeNode } from '@ore-widget/react';
+import { ORE_ITEM_SPRITE_ASSETS, OreItemSprite } from '../components/OreItemSprite';
 
 interface PlayerRow {
   id: string;
@@ -275,7 +276,7 @@ export function DataAndMenusTab({ onOpenPalette }: DataAndMenusTabProps) {
                       label: 'Duplicate Save',
                       icon: <OreIcon name="ui-copy" size={14} />,
                       shortcut: '⌘D',
-                      onSelect: () => toast.push({ variant: 'task', title: 'World Duplicated', item: 'oak-chest' }),
+                      onSelect: () => toast.push({ variant: 'task', title: 'World Duplicated', iconSrc: ORE_ITEM_SPRITE_ASSETS['oak-chest'] }),
                     },
                     {
                       id: 'autosave',
@@ -426,7 +427,7 @@ export function DataAndMenusTab({ onOpenPalette }: DataAndMenusTabProps) {
           <OreStack gap={16}>
             <OreWindow title="OreEmptyState (Zero-Data Placeholder)" variant="elevated">
               <OreEmptyState
-                sprite="oak-chest"
+                icon={<OreItemSprite item="oak-chest" size={40} />}
                 title="No Saved Schematics Yet"
                 description="Export a structure block or drag a .mcstructure file here to build your personal blueprint library."
                 action={
@@ -466,7 +467,7 @@ export function DataAndMenusTab({ onOpenPalette }: DataAndMenusTabProps) {
               tone="primary"
               onClick={() => {
                 setDrawerOpen(false);
-                toast.push({ variant: 'goal', title: 'Inspector Saved', item: 'emerald' });
+                toast.push({ variant: 'goal', title: 'Inspector Saved', iconSrc: ORE_ITEM_SPRITE_ASSETS['emerald'] });
               }}
             >
               Save Settings
@@ -493,7 +494,7 @@ export function DataAndMenusTab({ onOpenPalette }: DataAndMenusTabProps) {
         onClose={() => setConfirmOpen(false)}
         onConfirm={() => {
           setConfirmOpen(false);
-          toast.push({ variant: 'challenge', eyebrow: 'CHUNKS PRUNED', title: 'Unused Nether chunks reset', item: 'tnt' });
+          toast.push({ variant: 'challenge', eyebrow: 'CHUNKS PRUNED', title: 'Unused Nether chunks reset', iconSrc: ORE_ITEM_SPRITE_ASSETS['tnt'] });
         }}
         title="Prune Unvisited Chunks?"
         description="This permanently resets unvisited Nether chunks outside your protected spawn radius."

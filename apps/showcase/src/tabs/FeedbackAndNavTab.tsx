@@ -27,6 +27,7 @@ import {
   useOreToast,
 } from '@ore-widget/react';
 import type { OreBadgeTone, OreItemRarity } from '@ore-widget/react';
+import { ORE_ITEM_SPRITE_ASSETS } from '../components/OreItemSprite';
 
 const BADGE_TONES: { tone: OreBadgeTone; label: string; icon?: 'sparkle' | 'warning' | 'minecoin' | 'nether-portal' }[] = [
   { tone: 'neutral', label: 'Neutral · v1.21' },
@@ -68,7 +69,7 @@ export function FeedbackAndNavTab() {
                   tone="primary"
                   iconLeft={<OreIcon name="sparkle" size={14} />}
                   onClick={() =>
-                    toast.push({ variant: 'task', title: 'Diamonds!', item: 'diamond' })
+                    toast.push({ variant: 'task', title: 'Diamonds!', iconSrc: ORE_ITEM_SPRITE_ASSETS['diamond'] })
                   }
                 >
                   Task (Yellow)
@@ -77,7 +78,7 @@ export function FeedbackAndNavTab() {
                   tone="accent"
                   iconLeft={<OreIcon name="compass" size={14} />}
                   onClick={() =>
-                    toast.push({ variant: 'goal', title: 'Into the Nether', item: 'ender-pearl' })
+                    toast.push({ variant: 'goal', title: 'Into the Nether', iconSrc: ORE_ITEM_SPRITE_ASSETS['ender-pearl'] })
                   }
                 >
                   Goal (Cyan)
@@ -86,7 +87,7 @@ export function FeedbackAndNavTab() {
                   tone="realms"
                   iconLeft={<OreIcon name="challenge" size={14} />}
                   onClick={() =>
-                    toast.push({ variant: 'challenge', title: 'Cover Me in Debris', item: 'netherite-pickaxe' })
+                    toast.push({ variant: 'challenge', title: 'Cover Me in Debris', iconSrc: ORE_ITEM_SPRITE_ASSETS['netherite-pickaxe'] })
                   }
                 >
                   Challenge (Magenta)
@@ -95,7 +96,7 @@ export function FeedbackAndNavTab() {
                   tone="stone"
                   iconLeft={<OreIcon name="crafting-table" size={14} />}
                   onClick={() =>
-                    toast.push({ variant: 'recipe', title: 'Check your recipe book', item: 'crafting-table' })
+                    toast.push({ variant: 'recipe', title: 'Check your recipe book', iconSrc: ORE_ITEM_SPRITE_ASSETS['crafting-table'] })
                   }
                 >
                   Recipe (White)
@@ -106,10 +107,10 @@ export function FeedbackAndNavTab() {
                 fullWidth
                 iconLeft={<OreIcon name="minecoin" size={16} />}
                 onClick={() => {
-                  toast.push({ variant: 'task', title: 'Getting an Upgrade', item: 'iron-ingot' });
-                  toast.push({ variant: 'goal', title: 'Sky is the Limit', item: 'emerald' });
-                  toast.push({ variant: 'challenge', title: 'Uneasy Alliance', item: 'golden-apple' });
-                  toast.push({ variant: 'recipe', title: 'Redstone Repeater', item: 'redstone' });
+                  toast.push({ variant: 'task', title: 'Getting an Upgrade', iconSrc: ORE_ITEM_SPRITE_ASSETS['iron-ingot'] });
+                  toast.push({ variant: 'goal', title: 'Sky is the Limit', iconSrc: ORE_ITEM_SPRITE_ASSETS['emerald'] });
+                  toast.push({ variant: 'challenge', title: 'Uneasy Alliance', iconSrc: ORE_ITEM_SPRITE_ASSETS['golden-apple'] });
+                  toast.push({ variant: 'recipe', title: 'Redstone Repeater', iconSrc: ORE_ITEM_SPRITE_ASSETS['redstone'] });
                 }}
               >
                 Fire All 4 Toasts (Stack Demo)
@@ -374,7 +375,7 @@ export function FeedbackAndNavTab() {
               subtitle='variant="window" · complete chrome'
               icon={<OreIcon name="overworld" size={18} />}
               headerRight={<OreBadge tone="warning">DRAFT</OreBadge>}
-              onClose={() => toast.push({ variant: 'recipe', title: 'Close clicked!', item: 'torch' })}
+              onClose={() => toast.push({ variant: 'recipe', title: 'Close clicked!', iconSrc: ORE_ITEM_SPRITE_ASSETS['torch'] })}
               footer={
                 <>
                   <OreButton size="sm" tone="neutral">Discard</OreButton>
@@ -404,7 +405,7 @@ export function FeedbackAndNavTab() {
               tone="primary"
               onClick={() => {
                 setModalKind('none');
-                toast.push({ variant: 'goal', eyebrow: 'BACKUP SAVED', title: 'Aether Peaks.mcworld', item: 'oak-chest' });
+                toast.push({ variant: 'goal', eyebrow: 'BACKUP SAVED', title: 'Aether Peaks.mcworld', iconSrc: ORE_ITEM_SPRITE_ASSETS['oak-chest'] });
               }}
             >
               Export World
@@ -436,7 +437,7 @@ export function FeedbackAndNavTab() {
               onClick={() => {
                 setModalKind('none');
                 setDeleteConfirm('');
-                toast.push({ variant: 'challenge', eyebrow: 'WORLD WIPED', title: 'Bastion Raid deleted', item: 'tnt' });
+                toast.push({ variant: 'challenge', eyebrow: 'WORLD WIPED', title: 'Bastion Raid deleted', iconSrc: ORE_ITEM_SPRITE_ASSETS['tnt'] });
               }}
             >
               Delete Forever
@@ -473,7 +474,7 @@ export function FeedbackAndNavTab() {
             tone="primary"
             onClick={() => {
               setModalKind('none');
-              toast.push({ variant: 'task', title: 'Teleported to Spawn', item: 'compass' });
+              toast.push({ variant: 'task', title: 'Teleported to Spawn', iconSrc: ORE_ITEM_SPRITE_ASSETS['compass'] });
             }}
           />
           <OreTileButton
@@ -483,7 +484,7 @@ export function FeedbackAndNavTab() {
             tone="realms"
             onClick={() => {
               setModalKind('none');
-              toast.push({ variant: 'goal', title: 'Entered Nether Hub', item: 'ender-pearl' });
+              toast.push({ variant: 'goal', title: 'Entered Nether Hub', iconSrc: ORE_ITEM_SPRITE_ASSETS['ender-pearl'] });
             }}
           />
         </OreGrid>

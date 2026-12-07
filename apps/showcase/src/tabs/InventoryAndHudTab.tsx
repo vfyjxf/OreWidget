@@ -19,12 +19,57 @@ import {
   OreWindow,
   useOreToast,
 } from '@ore-widget/react';
-import type { OreChatMessage, OreInventoryItem, OreTooltipVariant } from '@ore-widget/react';
+import type {
+  OreChatMessage,
+  OreCraftingIngredient,
+  OreCraftingRecipe,
+  OreInventoryItem,
+  OreTooltipVariant,
+} from '@ore-widget/react';
+import { ORE_ITEM_SPRITE_ASSETS } from '../components/OreItemSprite';
+import type { OreItemSpriteId } from '../components/OreItemSprite';
+
+function mcItem(sprite: OreItemSpriteId, rest: Omit<OreInventoryItem, 'itemKey' | 'src'>): OreInventoryItem {
+  return { ...rest, itemKey: sprite, src: ORE_ITEM_SPRITE_ASSETS[sprite] };
+}
+
+const CRAFT_INGREDIENTS: Record<string, OreCraftingIngredient> = {
+  diamond: { id: 'diamond', name: 'Diamond', src: ORE_ITEM_SPRITE_ASSETS['diamond'] },
+  'oak-planks': { id: 'oak-planks', name: 'Oak Planks', src: ORE_ITEM_SPRITE_ASSETS['oak-planks'] },
+  'nether-star': { id: 'nether-star', name: 'Nether Star', src: ORE_ITEM_SPRITE_ASSETS['nether-star'] },
+  cobblestone: { id: 'cobblestone', name: 'Cobblestone', src: ORE_ITEM_SPRITE_ASSETS['cobblestone'] },
+};
+
+const CRAFT_RECIPES: OreCraftingRecipe[] = [
+  {
+    id: 'diamond-sword',
+    label: 'Diamond Sword',
+    pattern: [null, 'diamond', null, null, 'diamond', null, null, 'oak-planks', null],
+    result: mcItem('diamond-sword', { id: 'out-sword', name: 'Diamond Sword', rarity: 'rare', stats: ['+7 Attack Damage'] }),
+  },
+  {
+    id: 'netherite-pickaxe',
+    label: 'Master Pickaxe',
+    pattern: ['diamond', 'diamond', 'diamond', null, 'oak-planks', null, null, 'oak-planks', null],
+    result: mcItem('netherite-pickaxe', { id: 'out-pick', name: 'Master Pickaxe', rarity: 'epic', enchanted: true, stats: ['Fast Obsidian Mining'] }),
+  },
+  {
+    id: 'oak-chest',
+    label: 'Oak Chest',
+    pattern: ['oak-planks', 'oak-planks', 'oak-planks', 'oak-planks', null, 'oak-planks', 'oak-planks', 'oak-planks', 'oak-planks'],
+    result: mcItem('oak-chest', { id: 'out-chest', name: 'Oak Chest', rarity: 'uncommon', stats: ['27 Storage Slots'] }),
+  },
+  {
+    id: 'beacon',
+    label: 'Beacon',
+    pattern: ['diamond', 'diamond', 'diamond', 'diamond', 'nether-star', 'diamond', 'cobblestone', 'cobblestone', 'cobblestone'],
+    result: mcItem('beacon', { id: 'out-beacon', name: 'Beacon', rarity: 'epic', enchanted: true, stats: ['Haste II & Speed II'] }),
+  },
+];
 
 const INITIAL_INVENTORY: (OreInventoryItem | null)[] = [
-  {
+  mcItem('diamond-sword', {
     id: 'i1',
-    sprite: 'diamond-sword',
     name: 'Diamond Sword',
     rarity: 'rare',
     enchanted: true,
@@ -33,10 +78,9 @@ const INITIAL_INVENTORY: (OreInventoryItem | null)[] = [
     enchantments: ['Sharpness V', 'Unbreaking III', 'Looting III'],
     stats: ['+10 Attack Damage', '1.6 Attack Speed'],
     lore: ['Forged in the Deep Dark'],
-  },
-  {
+  }),
+  mcItem('netherite-pickaxe', {
     id: 'i2',
-    sprite: 'netherite-pickaxe',
     name: 'Netherite Pickaxe',
     rarity: 'epic',
     enchanted: true,
@@ -44,10 +88,9 @@ const INITIAL_INVENTORY: (OreInventoryItem | null)[] = [
     maxStack: 1,
     enchantments: ['Efficiency V', 'Fortune III', 'Mending'],
     stats: ['Instant Stone Mining'],
-  },
-  {
+  }),
+  mcItem('golden-apple', {
     id: 'i3',
-    sprite: 'golden-apple',
     name: 'Enchanted Golden Apple',
     rarity: 'epic',
     enchanted: true,
@@ -55,35 +98,33 @@ const INITIAL_INVENTORY: (OreInventoryItem | null)[] = [
     maxStack: 64,
     enchantments: ['Absorption IV (2:00)', 'Regeneration II (0:20)'],
     stats: ['Fire Resistance I'],
-  },
-  { id: 'i4', sprite: 'oak-chest', name: 'Oak Chest', rarity: 'uncommon', count: 4, stats: ['27 Storage Slots'] },
-  { id: 'i5', sprite: 'emerald', name: 'Emerald', rarity: 'uncommon', count: 64, lore: ['Villager trade currency'] },
-  { id: 'i6', sprite: 'diamond', name: 'Diamond', rarity: 'rare', count: 24, lore: ['Rare overworld gem'] },
-  { id: 'i7', sprite: 'redstone', name: 'Redstone Dust', count: 48, lore: ['Conducts power up to 15 blocks'] },
-  { id: 'i8', sprite: 'ender-pearl', name: 'Ender Pearl', rarity: 'rare', count: 16, maxStack: 16, stats: ['Teleport on impact'] },
-  { id: 'i9', sprite: 'torch', name: 'Torch', count: 52, stats: ['Light Level 14'] },
-  { id: 'i10', sprite: 'oak-planks', name: 'Oak Planks', count: 64 },
-  { id: 'i11', sprite: 'cobblestone', name: 'Cobblestone', count: 64 },
-  { id: 'i12', sprite: 'iron-ingot', name: 'Iron Ingot', count: 32 },
-  { id: 'i13', sprite: 'crafting-table', name: 'Crafting Table', count: 1 },
-  { id: 'i14', sprite: 'tnt', name: 'TNT', rarity: 'uncommon', count: 12, lore: ['Ignite with flint & steel'] },
-  {
+  }),
+  mcItem('oak-chest', { id: 'i4', name: 'Oak Chest', rarity: 'uncommon', count: 4, stats: ['27 Storage Slots'] }),
+  mcItem('emerald', { id: 'i5', name: 'Emerald', rarity: 'uncommon', count: 64, lore: ['Villager trade currency'] }),
+  mcItem('diamond', { id: 'i6', name: 'Diamond', rarity: 'rare', count: 24, lore: ['Rare overworld gem'] }),
+  mcItem('redstone', { id: 'i7', name: 'Redstone Dust', count: 48, lore: ['Conducts power up to 15 blocks'] }),
+  mcItem('ender-pearl', { id: 'i8', name: 'Ender Pearl', rarity: 'rare', count: 16, maxStack: 16, stats: ['Teleport on impact'] }),
+  mcItem('torch', { id: 'i9', name: 'Torch', count: 52, stats: ['Light Level 14'] }),
+  mcItem('oak-planks', { id: 'i10', name: 'Oak Planks', count: 64 }),
+  mcItem('cobblestone', { id: 'i11', name: 'Cobblestone', count: 64 }),
+  mcItem('iron-ingot', { id: 'i12', name: 'Iron Ingot', count: 32 }),
+  mcItem('crafting-table', { id: 'i13', name: 'Crafting Table', count: 1 }),
+  mcItem('tnt', { id: 'i14', name: 'TNT', rarity: 'uncommon', count: 12, lore: ['Ignite with flint & steel'] }),
+  mcItem('enchanted-book', {
     id: 'i15',
-    sprite: 'enchanted-book',
     name: 'Enchanted Book',
     rarity: 'uncommon',
     enchanted: true,
     count: 1,
     maxStack: 1,
     enchantments: ['Silk Touch I'],
-  },
-  { id: 'i16', sprite: 'potion-healing', name: 'Potion of Healing II', rarity: 'rare', count: 1, maxStack: 1, stats: ['Restores 4 Hearts'] },
-  { id: 'i17', sprite: 'compass', name: 'Compass', count: 1, maxStack: 1, lore: ['Points to World Spawn'] },
+  }),
+  mcItem('potion-healing', { id: 'i16', name: 'Potion of Healing II', rarity: 'rare', count: 1, maxStack: 1, stats: ['Restores 4 Hearts'] }),
+  mcItem('compass', { id: 'i17', name: 'Compass', count: 1, maxStack: 1, lore: ['Points to World Spawn'] }),
   null, null, null, null, null, null, null, null, null, null,
   // Hotbar (9 slots)
-  {
+  mcItem('diamond-sword', {
     id: 'h1',
-    sprite: 'diamond-sword',
     name: 'Diamond Sword',
     rarity: 'rare',
     enchanted: true,
@@ -91,24 +132,23 @@ const INITIAL_INVENTORY: (OreInventoryItem | null)[] = [
     maxStack: 1,
     enchantments: ['Sharpness V', 'Fire Aspect II'],
     stats: ['+10 Attack Damage'],
-  },
-  {
+  }),
+  mcItem('netherite-pickaxe', {
     id: 'h2',
-    sprite: 'netherite-pickaxe',
     name: 'Netherite Pickaxe',
     rarity: 'epic',
     enchanted: true,
     durability: 78,
     maxStack: 1,
     enchantments: ['Efficiency V', 'Silk Touch'],
-  },
-  { id: 'h3', sprite: 'torch', name: 'Torch', count: 64, stats: ['Light Level 14'] },
-  { id: 'h4', sprite: 'cobblestone', name: 'Cobblestone', count: 64 },
-  { id: 'h5', sprite: 'oak-planks', name: 'Oak Planks', count: 40 },
-  { id: 'h6', sprite: 'golden-apple', name: 'Golden Apple', rarity: 'uncommon', count: 12 },
-  { id: 'h7', sprite: 'ender-pearl', name: 'Ender Pearl', rarity: 'rare', count: 12, maxStack: 16 },
-  { id: 'h8', sprite: 'grass-block', name: 'Grass Block', count: 16 },
-  { id: 'h9', sprite: 'oak-chest', name: 'Oak Chest', rarity: 'uncommon', count: 2 },
+  }),
+  mcItem('torch', { id: 'h3', name: 'Torch', count: 64, stats: ['Light Level 14'] }),
+  mcItem('cobblestone', { id: 'h4', name: 'Cobblestone', count: 64 }),
+  mcItem('oak-planks', { id: 'h5', name: 'Oak Planks', count: 40 }),
+  mcItem('golden-apple', { id: 'h6', name: 'Golden Apple', rarity: 'uncommon', count: 12 }),
+  mcItem('ender-pearl', { id: 'h7', name: 'Ender Pearl', rarity: 'rare', count: 12, maxStack: 16 }),
+  mcItem('grass-block', { id: 'h8', name: 'Grass Block', count: 16 }),
+  mcItem('oak-chest', { id: 'h9', name: 'Oak Chest', rarity: 'uncommon', count: 2 }),
 ];
 
 export function InventoryAndHudTab() {
@@ -165,23 +205,23 @@ export function InventoryAndHudTab() {
                   <span style={{ fontSize: 10.5, color: 'var(--ore-muted)' }}>Empty</span>
                 </OreStack>
                 <OreStack gap={4} align="center">
-                  <OreSlot standalone selected size={44} hotkey={1} tooltipVariant={tooltipStyle} item={{ id: 's1', sprite: 'diamond-sword', name: 'Diamond Sword', rarity: 'rare', durability: 88 }} />
+                  <OreSlot standalone selected size={44} hotkey={1} tooltipVariant={tooltipStyle} item={mcItem('diamond-sword', { id: 's1', name: 'Diamond Sword', rarity: 'rare', durability: 88 })} />
                   <span style={{ fontSize: 10.5, color: 'var(--ore-muted)' }}>High Dur.</span>
                 </OreStack>
                 <OreStack gap={4} align="center">
-                  <OreSlot standalone size={44} hotkey={2} tooltipVariant={tooltipStyle} item={{ id: 's2', sprite: 'netherite-pickaxe', name: 'Worn Pickaxe', rarity: 'epic', durability: 45 }} />
+                  <OreSlot standalone size={44} hotkey={2} tooltipVariant={tooltipStyle} item={mcItem('netherite-pickaxe', { id: 's2', name: 'Worn Pickaxe', rarity: 'epic', durability: 45 })} />
                   <span style={{ fontSize: 10.5, color: 'var(--ore-muted)' }}>Mid Dur.</span>
                 </OreStack>
                 <OreStack gap={4} align="center">
-                  <OreSlot standalone size={44} hotkey={3} tooltipVariant={tooltipStyle} item={{ id: 's3', sprite: 'diamond-sword', name: 'Critical Sword', rarity: 'rare', durability: 16 }} />
+                  <OreSlot standalone size={44} hotkey={3} tooltipVariant={tooltipStyle} item={mcItem('diamond-sword', { id: 's3', name: 'Critical Sword', rarity: 'rare', durability: 16 })} />
                   <span style={{ fontSize: 10.5, color: 'var(--ore-muted)' }}>Low Dur.</span>
                 </OreStack>
                 <OreStack gap={4} align="center">
-                  <OreSlot standalone size={44} tooltipVariant={tooltipStyle} item={{ id: 's4', sprite: 'golden-apple', name: 'Enchanted Apple', rarity: 'epic', enchanted: true, count: 16 }} />
+                  <OreSlot standalone size={44} tooltipVariant={tooltipStyle} item={mcItem('golden-apple', { id: 's4', name: 'Enchanted Apple', rarity: 'epic', enchanted: true, count: 16 })} />
                   <span style={{ fontSize: 10.5, color: 'var(--ore-muted)' }}>Glint + Stack</span>
                 </OreStack>
                 <OreStack gap={4} align="center">
-                  <OreSlot standalone picked size={44} tooltipVariant={tooltipStyle} item={{ id: 's5', sprite: 'ender-pearl', name: 'Picked Pearl', rarity: 'rare', count: 8 }} />
+                  <OreSlot standalone picked size={44} tooltipVariant={tooltipStyle} item={mcItem('ender-pearl', { id: 's5', name: 'Picked Pearl', rarity: 'rare', count: 8 })} />
                   <span style={{ fontSize: 10.5, color: 'var(--ore-muted)' }}>Picked</span>
                 </OreStack>
               </OreStack>
@@ -214,7 +254,7 @@ export function InventoryAndHudTab() {
                           size={42}
                           standalone={false}
                           tooltipVariant={tooltipStyle}
-                          item={{ id: `p${k}`, sprite: 'oak-planks', name: 'Oak Planks' }}
+                          item={mcItem('oak-planks', { id: `p${k}`, name: 'Oak Planks' })}
                         />
                       ))}
                     </div>
@@ -224,20 +264,19 @@ export function InventoryAndHudTab() {
                       standalone
                       selected
                       tooltipVariant={tooltipStyle}
-                      item={{
+                      item={mcItem('crafting-table', {
                         id: 'ct',
-                        sprite: 'crafting-table',
                         name: 'Crafting Table',
                         rarity: 'uncommon',
                         stats: ['Unlocks 3×3 Recipes'],
                         lore: ['Click to craft!'],
-                      }}
+                      })}
                       onClick={() =>
                         toast.push({
                           variant: 'recipe',
                           title: 'Crafting Table',
                           description: 'Crafted 1× Crafting Table',
-                          item: 'crafting-table',
+                          iconSrc: ORE_ITEM_SPRITE_ASSETS['crafting-table'],
                         })
                       }
                     />
@@ -303,8 +342,11 @@ export function InventoryAndHudTab() {
             variant="elevated"
           >
             <OreCraftingGrid
+              ingredients={CRAFT_INGREDIENTS}
+              recipes={CRAFT_RECIPES}
+              defaultIngredientId="diamond"
               onCraft={(item) =>
-                toast.push({ variant: 'recipe', eyebrow: 'ITEM CRAFTED!', title: item.name, item: item.sprite })
+                toast.push({ variant: 'recipe', eyebrow: 'ITEM CRAFTED!', title: item.name, iconSrc: item.src })
               }
             />
           </OreWindow>
@@ -326,7 +368,7 @@ export function InventoryAndHudTab() {
                 icon="overworld"
                 selected={selectedServer === 's1'}
                 onSelect={() => setSelectedServer('s1')}
-                onJoin={() => toast.push({ variant: 'task', title: 'Connecting to Aether Peaks', item: 'emerald' })}
+                onJoin={() => toast.push({ variant: 'task', title: 'Connecting to Aether Peaks', iconSrc: ORE_ITEM_SPRITE_ASSETS['emerald'] })}
               />
               <OreServerCard
                 name="Redstone Mechanics Lab"
@@ -338,7 +380,7 @@ export function InventoryAndHudTab() {
                 icon="redstone-lamp"
                 selected={selectedServer === 's2'}
                 onSelect={() => setSelectedServer('s2')}
-                onJoin={() => toast.push({ variant: 'goal', title: 'Joining Redstone Lab', item: 'redstone' })}
+                onJoin={() => toast.push({ variant: 'goal', title: 'Joining Redstone Lab', iconSrc: ORE_ITEM_SPRITE_ASSETS['redstone'] })}
               />
               <OreServerCard
                 name="Bastion Hardcore Season 4"

@@ -8,7 +8,6 @@ import {
   OreIcon,
   OreIconButton,
   OreInput,
-  OreItemSprite,
   OreJoined,
   OreSegmentedControl,
   OreSlotFrame,
@@ -25,6 +24,7 @@ import {
   useOreToast,
 } from '@ore-widget/react';
 import type { OreBrickTone, OreHoverStyle, OreSurfaceVariant } from '@ore-widget/react';
+import { ORE_ITEM_SPRITE_ASSETS, OreItemSprite } from '../components/OreItemSprite';
 
 const HOVER_MODES: { id: OreHoverStyle; label: string; desc: string }[] = [
   { id: 'lift', label: 'H1 · Native Lift', desc: '面片与四边亮内框自然提亮，无突兀外框' },
@@ -109,7 +109,7 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
             <OreButton
               tone="primary"
               onClick={() =>
-                toast.push({ variant: 'task', title: 'Toolbar Sent!', description: 'Command executed', item: 'emerald' })
+                toast.push({ variant: 'task', title: 'Toolbar Sent!', description: 'Command executed', iconSrc: ORE_ITEM_SPRITE_ASSETS['emerald'] })
               }
             >
               Send
@@ -289,9 +289,9 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                     label="Play World"
                     tone="primary"
                     iconLeft={<OreIcon name="play" size={13} />}
-                    onClick={() => toast.push({ variant: 'task', title: 'Joining Overworld', item: 'grass-block' })}
+                    onClick={() => toast.push({ variant: 'task', title: 'Joining Overworld', iconSrc: ORE_ITEM_SPRITE_ASSETS['grass-block'] })}
                     actions={[
-                      { id: 'realms', label: 'Create on Realms', icon: <OreIcon name="nether-portal" size={16} />, onClick: () => toast.push({ variant: 'challenge', title: 'Realm Started!', item: 'nether-star' }) },
+                      { id: 'realms', label: 'Create on Realms', icon: <OreIcon name="nether-portal" size={16} />, onClick: () => toast.push({ variant: 'challenge', title: 'Realm Started!', iconSrc: ORE_ITEM_SPRITE_ASSETS['nether-star'] }) },
                       { id: 'export', label: 'Export .mcworld', icon: <OreIcon name="chest" size={16} />, onClick: onOpenModal },
                     ]}
                   />
@@ -300,7 +300,7 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                     size="sm"
                     tone="realms"
                     iconLeft={<OreIcon name="pixel-bolt" size={14} />}
-                    onClick={() => toast.push({ variant: 'goal', title: 'Realm Deployed', item: 'ender-pearl' })}
+                    onClick={() => toast.push({ variant: 'goal', title: 'Realm Deployed', iconSrc: ORE_ITEM_SPRITE_ASSETS['ender-pearl'] })}
                     actions={[
                       { id: 'staging', label: 'Staging Realm', onClick: () => {} },
                       { id: 'backup', label: 'Snapshot Backup', onClick: onOpenModal },
@@ -311,7 +311,7 @@ export function BaseAndButtonsTab({ onOpenModal }: BaseAndButtonsTabProps) {
                     size="sm"
                     tone="gold"
                     iconLeft={<OreIcon name="minecoin" size={14} />}
-                    onClick={() => toast.push({ variant: 'recipe', title: 'Pass Activated', item: 'golden-apple' })}
+                    onClick={() => toast.push({ variant: 'recipe', title: 'Pass Activated', iconSrc: ORE_ITEM_SPRITE_ASSETS['golden-apple'] })}
                     actions={[
                       { id: 'gift', label: 'Gift to Friend', onClick: () => {} },
                       { id: 'redeem', label: 'Redeem Code', onClick: () => {} },

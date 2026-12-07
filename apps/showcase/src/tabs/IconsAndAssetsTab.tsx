@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
 import {
   ORE_BESPOKE_ICONS,
-  ORE_ITEM_SPRITE_ASSETS,
   ORE_PIXEL_ICON_ASSETS,
   OreBackground,
   OreBadge,
   OreGrid,
   OreIcon,
   OreInput,
-  OreItemSprite,
   OreStack,
   OreSurface,
   OreSwitch,
   OreToolbar,
   OreWindow,
 } from '@ore-widget/react';
-import type { OreBackgroundPattern, OreIconName, OreItemSpriteId } from '@ore-widget/react';
+import type { OreBackgroundPattern, OreIconName } from '@ore-widget/react';
+import { ORE_ITEM_SPRITE_ASSETS, OreItemSprite } from '../components/OreItemSprite';
+import type { OreItemSpriteId } from '../components/OreItemSprite';
 
 const ALL_ASSET_KEYS = (Object.keys(ORE_PIXEL_ICON_ASSETS) as OreIconName[]).filter(
   (k) => k !== ('items_cat' as unknown as OreIconName)
@@ -127,7 +127,7 @@ export function IconsAndAssetsTab() {
         </OreWindow>
 
         <OreWindow
-          title={`OreItemSprite (${sprites.length} Official Mojang 16×16 Item & Block Sprites)`}
+          title={`Showcase Demo Item Sprites (${sprites.length} Mojang 16×16 Item & Block PNGs — Local to Showcase)`}
           variant="elevated"
           headerRight={
             <OreSwitch

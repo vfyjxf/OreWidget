@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { OreGrid, OreSlotFrame, OreSurface } from '../../base';
-import { OreItemSprite } from '../../icons';
-import type { OreItemSpriteId } from '../../icons';
 import { useOreSound } from '../../audio/OreSoundProvider';
 import { OreTooltip, RARITY_COLOR } from './OreTooltip';
 import type { OreItemRarity, OreTooltipVariant } from './OreTooltip';
 
 export interface OreInventoryItem {
   id: string;
-  sprite: OreItemSpriteId;
+  /** Optional item type identifier used for merging identical stacks (defaults to src or name) */
+  itemKey?: string;
+  /** Custom visual icon/sprite element rendered inside the slot */
+  icon?: React.ReactNode;
+  /** Convenience image URL rendered crisp & pixelated inside the slot */
+  src?: string;
   name: string;
   count?: number;
   maxStack?: number;
@@ -85,7 +88,20 @@ export function OreSlot({
         </span>
       )}
 
-      {item && <OreItemSprite item={item.sprite} size={spriteSize} />}
+      {item &&
+        (item.icon ? (
+          item.icon
+        ) : item.src ? (
+          <img
+            src={item.src}
+            alt={item.name}
+            width={spriteSize}
+            height={spriteSize}
+            draggable={false}
+            className="ore-pixel-crisp"
+            style={{ width: spriteSize, height: spriteSize, objectFit: 'contain', pointerEvents: 'none' }}
+          />
+        ) : null)}
 
       {item && item.count !== undefined && item.count > 1 && (
         <span
@@ -310,7 +326,9 @@ export function OreInventory({
     const toItem = next[idx];
 
     // Merge identical stackable items
-    if (fromItem && toItem && fromItem.sprite === toItem.sprite && fromItem.name === toItem.name && (toItem.maxStack ?? 64) > 1) {
+    const fromKey = fromItem ? (fromItem.itemKey ?? fromItem.src ?? fromItem.name) : null;
+    const toKey = toItem ? (toItem.itemKey ?? toItem.src ?? toItem.name) : null;
+    if (fromItem && toItem && fromKey === toKey && fromItem.name === toItem.name && (toItem.maxStack ?? 64) > 1) {
       const max = toItem.maxStack ?? 64;
       const total = (toItem.count ?? 1) + (fromItem.count ?? 1);
       if (total <= max) {
