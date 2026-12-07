@@ -127,7 +127,14 @@ export type {
 
 // L3: Game Modules & Overlays
 export { OreItemTooltipCard, OreTooltip, RARITY_COLOR } from './components/Game/OreTooltip';
-export type { OreItemRarity, OreTooltipContent, OreTooltipProps } from './components/Game/OreTooltip';
+export type {
+  OreItemRarity,
+  OreItemTooltipCardProps,
+  OreTooltipContent,
+  OreTooltipPlacement,
+  OreTooltipProps,
+  OreTooltipVariant,
+} from './components/Game/OreTooltip';
 
 export { OreHotbar, OreInventory, OreSlot } from './components/Game/OreInventory';
 export type {

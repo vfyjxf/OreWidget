@@ -4,7 +4,7 @@ import { OreItemSprite } from '../../icons';
 import type { OreItemSpriteId } from '../../icons';
 import { useOreSound } from '../../audio/OreSoundProvider';
 import { OreTooltip, RARITY_COLOR } from './OreTooltip';
-import type { OreItemRarity } from './OreTooltip';
+import type { OreItemRarity, OreTooltipVariant } from './OreTooltip';
 
 export interface OreInventoryItem {
   id: string;
@@ -29,6 +29,7 @@ export interface OreSlotProps {
   picked?: boolean;
   hotkey?: string | number;
   showTooltip?: boolean;
+  tooltipVariant?: OreTooltipVariant;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   onContextMenu?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   onHoverItem?: (item: OreInventoryItem | null) => void;
@@ -48,6 +49,7 @@ export function OreSlot({
   picked = false,
   hotkey,
   showTooltip = true,
+  tooltipVariant = 'ore',
   onClick,
   onContextMenu,
   onHoverItem,
@@ -135,6 +137,7 @@ export function OreSlot({
 
   return (
     <OreTooltip
+      variant={tooltipVariant}
       content={{
         title: item.name,
         rarity: item.rarity,
@@ -200,15 +203,13 @@ export function OreHotbar({
     <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
       {showItemName && (
         <div
+          className={activeItem ? 'ore-notched ore-label-bg' : undefined}
           style={{
-            minHeight: 22,
-            padding: activeItem ? '2px 10px' : '2px 0',
+            minHeight: 24,
             fontSize: 12.5,
             fontWeight: 700,
             color: activeItem ? RARITY_COLOR[activeItem.rarity ?? 'common'] : 'var(--ore-muted)',
-            background: activeItem ? 'rgba(16, 17, 20, 0.78)' : 'transparent',
-            border: activeItem ? '2px solid var(--ore-ctrl-border)' : '2px solid transparent',
-            textShadow: '0 1px 0 rgba(0, 0, 0, 0.7)',
+            textShadow: '0 1px 0 rgba(0, 0, 0, 0.8)',
           }}
         >
           {activeItem?.name ?? ''}
@@ -245,6 +246,7 @@ export interface OreInventoryProps {
   /** Number of trailing slots styled as separated bottom hotbar row */
   hotbarSlots?: number;
   slotSize?: number;
+  tooltipVariant?: OreTooltipVariant;
   onHoverItem?: (item: OreInventoryItem | null) => void;
 }
 
@@ -255,6 +257,7 @@ export function OreInventory({
   columns = 9,
   hotbarSlots = 9,
   slotSize = 50,
+  tooltipVariant = 'ore',
   onHoverItem,
 }: OreInventoryProps) {
   const [internal, setInternal] = useState<(OreInventoryItem | null)[]>(defaultItems);
@@ -356,6 +359,7 @@ export function OreInventory({
               item={item}
               size={slotSize}
               standalone={false}
+              tooltipVariant={tooltipVariant}
               picked={pickedIndex === i}
               onClick={(e) => handleLeftClick(i, e)}
               onContextMenu={(e) => handleRightClick(i, e)}
@@ -378,6 +382,7 @@ export function OreInventory({
                 item={item}
                 size={slotSize}
                 standalone={false}
+                tooltipVariant={tooltipVariant}
                 picked={pickedIndex === idx}
                 onClick={(e) => handleLeftClick(idx, e)}
                 onContextMenu={(e) => handleRightClick(idx, e)}

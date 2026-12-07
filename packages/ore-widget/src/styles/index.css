@@ -577,7 +577,7 @@
   content: '';
   position: absolute;
   inset: 2px;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.16);
   pointer-events: none;
   z-index: 5;
 }
@@ -1338,22 +1338,113 @@
   background: #ffffff;
 }
 
-/* Minecraft Purple Double-Bordered Tooltip */
-.ore-tooltip-box {
+/* ==========================================================================
+   Official Mojang OreUI Pixel-Notched Tooltip & Label Bg
+   Modeled pixel-for-pixel from `Ore UI - "Tooltip".png` (#181A1B 2px cut corners)
+   and Classic MC Inventory Tooltip (2px cut corners + #5000FF -> #28007F vertical rim)
+   ========================================================================== */
+.ore-notched {
+  clip-path: polygon(
+    2px 0,
+    calc(100% - 2px) 0,
+    calc(100% - 2px) 2px,
+    100% 2px,
+    100% calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%,
+    2px 100%,
+    2px calc(100% - 2px),
+    0 calc(100% - 2px),
+    0 2px,
+    2px 2px
+  );
+}
+
+.ore-label-bg {
+  background: rgba(24, 26, 26, 0.72);
+  padding: 3px 10px;
+}
+
+.ore-tooltip-surface {
+  display: inline-block;
+  width: fit-content;
+  max-width: 280px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #f4f7fa;
+}
+
+/* Variant 1 (Default): Official Bedrock OreUI Matte Charcoal Notched Tooltip */
+.ore-tooltip-surface--ore {
+  padding: 2px;
+  background: #181a1b;
+}
+.ore-tooltip-surface--ore .ore-tooltip-surface__inner {
+  padding: 6px 10px;
+  background: #181a1b;
+  box-shadow:
+    inset 0 2px 0 #33363b,
+    inset 0 -2px 0 #0e1011,
+    inset 2px 0 0 #292c30,
+    inset -2px 0 0 #292c30;
+}
+
+/* Variant 2: Classic Minecraft Inventory Tooltip (notched corners + vertical #5000FF -> #28007F inner border) */
+.ore-tooltip-surface--classic {
+  padding: 2px;
+  background: rgba(16, 0, 16, 0.94);
+}
+.ore-tooltip-surface--classic .ore-tooltip-surface__rim {
+  padding: 2px;
+  background: linear-gradient(to bottom, #5000ff 0%, #28007f 100%);
+}
+.ore-tooltip-surface--classic .ore-tooltip-surface__inner {
+  padding: 6px 10px;
+  background: rgba(16, 0, 16, 0.95);
+}
+
+.ore-tooltip-floating {
   position: fixed;
   z-index: 9999;
   pointer-events: none;
-  min-width: 170px;
-  max-width: 280px;
-  padding: 8px 10px;
-  background: var(--ore-tooltip-bg);
-  color: var(--ore-tooltip-text);
-  border: 2px solid var(--ore-tooltip-border-outer);
-  box-shadow:
-    inset 0 0 0 2px var(--ore-tooltip-border-inner),
-    0 6px 0 rgba(0, 0, 0, 0.45);
-  font-size: 12.5px;
-  line-height: 1.35;
+}
+
+.ore-tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.ore-tooltip-popover {
+  position: absolute;
+  z-index: 9999;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.ore-tooltip-popover--top {
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+}
+.ore-tooltip-popover--bottom {
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+}
+.ore-tooltip-caret {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 4px;
+  background: #181a1b;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.ore-tooltip-popover--top .ore-tooltip-caret {
+  bottom: -4px;
+}
+.ore-tooltip-popover--bottom .ore-tooltip-caret {
+  top: -4px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
 /* Progress / XP Bar */

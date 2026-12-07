@@ -39,6 +39,7 @@ import {
   OreThemeProvider,
   OreToastProvider,
   OreToolbar,
+  OreTooltip,
   OreWindow,
   OreWorldCard,
   useOreSound,
@@ -51,6 +52,7 @@ import type {
   OreIconName,
   OreInventoryItem,
   OreItemSpriteId,
+  OreTooltipVariant,
 } from '@ore-widget/react';
 
 const INITIAL_INVENTORY: (OreInventoryItem | null)[] = [
@@ -190,6 +192,7 @@ function ShowcaseContent() {
   const [hudXp, setHudXp] = useState(74);
   const [bossHp, setBossHp] = useState(68);
   const [spriteGlint, setSpriteGlint] = useState(false);
+  const [tooltipStyle, setTooltipStyle] = useState<OreTooltipVariant>('ore');
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--ore-bg-page)', color: 'var(--ore-ink)' }}>
@@ -352,8 +355,12 @@ function ShowcaseContent() {
                           badge={(on) => <OreIcon name={on ? 'chest' : 'chest-dim'} size={20} />}
                         />
                         <OreJoined>
-                          <OreIconButton aria-label="Undo" icon={<OreIcon name="undo" size={14} />} />
-                          <OreIconButton aria-label="Redo" icon={<OreIcon name="redo" size={14} />} />
+                          <OreTooltip content="Undo (Ctrl+Z)" placement="top">
+                            <OreIconButton aria-label="Undo" icon={<OreIcon name="undo" size={14} />} />
+                          </OreTooltip>
+                          <OreTooltip content="Redo (Ctrl+Y)" placement="top">
+                            <OreIconButton aria-label="Redo" icon={<OreIcon name="redo" size={14} />} />
+                          </OreTooltip>
                         </OreJoined>
                         <OreButton
                           tone="primary"
@@ -628,13 +635,28 @@ function ShowcaseContent() {
                             columns={9}
                             hotbarSlots={9}
                             slotSize={44}
+                            tooltipVariant={tooltipStyle}
                             onHoverItem={setHoveredItem}
                           />
                         </div>
                       </OreWindow>
 
                       <OreStack gap={14}>
-                        <OreWindow title="2×2 Crafting & Tooltip Inspector" variant="elevated">
+                        <OreWindow
+                          title="2×2 Crafting & Tooltip Style"
+                          variant="elevated"
+                          headerRight={
+                            <OreSegmentedControl
+                              aria-label="Tooltip Style"
+                              value={tooltipStyle}
+                              onChange={setTooltipStyle}
+                              options={[
+                                { value: 'ore', label: 'OreUI' },
+                                { value: 'classic', label: 'Classic' },
+                              ]}
+                            />
+                          }
+                        >
                           <OreStack gap={12}>
                             <OreSurface variant="well" padding="md">
                               <OreStack direction="row" align="center" justify="center" gap={14}>
@@ -644,6 +666,7 @@ function ShowcaseContent() {
                                       key={k}
                                       size={42}
                                       standalone={false}
+                                      tooltipVariant={tooltipStyle}
                                       item={{ id: `p${k}`, sprite: 'oak-planks', name: 'Oak Planks' }}
                                     />
                                   ))}
@@ -653,6 +676,7 @@ function ShowcaseContent() {
                                   size={48}
                                   standalone
                                   selected
+                                  tooltipVariant={tooltipStyle}
                                   item={{
                                     id: 'ct',
                                     sprite: 'crafting-table',
@@ -672,13 +696,23 @@ function ShowcaseContent() {
                               </OreStack>
                             </OreSurface>
 
-                            <OreItemTooltipCard
-                              title={hoveredItem?.name ?? 'Hover any item slot'}
-                              rarity={hoveredItem?.rarity ?? 'common'}
-                              enchantments={hoveredItem?.enchantments}
-                              stats={hoveredItem?.stats}
-                              lore={hoveredItem?.lore ?? ['Hover or click slots in the inventory grid to inspect metadata.']}
-                            />
+                            <OreSurface
+                              variant="well"
+                              padding="md"
+                              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}
+                            >
+                              <OreItemTooltipCard
+                                variant={tooltipStyle}
+                                title={hoveredItem?.name ?? 'Diamond Sword'}
+                                rarity={hoveredItem?.rarity ?? 'rare'}
+                                enchantments={hoveredItem?.enchantments ?? ['Sharpness V', 'Unbreaking III']}
+                                stats={hoveredItem?.stats ?? ['+10 Attack Damage']}
+                                lore={hoveredItem?.lore}
+                              />
+                              <span style={{ fontSize: 11.5, color: 'var(--ore-muted)', maxWidth: 160 }}>
+                                官方 2px 像素切角提示框，悬停任意物品槽或按钮实时跟随。
+                              </span>
+                            </OreSurface>
                           </OreStack>
                         </OreWindow>
 
