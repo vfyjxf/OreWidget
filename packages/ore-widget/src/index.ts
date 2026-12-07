@@ -167,6 +167,52 @@ export type {
   OreToolbarProps,
 } from './components/Navigation/OreNavigation';
 
+export {
+  OreFilterChips,
+  OrePagination,
+  OreSidebar,
+  OreStepper,
+} from './components/Navigation/OreNavigationExtra';
+export type {
+  OreFilterChipOption,
+  OreFilterChipsProps,
+  OrePaginationProps,
+  OreSidebarGroup,
+  OreSidebarItem,
+  OreSidebarProps,
+  OreStepItem,
+  OreStepperProps,
+} from './components/Navigation/OreNavigationExtra';
+
+export {
+  OreAvatar,
+  OreAvatarGroup,
+  OreCodeBlock,
+  OreEmptyState,
+  OreKeyValueList,
+  OreSkeleton,
+  OreStatCard,
+  OreTable,
+  OreTimeline,
+  OreTreeView,
+} from './components/Data/OreDataDisplay';
+export type {
+  OreAvatarGroupProps,
+  OreAvatarProps,
+  OreAvatarStatus,
+  OreCodeBlockProps,
+  OreEmptyStateProps,
+  OreKeyValueItem,
+  OreKeyValueListProps,
+  OreSkeletonProps,
+  OreStatCardProps,
+  OreTableColumn,
+  OreTableProps,
+  OreTimelineItem,
+  OreTreeNode,
+  OreTreeViewProps,
+} from './components/Data/OreDataDisplay';
+
 export { OreBadge, OreBanner, OreSpinner, OreWindow } from './components/Feedback/OreFeedback';
 export type {
   OreBadgeProps,
@@ -205,3 +251,37 @@ export type {
 
 export { OreModal, OreToastProvider, useOreToast } from './components/Overlay/OreOverlay';
 export type { OreModalProps, OreToastOptions, OreToastVariant } from './components/Overlay/OreOverlay';
+
+export {
+  OreCommandPalette,
+  OreConfirmDialog,
+  OreDrawer,
+  OreDropdownMenu,
+  OrePopover,
+} from './components/Overlay/OreOverlaysExtra';
+export type {
+  OreCommandPaletteItem,
+  OreCommandPaletteProps,
+  OreConfirmDialogProps,
+  OreDrawerProps,
+  OreDropdownMenuProps,
+  OreMenuEntry,
+  OrePopoverProps,
+} from './components/Overlay/OreOverlaysExtra';
+
+export {
+  DEFAULT_CRAFTING_RECIPES,
+  OreChatBox,
+  OreCraftingGrid,
+  OreScoreboard,
+  OreServerCard,
+} from './components/Game/OreGameModulesExtra';
+export type {
+  OreChatBoxProps,
+  OreChatMessage,
+  OreCraftingGridProps,
+  OreCraftingRecipe,
+  OreScoreboardEntry,
+  OreScoreboardProps,
+  OreServerCardProps,
+} from './components/Game/OreGameModulesExtra';

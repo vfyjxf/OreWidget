@@ -3,13 +3,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import {
   OreButton,
+  OreChatBox,
   OreColorPicker,
+  OreCommandPalette,
+  OreCraftingGrid,
+  OreDropdownMenu,
   OreIcon,
   OreInventory,
   OreModal,
   OreNumberInput,
+  OrePagination,
   OreSelect,
+  OreStepper,
   OreSwitch,
+  OreTable,
   OreTabs,
   OreTagInput,
   OreThemeProvider,
@@ -175,5 +182,81 @@ describe('@ore-widget/react core library', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Diamond #2CC7BF/i }));
     expect(onColor).toHaveBeenCalledWith('#2CC7BF');
+  });
+
+  it('supports Data, Navigation, Overlay & Game companion components (Table, Pagination, Stepper, DropdownMenu, CommandPalette, CraftingGrid, ChatBox)', () => {
+    const onPage = vi.fn();
+    const onStep = vi.fn();
+    const onMenu = vi.fn();
+    const onPaletteRun = vi.fn();
+    const onCraft = vi.fn();
+    const onChat = vi.fn();
+
+    render(
+      <OreThemeProvider>
+        <OreTable
+          columns={[
+            { key: 'name', header: 'Player', sortable: true },
+            { key: 'lvl', header: 'Level', sortable: true, sortValue: (r) => r.lvl },
+          ]}
+          data={[
+            { id: '1', name: 'Zed', lvl: 10 },
+            { id: '2', name: 'Alex', lvl: 30 },
+          ]}
+        />
+        <OrePagination page={1} totalPages={5} onChange={onPage} />
+        <OreStepper
+          activeIndex={0}
+          onStepClick={onStep}
+          steps={[
+            { id: 'a', label: 'Info' },
+            { id: 'b', label: 'Launch' },
+          ]}
+        />
+        <OreDropdownMenu
+          trigger={<OreButton>More Actions</OreButton>}
+          items={[{ id: 'dup', label: 'Duplicate', onSelect: onMenu }]}
+        />
+        <OreCommandPalette
+          open
+          onClose={() => {}}
+          items={[{ id: 'c1', label: 'Teleport Spawn', onSelect: onPaletteRun }]}
+        />
+        <OreCraftingGrid onCraft={onCraft} />
+        <OreChatBox messages={[{ id: 'm1', sender: 'Steve', text: 'Hello' }]} onSend={onChat} />
+      </OreThemeProvider>
+    );
+
+    // Table sorting
+    fireEvent.click(screen.getByText('Player'));
+    const rows = screen.getAllByRole('row');
+    expect(rows[1]).toHaveTextContent('Alex');
+
+    // Pagination
+    fireEvent.click(screen.getByRole('button', { name: '2' }));
+    expect(onPage).toHaveBeenCalledWith(2);
+
+    // Stepper
+    fireEvent.click(screen.getByRole('button', { name: /Launch/i }));
+    expect(onStep).toHaveBeenCalledWith(1);
+
+    // DropdownMenu
+    fireEvent.click(screen.getByRole('button', { name: 'More Actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Duplicate' }));
+    expect(onMenu).toHaveBeenCalledTimes(1);
+
+    // CommandPalette
+    fireEvent.click(screen.getByRole('option', { name: /Teleport Spawn/i }));
+    expect(onPaletteRun).toHaveBeenCalledTimes(1);
+
+    // CraftingGrid default recipe output click (last slot button matching Diamond Sword)
+    const swordBtns = screen.getAllByRole('button', { name: 'Diamond Sword' });
+    fireEvent.click(swordBtns[swordBtns.length - 1]);
+    expect(onCraft).toHaveBeenCalledTimes(1);
+
+    // ChatBox send
+    fireEvent.change(screen.getByPlaceholderText('Send message or /command...'), { target: { value: 'GG!' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(onChat).toHaveBeenCalledWith('GG!');
   });
 });

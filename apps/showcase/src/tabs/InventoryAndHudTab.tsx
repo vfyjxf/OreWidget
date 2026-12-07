@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import {
+  OreChatBox,
+  OreCraftingGrid,
   OreGrid,
   OreHotbar,
   OreHudBars,
@@ -7,7 +9,9 @@ import {
   OreInventory,
   OreItemTooltipCard,
   OreProgressBar,
+  OreScoreboard,
   OreSegmentedControl,
+  OreServerCard,
   OreSlider,
   OreSlot,
   OreStack,
@@ -15,7 +19,7 @@ import {
   OreWindow,
   useOreToast,
 } from '@ore-widget/react';
-import type { OreInventoryItem, OreTooltipVariant } from '@ore-widget/react';
+import type { OreChatMessage, OreInventoryItem, OreTooltipVariant } from '@ore-widget/react';
 
 const INITIAL_INVENTORY: (OreInventoryItem | null)[] = [
   {
@@ -118,6 +122,12 @@ export function InventoryAndHudTab() {
   const [hudXp, setHudXp] = useState(74);
   const [bossHp, setBossHp] = useState(68);
   const [tooltipStyle, setTooltipStyle] = useState<OreTooltipVariant>('ore');
+  const [selectedServer, setSelectedServer] = useState('s1');
+  const [chatMsgs, setChatMsgs] = useState<OreChatMessage[]>([
+    { id: 'm1', timestamp: '20:41', text: 'Steve joined the game', tone: 'system' },
+    { id: 'm2', timestamp: '20:42', sender: 'Alex', text: 'Grabbing diamonds for a Beacon!' },
+    { id: 'm3', timestamp: '20:43', text: 'Alex has made the advancement [Beaconator]', tone: 'success' },
+  ]);
 
   return (
     <OreSurface variant="panel" padding="lg">
@@ -283,6 +293,105 @@ export function InventoryAndHudTab() {
             按数字键 1–9 或点击快捷栏格子切换选中物品
           </span>
         </OreSurface>
+
+        {/* New Game Companion Modules: Interactive 3x3 Crafting Table, Live Chat + Scoreboard, Multiplayer Server List */}
+        <OreGrid columns="auto-fill" minColumnWidth={450} gap={16} style={{ alignItems: 'start' }}>
+          <OreWindow
+            title="Interactive 3×3 Crafting Table (OreCraftingGrid)"
+            subtitle="Click recipe presets or toggle slots · Click output to craft"
+            icon={<OreIcon name="crafting-table" size={18} />}
+            variant="elevated"
+          >
+            <OreCraftingGrid
+              onCraft={(item) =>
+                toast.push({ variant: 'recipe', eyebrow: 'ITEM CRAFTED!', title: item.name, item: item.sprite })
+              }
+            />
+          </OreWindow>
+
+          <OreWindow
+            title="Multiplayer Server List (OreServerCard)"
+            subtitle="Official Mojang ping signal icons + online player count"
+            icon={<OreIcon name="ui-server" size={18} />}
+            variant="elevated"
+          >
+            <OreStack gap={8}>
+              <OreServerCard
+                name="Aether Peaks SMP"
+                address="play.orewidget.gg:19132"
+                motd="Vanilla+ Survival · Land Claims & Seasonal Events"
+                playersOnline={14}
+                playersMax={20}
+                pingMs={24}
+                icon="overworld"
+                selected={selectedServer === 's1'}
+                onSelect={() => setSelectedServer('s1')}
+                onJoin={() => toast.push({ variant: 'task', title: 'Connecting to Aether Peaks', item: 'emerald' })}
+              />
+              <OreServerCard
+                name="Redstone Mechanics Lab"
+                address="redstone.orewidget.gg:19132"
+                motd="Creative Plots · WorldEdit & Command Blocks"
+                playersOnline={38}
+                playersMax={60}
+                pingMs={112}
+                icon="redstone-lamp"
+                selected={selectedServer === 's2'}
+                onSelect={() => setSelectedServer('s2')}
+                onJoin={() => toast.push({ variant: 'goal', title: 'Joining Redstone Lab', item: 'redstone' })}
+              />
+              <OreServerCard
+                name="Bastion Hardcore Season 4"
+                address="hc.orewidget.gg:19132"
+                motd="Maintenance in progress — back in 10 minutes"
+                playersOnline={0}
+                playersMax={40}
+                pingMs={null}
+                icon="nether-portal"
+                selected={selectedServer === 's3'}
+                onSelect={() => setSelectedServer('s3')}
+                onJoin={() => {}}
+              />
+            </OreStack>
+          </OreWindow>
+        </OreGrid>
+
+        <OreWindow
+          title="In-Game Chat Console (OreChatBox) & Sidebar Scoreboard (OreScoreboard)"
+          icon={<OreIcon name="ui-chat" size={18} />}
+          variant="elevated"
+        >
+          <OreStack direction="row" gap={16} wrap align="flex-start">
+            <div style={{ flex: 1, minWidth: 300 }}>
+              <OreChatBox
+                messages={chatMsgs}
+                onSend={(text) =>
+                  setChatMsgs((prev) => [
+                    ...prev,
+                    {
+                      id: `m-${Date.now()}`,
+                      timestamp: 'NOW',
+                      sender: text.startsWith('/') ? undefined : 'You',
+                      text,
+                      tone: text.startsWith('/') ? 'system' : 'player',
+                    },
+                  ])
+                }
+              />
+            </div>
+            <OreScoreboard
+              title="AETHER PEAKS SMP"
+              entries={[
+                { label: 'Online Players', score: 14, color: '#55FF55' },
+                { label: 'Emerald Bank', score: '2,480', color: '#55FFFF' },
+                { label: 'World Day', score: 148 },
+                { label: 'Deaths', score: 3 },
+                { label: 'TPS', score: '20.0', color: '#FFFF55' },
+              ]}
+              footer="play.orewidget.gg"
+            />
+          </OreStack>
+        </OreWindow>
       </OreStack>
     </OreSurface>
   );

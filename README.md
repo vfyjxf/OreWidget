@@ -9,16 +9,17 @@ A **Minecraft Bedrock OreUI** React + TypeScript component library built on a fi
 - **4 Pluggable Hover Modes (`hoverStyle`)**: `lift` (H1), `contour` (H2), `thumb` (H3), and `semantic` (H4).
 - **Zero-Network Bundled Assets**: 58 official Mojang Bedrock UI icons, 66 official OreUI / HUD textures, 44 official 16×16 item sprites, 21 pixel glyphs, 7 procedural backgrounds, and optional Web Audio UI SFX.
 
-## Architecture & Components (46 Exports)
+## Architecture & Components (69 Exports)
 
 | Layer | Exports |
 | :--- | :--- |
 | **L0 · Theme & Audio** | `OreThemeProvider`, `useOreTheme`, `createOreTheme`, `OreSoundProvider`, `useOreSound` |
 | **L1 · Base Primitives** | `OreBrick`, `OreSurface`, `OreTrack`, `OreThumb`, `OreSlotFrame`, `OreFocusBrackets`, `OreBackground`, `OreStack`, `OreGrid`, `OreJoined`, `OreDivider` |
-| **L2 · Buttons & Nav** | `OreButton`, `OreIconButton`, `OreSplitButton`, `OreTileButton`, `OreSegmentedControl`, `OreTabs`, `OreHeaderBar`, `OreToolbar`, `OreAccordion`, `OreBreadcrumb` |
+| **L2 · Buttons & Nav** | `OreButton`, `OreIconButton`, `OreSplitButton`, `OreTileButton`, `OreSegmentedControl`, `OreTabs`, `OreHeaderBar`, `OreToolbar`, `OreAccordion`, `OreBreadcrumb`, `OrePagination`, `OreStepper`, `OreSidebar`, `OreFilterChips` |
 | **L2 · Forms & Controls** | `OreSwitch` (4 shapes × 4 sizes), `OreSlider`, `OreRangeSlider`, `OreCounterStepper`, `OreNumberInput`, `OreInput`, `OreTextarea`, `OreSelect`, `OreMultiSelect`, `OreCommandInput`, `OreTagInput`, `OreColorPicker`, `OreRating`, `OreKeybindInput`, `OreCheckbox`, `OreRadioGroup`, `OreDropzone`, `OreFieldset`, `OreFormRow` |
-| **L2 · Feedback & Overlay** | `OreBadge`, `OreBanner`, `OreSpinner`, `OreWindow`, `OreModal`, `OreToastProvider`, `useOreToast` |
-| **L3 · Game Modules & Assets** | `OreInventory`, `OreSlot`, `OreHotbar`, `OreTooltip`, `OreItemTooltipCard`, `OreProgressBar`, `OreHudBars`, `OreWorldCard`, `OreIcon`, `OreItemSprite` |
+| **L2 · Data Display** | `OreTable`, `OreStatCard`, `OreKeyValueList`, `OreAvatar`, `OreAvatarGroup`, `OreEmptyState`, `OreCodeBlock`, `OreTimeline`, `OreTreeView`, `OreSkeleton` |
+| **L2 · Feedback & Overlays** | `OreBadge`, `OreBanner`, `OreSpinner`, `OreWindow`, `OreModal`, `OreDrawer`, `OrePopover`, `OreDropdownMenu`, `OreConfirmDialog`, `OreCommandPalette`, `OreToastProvider`, `useOreToast` |
+| **L3 · Game Modules & Assets** | `OreInventory`, `OreSlot`, `OreHotbar`, `OreCraftingGrid`, `OreChatBox`, `OreScoreboard`, `OreServerCard`, `OreTooltip`, `OreItemTooltipCard`, `OreProgressBar`, `OreHudBars`, `OreWorldCard`, `OreIcon`, `OreItemSprite` |
 
 ## Quick Start
 
@@ -63,7 +64,7 @@ export function App() {
 ```text
 OreWidget/
 ├── packages/ore-widget/   # @ore-widget/react library (components, themes, CSS, bundled Mojang PNGs)
-└── apps/showcase/         # 6-tab interactive Showcase & Playground
+└── apps/showcase/         # 7-tab interactive Showcase & Playground
 ```
 
 ## Scripts

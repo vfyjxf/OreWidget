@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   OreBackground,
   OreBadge,
   OreBanner,
   OreButton,
+  OreCommandPalette,
   OreHeaderBar,
   OreIcon,
   OreIconButton,
@@ -21,6 +22,7 @@ import {
 } from '@ore-widget/react';
 import { BaseAndButtonsTab } from './tabs/BaseAndButtonsTab';
 import { ControlsAndFormsTab } from './tabs/ControlsAndFormsTab';
+import { DataAndMenusTab } from './tabs/DataAndMenusTab';
 import { FeedbackAndNavTab } from './tabs/FeedbackAndNavTab';
 import { InventoryAndHudTab } from './tabs/InventoryAndHudTab';
 import { CompositionsTab } from './tabs/CompositionsTab';
@@ -31,8 +33,21 @@ function ShowcaseContent() {
   const sound = useOreSound();
   const toast = useOreToast();
 
+  const [activeTab, setActiveTab] = useState('base');
   const [modalOpen, setModalOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [worldName, setWorldName] = useState('Aether Peaks Survival');
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--ore-bg-page)', color: 'var(--ore-ink)' }}>
@@ -40,7 +55,7 @@ function ShowcaseContent() {
       <div style={{ position: 'sticky', top: 0, zIndex: 40 }}>
         <OreHeaderBar
           title="OreWidget · @ore-widget/react"
-          subtitle="Game-Authentic Minecraft Bedrock OreUI Component Library · All 46 Components & Compositions"
+          subtitle="Game-Authentic Minecraft Bedrock OreUI Component Library · 69 Components & Compositions"
           left={<OreIcon name="chest" size={24} />}
           right={
             <>
@@ -65,6 +80,14 @@ function ShowcaseContent() {
                   { value: 'semantic', label: 'H4' },
                 ]}
               />
+              <OreButton
+                size="sm"
+                tone="neutral"
+                iconLeft={<OreIcon name="ui-search" size={14} />}
+                onClick={() => setPaletteOpen(true)}
+              >
+                ⌘K
+              </OreButton>
               <OreButton
                 size="sm"
                 tone="neutral"
@@ -106,7 +129,7 @@ function ShowcaseContent() {
             <div style={{ maxWidth: 650 }}>
               <OreStack direction="row" gap={8} wrap style={{ marginBottom: 10 }}>
                 <OreBadge tone="primary">Bedrock OreUI</OreBadge>
-                <OreBadge tone="accent">46 Components</OreBadge>
+                <OreBadge tone="accent">69 Components</OreBadge>
                 <OreBadge tone="neutral">Dark + Light Themes</OreBadge>
                 <OreBadge tone="epic">H1–H4 Hover Modes</OreBadge>
               </OreStack>
@@ -161,36 +184,43 @@ function ShowcaseContent() {
       {/* Main Content 6-Tab Full Gallery */}
       <main style={{ maxWidth: 1180, margin: '0 auto', padding: '20px 20px 56px' }}>
         <OreTabs
-          defaultActiveId="base"
+          activeId={activeTab}
+          onChange={setActiveTab}
           items={[
             {
               id: 'base',
               label: 'Base & Buttons',
-              icon: <OreIcon name="command-block" size={20} />,
+              icon: <OreIcon name="command-block" size={18} />,
               content: <BaseAndButtonsTab onOpenModal={() => setModalOpen(true)} />,
             },
             {
               id: 'controls',
-              label: 'Controls & Forms',
-              icon: <OreIcon name="wrench" size={20} />,
+              label: 'Forms',
+              icon: <OreIcon name="wrench" size={18} />,
               content: <ControlsAndFormsTab />,
+            },
+            {
+              id: 'data',
+              label: 'Data & Menus',
+              icon: <OreIcon name="ui-storage" size={18} />,
+              content: <DataAndMenusTab onOpenPalette={() => setPaletteOpen(true)} />,
             },
             {
               id: 'feedback',
               label: 'Feedback & Nav',
-              icon: <OreIcon name="ui-bell" size={20} />,
+              icon: <OreIcon name="ui-bell" size={18} />,
               content: <FeedbackAndNavTab />,
             },
             {
               id: 'inventory',
               label: 'Inventory & HUD',
-              icon: <OreIcon name="chest" size={20} />,
+              icon: <OreIcon name="chest" size={18} />,
               content: <InventoryAndHudTab />,
             },
             {
               id: 'compositions',
               label: 'Compositions',
-              icon: <OreIcon name="overworld" size={20} />,
+              icon: <OreIcon name="overworld" size={18} />,
               content: (
                 <CompositionsTab
                   worldName={worldName}
@@ -202,7 +232,7 @@ function ShowcaseContent() {
             {
               id: 'assets',
               label: 'Icons & Assets',
-              icon: <OreIcon name="enchanted-book" size={20} />,
+              icon: <OreIcon name="enchanted-book" size={18} />,
               content: <IconsAndAssetsTab />,
             },
           ]}
@@ -247,6 +277,53 @@ function ShowcaseContent() {
           <OreSwitch fullWidth label="Compress NBT Regions" />
         </OreStack>
       </OreModal>
+      {/* Global Command Palette (⌘K) */}
+      <OreCommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        items={[
+          {
+            id: 'nav-data',
+            label: 'Go to Data & Menus',
+            description: 'Table, StatCard, TreeView, Drawer, DropdownMenu, Stepper',
+            group: 'Navigate',
+            icon: <OreIcon name="ui-storage" size={16} />,
+            onSelect: () => setActiveTab('data'),
+          },
+          {
+            id: 'nav-inv',
+            label: 'Go to Inventory & HUD',
+            description: 'Survival Inventory, 3×3 Crafting, Chat, Scoreboard, Servers',
+            group: 'Navigate',
+            icon: <OreIcon name="chest" size={16} />,
+            onSelect: () => setActiveTab('inventory'),
+          },
+          {
+            id: 'toggle-theme',
+            label: `Switch to ${themeId === 'ore-dark' ? 'Light' : 'Dark'} Theme`,
+            description: 'Toggle between OreUI Dark & OreUI Light presets',
+            group: 'Theme',
+            icon: <OreIcon name={themeId === 'ore-dark' ? 'sun' : 'sunset'} size={16} />,
+            shortcut: 'T',
+            onSelect: () => setTheme(themeId === 'ore-dark' ? 'ore-light' : 'ore-dark'),
+          },
+          {
+            id: 'push-toast',
+            label: 'Trigger Challenge Advancement Toast',
+            description: 'Test official 9-slice Minecraft advancement toast',
+            group: 'Action',
+            icon: <OreIcon name="challenge" size={16} />,
+            onSelect: () => toast.push({ variant: 'challenge', title: 'Cover Me in Debris', item: 'netherite-pickaxe' }),
+          },
+          {
+            id: 'open-backup',
+            label: 'Open World Backup Dialog',
+            group: 'Action',
+            icon: <OreIcon name="ui-backup" size={16} />,
+            onSelect: () => setModalOpen(true),
+          },
+        ]}
+      />
     </div>
   );
 }
