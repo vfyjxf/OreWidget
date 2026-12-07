@@ -161,7 +161,7 @@ const ALL_PATTERNS: { id: OreBackgroundPattern; label: string }[] = [
 const HOVER_MODES: { id: OreHoverStyle; label: string; desc: string }[] = [
   { id: 'lift', label: 'H1 · Native Lift', desc: '面片与四边亮内框自然提亮，无突兀外框' },
   { id: 'contour', label: 'H2 · Stepped Contour', desc: 'Bedrock 台阶白边轮廓，紧贴像素外形' },
-  { id: 'thumb', label: 'H3 · Thumb Focus', desc: '徽章稳重、滑块亮白 + 底唇 LED 点亮' },
+  { id: 'thumb', label: 'H3 · Thumb Focus', desc: '徽章稳重、滑块金属提亮 + 底唇 LED 点亮' },
   { id: 'semantic', label: 'H4 · Semantic Rim', desc: '开态翠绿语义内框，关态银白柔光' },
 ];
 
@@ -243,11 +243,11 @@ function ShowcaseContent() {
               <OreButton
                 size="sm"
                 tone="primary"
-                iconLeft={<OreIcon name="sparkle" size={12} />}
+                iconLeft={<OreIcon name="sparkle" size={14} />}
                 onClick={() =>
                   toast.push({
+                    variant: 'task',
                     title: 'Diamonds!',
-                    description: 'Acquired authentic OreUI components',
                     item: 'diamond',
                   })
                 }
