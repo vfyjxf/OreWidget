@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { OreBrick, OreJoined } from '../../base';
 import { OreIcon } from '../../icons';
 import { useOreSound } from '../../audio/OreSoundProvider';
@@ -146,14 +146,16 @@ export function OreStepper({ steps, activeIndex, onStepClick }: OreStepperProps)
 }
 
 /* ==========================================================================
-   3. OreSidebar (Grouped App / Bedrock Settings Navigation Rail)
+   3. OreSidebar (Collapsible Multi-Level Navigation Rail)
    ========================================================================== */
 export interface OreSidebarItem {
   id: string;
   label: string;
   icon?: React.ReactNode;
   badge?: string | number;
+  badgeTone?: 'neutral' | 'primary' | 'accent' | 'warning' | 'danger' | 'epic';
   disabled?: boolean;
+  children?: OreSidebarItem[];
 }
 
 export interface OreSidebarGroup {
@@ -168,6 +170,33 @@ export interface OreSidebarProps {
   header?: React.ReactNode;
   footer?: React.ReactNode;
   width?: number;
+  collapsedWidth?: number;
+  collapsed?: boolean;
+  defaultExpandedIds?: string[];
+  expandedIds?: string[];
+  onExpandedChange?: (ids: string[]) => void;
+  /** Highlight palette for active item & ancestor branch ('primary' emerald or 'accent' sky blue) */
+  accentTone?: 'primary' | 'accent';
+}
+
+function collectAncestorIds(groups: OreSidebarGroup[], targetId: string): string[] {
+  const path: string[] = [];
+  const walk = (items: OreSidebarItem[], trail: string[]): boolean => {
+    for (const item of items) {
+      if (item.id === targetId) {
+        path.push(...trail);
+        return true;
+      }
+      if (item.children?.length && walk(item.children, [...trail, item.id])) {
+        return true;
+      }
+    }
+    return false;
+  };
+  for (const g of groups) {
+    if (walk(g.items, [])) break;
+  }
+  return path;
 }
 
 export function OreSidebar({
@@ -176,53 +205,120 @@ export function OreSidebar({
   onSelect,
   header,
   footer,
-  width = 220,
+  width = 232,
+  collapsedWidth = 58,
+  collapsed = false,
+  defaultExpandedIds,
+  expandedIds: controlledExpanded,
+  onExpandedChange,
+  accentTone = 'primary',
 }: OreSidebarProps) {
   const sound = useOreSound();
+  const ancestorIds = useMemo(() => new Set(collectAncestorIds(groups, activeId)), [groups, activeId]);
+
+  const [internalExpanded, setInternalExpanded] = useState<string[]>(() => {
+    const initial = new Set<string>(defaultExpandedIds ?? []);
+    for (const id of collectAncestorIds(groups, activeId)) initial.add(id);
+    return Array.from(initial);
+  });
+
+  const expandedSet = useMemo(
+    () => new Set(controlledExpanded ?? internalExpanded),
+    [controlledExpanded, internalExpanded]
+  );
+
+  const toggleExpand = (id: string) => {
+    const next = new Set(expandedSet);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    const list = Array.from(next);
+    if (controlledExpanded === undefined) setInternalExpanded(list);
+    onExpandedChange?.(list);
+  };
+
+  const renderItem = (item: OreSidebarItem, depth: number) => {
+    const hasChildren = Boolean(item.children && item.children.length > 0);
+    const active = item.id === activeId;
+    const isAncestor = ancestorIds.has(item.id);
+    const isExpanded = !collapsed && expandedSet.has(item.id);
+
+    return (
+      <div key={item.id} className="ore-sidebar__node">
+        <button
+          type="button"
+          disabled={item.disabled}
+          title={collapsed ? item.label : undefined}
+          aria-expanded={hasChildren ? isExpanded : undefined}
+          aria-current={active ? 'page' : undefined}
+          data-active={active ? 'true' : undefined}
+          data-ancestor={!active && isAncestor ? 'true' : undefined}
+          data-depth={depth}
+          className={`ore-sidebar__item${depth > 0 ? ' ore-sidebar__item--child' : ''}`}
+          style={!collapsed && depth > 0 ? { paddingLeft: 14 + depth * 22 } : undefined}
+          onClick={() => {
+            if (item.disabled) return;
+            sound.play('tab');
+            if (hasChildren) {
+              if (collapsed) {
+                const firstEnabled = item.children!.find((c) => !c.disabled);
+                if (firstEnabled) onSelect(firstEnabled.id);
+              } else {
+                toggleExpand(item.id);
+              }
+              return;
+            }
+            onSelect(item.id);
+          }}
+        >
+          {item.icon ? (
+            <span className="ore-sidebar__icon" aria-hidden="true">
+              {item.icon}
+            </span>
+          ) : depth === 0 && !collapsed ? (
+            <span className="ore-sidebar__icon-spacer" aria-hidden="true" />
+          ) : null}
+
+          {!collapsed && (
+            <span className="ore-sidebar__label">{item.label}</span>
+          )}
+
+          {!collapsed && item.badge !== undefined && (
+            <OreBadge tone={item.badgeTone ?? (active ? 'neutral' : accentTone)}>{item.badge}</OreBadge>
+          )}
+
+          {!collapsed && hasChildren && (
+            <span className="ore-sidebar__chevron" data-open={isExpanded ? 'true' : undefined} aria-hidden="true">
+              <OreIcon name="chevron-down" size={12} />
+            </span>
+          )}
+        </button>
+
+        {hasChildren && !collapsed && (
+          <div className="ore-sidebar__sub-collapse" data-open={isExpanded ? 'true' : undefined}>
+            <div className="ore-sidebar__sub-list">
+              {item.children!.map((child) => renderItem(child, depth + 1))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
-    <aside className="ore-sidebar" style={{ width, flexShrink: 0 }}>
-      {header && (
-        <div style={{ padding: '10px 12px', borderBottom: '2px solid var(--ore-rule)', background: 'var(--ore-bg-header)' }}>
-          {header}
-        </div>
-      )}
-      <div style={{ padding: 6, flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <aside
+      className={`ore-sidebar ore-sidebar--${accentTone}${collapsed ? ' ore-sidebar--collapsed' : ''}`}
+      style={{ width: collapsed ? collapsedWidth : width, flexShrink: 0 }}
+    >
+      {header && <div className="ore-sidebar__header">{header}</div>}
+      <nav className="ore-sidebar__body">
         {groups.map((g, gi) => (
-          <div key={gi} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {g.label && <div className="ore-sidebar__group-label">{g.label}</div>}
-            {g.items.map((item) => {
-              const active = item.id === activeId;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={item.disabled}
-                  data-active={active ? 'true' : undefined}
-                  className="ore-sidebar__item"
-                  onClick={() => {
-                    if (item.disabled) return;
-                    sound.play('tab');
-                    onSelect(item.id);
-                  }}
-                >
-                  {item.icon}
-                  <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {item.label}
-                  </span>
-                  {item.badge !== undefined && (
-                    <OreBadge tone={active ? 'neutral' : 'primary'}>{item.badge}</OreBadge>
-                  )}
-                </button>
-              );
-            })}
+          <div key={gi} className="ore-sidebar__group">
+            {g.label && !collapsed && <div className="ore-sidebar__group-label">{g.label}</div>}
+            {g.items.map((item) => renderItem(item, 0))}
           </div>
         ))}
-      </div>
-      {footer && (
-        <div style={{ padding: '8px 10px', borderTop: '2px solid var(--ore-rule)', background: 'var(--ore-bg-footer)' }}>
-          {footer}
-        </div>
-      )}
+      </nav>
+      {footer && <div className="ore-sidebar__footer">{footer}</div>}
     </aside>
   );
 }

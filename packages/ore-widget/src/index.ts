@@ -249,7 +249,12 @@ export type {
 } from './components/Game/OreHud';
 
 export { OreModal, OreToastProvider, useOreToast } from './components/Overlay/OreOverlay';
-export type { OreModalProps, OreToastOptions, OreToastVariant } from './components/Overlay/OreOverlay';
+export type {
+  OreModalProps,
+  OreToastOptions,
+  OreToastSurface,
+  OreToastVariant,
+} from './components/Overlay/OreOverlay';
 
 export {
   OreCommandPalette,

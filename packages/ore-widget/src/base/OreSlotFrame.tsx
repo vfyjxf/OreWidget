@@ -10,6 +10,8 @@ export interface OreSlotFrameProps extends React.ButtonHTMLAttributes<HTMLButton
   picked?: boolean;
   /** Wraps slot contents in animated Minecraft enchanted shimmer glint */
   glint?: boolean;
+  /** Optional image URL used as alpha mask so glint clips cleanly to the sprite silhouette */
+  glintMaskSrc?: string;
 }
 
 /**
@@ -25,6 +27,7 @@ export const OreSlotFrame = forwardRef<HTMLButtonElement, OreSlotFrameProps>(fun
     selected = false,
     picked = false,
     glint = false,
+    glintMaskSrc,
     className,
     style,
     type = 'button',
@@ -50,7 +53,20 @@ export const OreSlotFrame = forwardRef<HTMLButtonElement, OreSlotFrameProps>(fun
       style={{ '--ore-slot-size': `${size}px`, ...style } as React.CSSProperties}
       {...rest}
     >
-      {glint ? <span className="ore-glint">{children}</span> : children}
+      {glint ? (
+        <span
+          className={`ore-glint${glintMaskSrc ? ' ore-glint--masked' : ''}`}
+          style={
+            glintMaskSrc
+              ? ({ '--ore-glint-mask': `url("${glintMaskSrc}")` } as React.CSSProperties)
+              : undefined
+          }
+        >
+          {children}
+        </span>
+      ) : (
+        children
+      )}
     </button>
   );
 });

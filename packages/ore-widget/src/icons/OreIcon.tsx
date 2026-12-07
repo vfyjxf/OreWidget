@@ -363,6 +363,66 @@ const MONO_WHITE_ICONS = new Set<string>([
   'arrow',
 ]);
 
+/** Native [width, height] of bundled PNG icons used to avoid nearest-neighbor aliasing on downscale or fractional ratios */
+const ICON_NATIVE_MAX: Record<string, number> = {
+  accessibility: 24, account: 24, 'achievement-book': 24, anvil: 112, arrow: 10,
+  'auto-save': 30, barrier: 96, beehive: 24, 'book-quill': 24, bookshelf: 24,
+  challenge: 48, chest: 24, 'command-block': 24, compass: 24, compete: 48,
+  construction: 17, controller: 24, 'crafting-table': 24, creative: 14,
+  'enchanted-book': 16, 'enchanting-table': 24, envelope: 24, equipment: 17,
+  everything: 48, explore: 48, expression: 48, friends: 24, furnace: 24,
+  gallery: 16, gifts: 12, 'gold-ore': 12, hard: 14, 'items-cat': 17, items_cat: 17,
+  language: 24, leader: 18, lectern: 24, marketplace: 48, minecoin: 11,
+  nature: 17, 'nether-portal': 24, normal: 14, 'note-block': 24, overworld: 24,
+  painting: 24, peaceful: 14, 'ping-high': 8, 'ping-low': 8, 'ping-medium': 8,
+  'redstone-lamp': 24, 'search-recipe': 17, 'shulker-box': 24, sleep: 12,
+  social: 48, 'star-gold': 24, sun: 24, sunset: 24, survival: 14, world: 24,
+  wrench: 24, heart: 9, 'heart-empty': 9, 'hardcore-heart': 20, armor: 9,
+  'armor-empty': 9, hunger: 9, 'hunger-empty': 9,
+  'ui-addon': 12, 'ui-advanced': 16, 'ui-backup': 23, 'ui-bell': 16,
+  'ui-bookmark': 12, 'ui-broadcast': 19, 'ui-camera': 15, 'ui-chat': 11,
+  'ui-clock': 11, 'ui-cloud-sync': 12, 'ui-cloud': 12, 'ui-color-brush': 20,
+  'ui-copy': 12, 'ui-creator': 17, 'ui-debug': 15, 'ui-dev': 14,
+  'ui-download': 17, 'ui-edit': 18, 'ui-error': 20, 'ui-external': 20,
+  'ui-filter': 17, 'ui-hammer': 15, 'ui-import': 21, 'ui-lan': 14,
+  'ui-lock': 22, 'ui-map': 32, 'ui-multiplayer': 22, 'ui-paintbrush': 24,
+  'ui-party': 19, 'ui-ping-green': 7, 'ui-ping-offline': 7, 'ui-ping-red': 7,
+  'ui-ping-yellow': 7, 'ui-preview': 14, 'ui-profile': 12, 'ui-random': 14,
+  'ui-search': 16, 'ui-send': 21, 'ui-server': 15, 'ui-settings': 45,
+  'ui-sign': 28, 'ui-sort': 21, 'ui-storage': 17, 'ui-struct-export': 16,
+  'ui-struct-load': 16, 'ui-struct-save': 16, 'ui-subscription': 15,
+  'ui-tag': 12, 'ui-timer': 9, 'ui-tip': 19, 'ui-touch': 20, 'ui-trade': 18,
+  'ui-trash': 14, 'ui-trending': 24, 'ui-undo': 14, 'ui-unlock': 12,
+  'ui-video': 30, 'ui-warning': 20,
+};
+
+const ALIAS_NATIVE_KEY: Partial<Record<OreIconName, string>> = {
+  'chest-dim': 'chest',
+  gear: 'wrench',
+  globe: 'world',
+  users: 'friends',
+  star: 'star-gold',
+  crown: 'hard',
+  sparkle: 'enchanted-book',
+  layers: 'construction',
+  sword: 'equipment',
+  pickaxe: 'survival',
+  'pixel-wifi': 'ui-broadcast',
+  'pixel-chip': 'ui-server',
+  'pixel-bolt': 'ui-trending',
+  'pixel-gear-gold': 'ui-advanced',
+  'pixel-key': 'ui-lock',
+  'pixel-bell': 'ui-bell',
+};
+
+function shouldUsePixelated(name: OreIconName, size: number): boolean {
+  const key = ALIAS_NATIVE_KEY[name] ?? name;
+  const nativeMax = ICON_NATIVE_MAX[key];
+  if (!nativeMax) return true;
+  // Only use nearest-neighbor when rendering at an exact integer multiple (1x, 2x, 3x...)
+  return size >= nativeMax && size % nativeMax === 0;
+}
+
 export function OreIcon({
   name,
   size = 20,
@@ -378,6 +438,7 @@ export function OreIcon({
   if (imgSrc) {
     const isDim = dimmed || Boolean(alias?.dimmed);
     const isMonoWhite = MONO_WHITE_ICONS.has(name);
+    const isPixelated = shouldUsePixelated(name, size);
     return (
       <img
         src={imgSrc}
@@ -387,7 +448,7 @@ export function OreIcon({
         height={size}
         draggable={false}
         className={[
-          'ore-pixel-crisp',
+          isPixelated ? 'ore-pixel-crisp' : 'ore-pixel-smooth',
           isMonoWhite ? 'ore-icon--mono-white' : '',
           className ?? '',
         ]

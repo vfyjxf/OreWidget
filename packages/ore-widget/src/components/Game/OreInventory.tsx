@@ -57,7 +57,36 @@ export function OreSlot({
   onContextMenu,
   onHoverItem,
 }: OreSlotProps) {
-  const spriteSize = Math.max(20, Math.round(size * 0.64));
+  // Snap 16x16 item sprites to crisp integer multiples (16, 32, 48...) to prevent irregular mixel distortion
+  const spriteSize = Math.max(16, Math.floor(Math.max(16, size - 8) / 16) * 16);
+
+  const renderSprite = () => {
+    if (!item) return null;
+    if (item.icon) {
+      return item.enchanted ? <span className="ore-glint">{item.icon}</span> : item.icon;
+    }
+    if (!item.src) return null;
+    const img = (
+      <img
+        src={item.src}
+        alt={item.name}
+        width={spriteSize}
+        height={spriteSize}
+        draggable={false}
+        className="ore-pixel-crisp"
+        style={{ width: spriteSize, height: spriteSize, objectFit: 'contain', pointerEvents: 'none', display: 'block' }}
+      />
+    );
+    if (!item.enchanted) return img;
+    return (
+      <span
+        className="ore-glint ore-glint--masked"
+        style={{ width: spriteSize, height: spriteSize, '--ore-glint-mask': `url("${item.src}")` } as React.CSSProperties}
+      >
+        {img}
+      </span>
+    );
+  };
 
   const slotEl = (
     <OreSlotFrame
@@ -65,7 +94,6 @@ export function OreSlot({
       standalone={standalone}
       selected={selected}
       picked={picked}
-      glint={Boolean(item?.enchanted)}
       aria-label={item ? `${item.name}${item.count && item.count > 1 ? ` x${item.count}` : ''}` : 'Empty slot'}
       onClick={onClick}
       onContextMenu={onContextMenu}
@@ -88,20 +116,7 @@ export function OreSlot({
         </span>
       )}
 
-      {item &&
-        (item.icon ? (
-          item.icon
-        ) : item.src ? (
-          <img
-            src={item.src}
-            alt={item.name}
-            width={spriteSize}
-            height={spriteSize}
-            draggable={false}
-            className="ore-pixel-crisp"
-            style={{ width: spriteSize, height: spriteSize, objectFit: 'contain', pointerEvents: 'none' }}
-          />
-        ) : null)}
+      {renderSprite()}
 
       {item && item.count !== undefined && item.count > 1 && (
         <span

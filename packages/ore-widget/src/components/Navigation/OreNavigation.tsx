@@ -90,7 +90,7 @@ export function OreHeaderBar({ title, subtitle, left, right, className, style }:
   return (
     <OreSurface
       variant="header"
-      className={className}
+      className={`ore-headerbar${className ? ` ${className}` : ''}`}
       style={{
         display: 'flex',
         alignItems: 'center',
