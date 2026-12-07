@@ -1692,6 +1692,16 @@
 .ore-input-native::placeholder {
   color: var(--ore-muted);
 }
+.ore-input-native[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.ore-input-native[type='number']::-webkit-inner-spin-button,
+.ore-input-native[type='number']::-webkit-outer-spin-button,
+.ore-input-native[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 
 /* Checkbox & Radio */
 .ore-check-row {
