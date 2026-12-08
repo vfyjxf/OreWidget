@@ -33,6 +33,43 @@ export function OreBadge({ tone = 'neutral', icon, className, style, children, .
 }
 
 /* ==========================================================================
+   OreKbd (Keyboard Shortcut Keycap Primitive)
+   ========================================================================== */
+export interface OreKbdProps extends React.HTMLAttributes<HTMLElement> {
+  size?: 'xs' | 'sm' | 'md';
+  keys?: string | string[];
+  separator?: string;
+}
+
+export function OreKbd({
+  size = 'sm',
+  keys,
+  separator = '+',
+  className,
+  children,
+  ...rest
+}: OreKbdProps) {
+  if (Array.isArray(keys) && keys.length > 0) {
+    return (
+      <span className={`ore-kbd-group${className ? ` ${className}` : ''}`} {...rest}>
+        {keys.map((keyLabel, idx) => (
+          <React.Fragment key={`${keyLabel}-${idx}`}>
+            {idx > 0 && separator && <span className="ore-kbd__sep">{separator}</span>}
+            <kbd className={`ore-kbd ore-kbd--${size}`}>{keyLabel}</kbd>
+          </React.Fragment>
+        ))}
+      </span>
+    );
+  }
+
+  return (
+    <kbd className={`ore-kbd ore-kbd--${size}${className ? ` ${className}` : ''}`} {...rest}>
+      {keys ?? children}
+    </kbd>
+  );
+}
+
+/* ==========================================================================
    OreBanner (Bedrock Inline Callout / Notice Bar)
    ========================================================================== */
 export type OreBannerTone = 'info' | 'success' | 'warning' | 'danger';

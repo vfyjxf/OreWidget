@@ -82,24 +82,39 @@ export interface OreHeaderBarProps {
   subtitle?: string;
   left?: React.ReactNode;
   right?: React.ReactNode;
+  /** Align bottom divider & fixed height seamlessly with a docked OreSidebar */
+  docked?: boolean;
+  /** Explicit min-height in px (defaults to 60 when docked) */
+  height?: number;
   className?: string;
   style?: React.CSSProperties;
 }
 
-export function OreHeaderBar({ title, subtitle, left, right, className, style }: OreHeaderBarProps) {
+export function OreHeaderBar({
+  title,
+  subtitle,
+  left,
+  right,
+  docked = false,
+  height,
+  className,
+  style,
+}: OreHeaderBarProps) {
+  const mergedStyle: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    padding: '10px 16px',
+    flexWrap: 'wrap',
+    ...(height !== undefined ? { minHeight: height } : {}),
+    ...style,
+  };
   return (
     <OreSurface
       variant="header"
-      className={`ore-headerbar${className ? ` ${className}` : ''}`}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 12,
-        padding: '10px 16px',
-        flexWrap: 'wrap',
-        ...style,
-      }}
+      className={`ore-headerbar${docked ? ' ore-headerbar--docked' : ''}${className ? ` ${className}` : ''}`}
+      style={mergedStyle}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
         {left}

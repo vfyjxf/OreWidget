@@ -19,10 +19,30 @@
   --ore-dur-base: 180ms;
   --ore-dur-slow: 260ms;
   --ore-tab-indicator: #ffffff;
+  --ore-drop-shadow: rgba(0, 0, 0, 0.36);
+  --ore-drop-shadow-lg: rgba(0, 0, 0, 0.44);
+  --ore-kbd-shadow: rgba(0, 0, 0, 0.25);
+  --ore-gold-ink: #ffd54f;
+  --ore-tier-common: #52c952;
+  --ore-tier-uncommon: #5aa3ff;
+  --ore-tier-rare: #b577ff;
+  --ore-tier-epic: #ffa833;
+  --ore-tier-legendary: #f25c5c;
+  --ore-tier-machine: #41bd7a;
 }
 
 [data-ore-mode='light'] {
-  --ore-tab-indicator: #1e2126;
+  --ore-tab-indicator: #495160;
+  --ore-drop-shadow: rgba(42, 49, 62, 0.16);
+  --ore-drop-shadow-lg: rgba(42, 49, 62, 0.22);
+  --ore-kbd-shadow: rgba(42, 49, 62, 0.14);
+  --ore-gold-ink: #9c5e00;
+  --ore-tier-common: #1e7a28;
+  --ore-tier-uncommon: #1759b8;
+  --ore-tier-rare: #6b2eb8;
+  --ore-tier-epic: #b35900;
+  --ore-tier-legendary: #b82323;
+  --ore-tier-machine: #166e43;
 }
 
 [data-ore-font='pixel'] {
@@ -35,10 +55,15 @@
   font-family: var(--ore-font-active);
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
   transition:
     background-color var(--ore-dur-base) var(--ore-ease-standard),
     color var(--ore-dur-base) var(--ore-ease-standard);
+}
+
+.ore-root--transparent {
+  background-color: transparent;
 }
 
 .ore-root *,
@@ -46,6 +71,19 @@
 .ore-root *::after {
   box-sizing: border-box;
   border-radius: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent mobile double-tap zoom delay on interactive controls while keeping OreUI press feedback crisp */
+.ore-root button,
+.ore-root a,
+.ore-root label,
+.ore-root [role='button'],
+.ore-root [role='tab'],
+.ore-root [role='switch'],
+.ore-root [role='option'],
+.ore-root [role='menuitem'] {
+  touch-action: manipulation;
 }
 
 /* Strip browser default rounded orange/blue focus rings — OreUI renders crisp 2px pixel focus frames */
@@ -156,7 +194,7 @@
   box-shadow:
     inset 0 2px 0 var(--ore-panel-top-hi),
     inset 0 -4px 0 var(--ore-panel-bot-sh),
-    0 8px 0 rgba(0, 0, 0, 0.34);
+    0 8px 0 var(--ore-drop-shadow);
 }
 
 .ore-surface--elevated {
@@ -171,6 +209,12 @@
   background: var(--ore-bg-header);
   border-bottom: 2px solid var(--ore-panel-bot-sh);
   box-shadow: inset 0 2px 0 var(--ore-panel-top-hi);
+}
+/* Docked viewport headerbar aligns bottom frame stroke & height with docked OreSidebar */
+.ore-headerbar--docked {
+  min-height: var(--ore-topbar-height, 60px);
+  box-sizing: border-box;
+  border-bottom: 2px solid var(--ore-outer-frame);
 }
 /* Embedded OreHeaderBar inside panels/windows gets a complete enclosed 2px outer frame */
 .ore-surface .ore-headerbar {
@@ -2229,12 +2273,19 @@
   border: 2px solid var(--ore-outer-frame);
   box-shadow:
     inset 0 2px 0 var(--ore-panel-top-hi),
-    0 6px 0 rgba(0, 0, 0, 0.36);
+    0 6px 0 var(--ore-drop-shadow);
   padding: 4px;
   max-height: 240px;
   overflow-y: auto;
   transform-origin: top center;
   animation: ore-menu-in 160ms var(--ore-ease-out);
+}
+.ore-select__menu--paneled {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  max-height: none;
+  overflow: hidden;
 }
 @keyframes ore-menu-in {
   from {
@@ -2284,6 +2335,128 @@
   background: var(--ore-accent-soft);
   color: var(--ore-led-on);
   font-weight: 600;
+}
+.ore-select__option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ore-select__portal {
+  position: fixed;
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  background: var(--ore-bg-panel);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow:
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    0 8px 0 var(--ore-drop-shadow-lg);
+  overflow: hidden;
+  transform-origin: top center;
+  animation: ore-menu-in 150ms var(--ore-ease-out);
+}
+.ore-select__portal[data-placement='top'] {
+  transform-origin: bottom center;
+  animation: ore-menu-in-up 150ms var(--ore-ease-out);
+}
+.ore-select__search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  background: var(--ore-bg-inset);
+  border-bottom: 2px solid var(--ore-outer-frame);
+  color: var(--ore-muted);
+}
+.ore-select__search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--ore-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+.ore-select__search-input::placeholder {
+  color: var(--ore-muted);
+}
+.ore-select__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--ore-muted);
+  cursor: pointer;
+}
+.ore-select__clear:hover {
+  color: var(--ore-ink);
+  background: var(--ore-bg-elevated);
+  border-color: var(--ore-ctrl-border);
+}
+.ore-select__list {
+  padding: 4px;
+  overflow-y: auto;
+  max-height: 240px;
+}
+.ore-select__empty {
+  padding: 16px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ore-muted);
+}
+.ore-select__trigger-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+}
+.ore-select__trigger-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ore-select__opt-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.ore-select__opt-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ore-select__opt-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ore-select__opt-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ore-select__opt-desc {
+  display: block;
+  font-size: 11px;
+  color: var(--ore-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ore-select__opt-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -2685,8 +2858,10 @@
 
 .ore-tooltip-surface {
   display: inline-block;
-  width: fit-content;
+  width: max-content;
   max-width: 280px;
+  white-space: normal;
+  word-break: break-word;
   font-size: 12.5px;
   line-height: 1.4;
   color: #f4f7fa;
@@ -2959,7 +3134,7 @@
   box-shadow:
     inset 0 2px 0 var(--ore-panel-top-hi),
     inset 0 -4px 0 var(--ore-panel-bot-sh),
-    0 8px 0 rgba(0, 0, 0, 0.34);
+    0 8px 0 var(--ore-drop-shadow);
   overflow: hidden;
 }
 .ore-toast--task {
@@ -3473,7 +3648,7 @@
   border: 2px solid var(--ore-ctrl-border);
   box-shadow:
     inset 0 2px 0 var(--ore-panel-top-hi),
-    0 6px 0 rgba(0, 0, 0, 0.35);
+    0 6px 0 var(--ore-drop-shadow);
   transform-origin: top center;
   animation: ore-menu-in 160ms var(--ore-ease-out);
 }
@@ -3572,7 +3747,7 @@
   border: 2px solid var(--ore-ctrl-border);
   box-shadow:
     inset 0 2px 0 var(--ore-panel-top-hi),
-    0 10px 0 rgba(0, 0, 0, 0.42);
+    0 10px 0 var(--ore-drop-shadow-lg);
   animation: ore-pop-in 200ms var(--ore-ease-out);
 }
 .ore-palette__input-row {
@@ -3722,6 +3897,21 @@
 [data-ore-mode='light'] .ore-sidebar--accent {
   --_sb-accent: #1d5ca8;
 }
+.ore-sidebar--docked {
+  height: 100%;
+  border-top: none;
+  border-left: none;
+  border-bottom: none;
+  border-right: 2px solid var(--ore-outer-frame);
+}
+.ore-sidebar--docked.ore-sidebar--collapsed .ore-sidebar__header {
+  height: var(--_sb-header-h, var(--ore-topbar-height, 60px));
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
 .ore-sidebar__header {
   padding: 10px 12px;
   border-bottom: 2px solid var(--ore-outer-frame);
@@ -3731,6 +3921,8 @@
 .ore-sidebar__body {
   padding: 8px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -3850,13 +4042,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: var(--_sb-icon-size, 18px);
+  height: var(--_sb-icon-size, 18px);
   flex-shrink: 0;
 }
 .ore-sidebar__icon-spacer {
-  width: 18px;
-  height: 18px;
+  width: var(--_sb-icon-size, 18px);
+  height: var(--_sb-icon-size, 18px);
   flex-shrink: 0;
 }
 .ore-sidebar__label {
@@ -3957,6 +4149,456 @@
   font-size: 12px;
   line-height: 1.5;
   color: #e6ecf5;
+}
+
+/* ==========================================================================
+   New Reusable Primitives & Modules:
+   OreKbd · OreNumberInput · OreMetricValue · OreItemTile · OreAppShell · OreTopologyCanvas
+   ========================================================================== */
+
+/* OreKbd (Keyboard Shortcut Keycap) */
+.ore-kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+.ore-kbd__sep {
+  font-size: 10.5px;
+  color: var(--ore-muted);
+  font-weight: 700;
+}
+.ore-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  font-family: var(--ore-font-mono);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ore-ink);
+  background: var(--ore-bg-inset);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow: inset 0 -2px 0 var(--ore-kbd-shadow);
+  white-space: nowrap;
+}
+.ore-kbd--xs {
+  font-size: 10px;
+  padding: 0 5px;
+}
+.ore-kbd--sm {
+  font-size: 11px;
+  padding: 1px 6px;
+}
+.ore-kbd--md {
+  font-size: 12px;
+  padding: 2px 7px;
+}
+
+/* OreNumberInput Draft & Affix Enhancements */
+.ore-num-input {
+  gap: 6px;
+}
+.ore-num-input--highlighted {
+  border-color: var(--ore-focus-border);
+  box-shadow: inset 0 0 0 2px var(--ore-accent-soft);
+}
+.ore-num-input__native {
+  font-variant-numeric: tabular-nums;
+}
+.ore-num-input__native--right {
+  text-align: right;
+}
+.ore-num-input__native--left {
+  text-align: left;
+}
+.ore-num-input__affix {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  color: var(--ore-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ore-num-input__unit {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ore-muted);
+  white-space: nowrap;
+}
+.ore-num-input__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--ore-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ore-num-input__clear:hover {
+  color: var(--ore-ink);
+  background: var(--ore-bg-elevated);
+  border-color: var(--ore-ctrl-border);
+}
+
+/* OreMetricValue (Tabular-Nums Readout + Crisp Icon) */
+.ore-metric-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--ore-ink);
+}
+.ore-metric-val__num {
+  font-variant-numeric: tabular-nums;
+}
+.ore-metric-val__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ore-metric-val__affix {
+  font-size: 0.72em;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.ore-metric-val--xs {
+  font-size: 12.5px;
+  gap: 3px;
+}
+.ore-metric-val--sm {
+  font-size: 14px;
+}
+.ore-metric-val--md {
+  font-size: 16px;
+}
+.ore-metric-val--lg {
+  font-size: 22px;
+}
+.ore-metric-val--gold {
+  color: var(--ore-gold-ink);
+}
+.ore-metric-val--profit {
+  color: var(--ore-success);
+}
+.ore-metric-val--loss {
+  color: var(--ore-danger);
+}
+.ore-metric-val--accent {
+  color: var(--ore-info);
+}
+.ore-metric-val--empty {
+  color: var(--ore-muted);
+  font-weight: 600;
+}
+
+/* OreItemTile (2D Crisp / 3D Smooth Adaptive Asset Slot) */
+.ore-item-tile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 800;
+  border: 2px solid var(--ore-outer-frame);
+  user-select: none;
+}
+.ore-item-tile--xs {
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+}
+.ore-item-tile--sm {
+  width: 38px;
+  height: 38px;
+  font-size: 14px;
+}
+.ore-item-tile--md {
+  width: 44px;
+  height: 44px;
+  font-size: 15px;
+}
+.ore-item-tile--lg {
+  width: 52px;
+  height: 52px;
+  font-size: 18px;
+}
+.ore-item-tile--frameless {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.ore-item-tile--asset {
+  background: var(--ore-bg-inset);
+  box-shadow:
+    inset 2px 2px 0 var(--ore-input-top-sh),
+    inset -2px -2px 0 rgba(255, 255, 255, 0.08);
+}
+[data-ore-mode='light'] .ore-item-tile--asset {
+  box-shadow:
+    inset 2px 2px 0 var(--ore-input-top-sh),
+    inset -2px -2px 0 rgba(255, 255, 255, 0.65);
+}
+.ore-item-tile--asset::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 20px;
+  height: 2px;
+  transform: translateX(-50%);
+  background: transparent;
+  pointer-events: none;
+}
+.ore-item-tile--tier-common::after {
+  background: var(--ore-tier-common);
+}
+.ore-item-tile--tier-uncommon::after {
+  background: var(--ore-tier-uncommon);
+}
+.ore-item-tile--tier-rare::after {
+  background: var(--ore-tier-rare);
+}
+.ore-item-tile--tier-epic::after {
+  background: var(--ore-tier-epic);
+}
+.ore-item-tile--tier-legendary::after {
+  background: var(--ore-tier-legendary);
+}
+.ore-item-tile--tier-machine::after {
+  background: var(--ore-tier-machine);
+}
+.ore-item-tile__img {
+  display: block;
+  object-fit: contain;
+}
+.ore-item-tile__overlay {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* OreAppShell (Docked Collapsible Sidebar + Aligned Sticky HeaderBar + Mobile Drawer) */
+.ore-app-shell {
+  --ore-topbar-height: 60px;
+  display: flex;
+  min-height: 100vh;
+  background: var(--ore-bg-page);
+  color: var(--ore-ink);
+}
+.ore-app-shell__sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  flex-shrink: 0;
+  z-index: 25;
+  display: flex;
+}
+.ore-app-shell__workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ore-app-shell__topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.ore-app-shell__topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ore-app-shell__mobile-toggle {
+  display: none;
+}
+.ore-app-shell__main {
+  flex: 1;
+  min-width: 0;
+  padding: 18px 20px 32px;
+}
+.ore-app-shell__mobile-nav .ore-sidebar {
+  width: 100% !important;
+}
+@media (max-width: 900px) {
+  .ore-app-shell__sidebar,
+  .ore-app-shell__desktop-toggle {
+    display: none;
+  }
+  .ore-app-shell__mobile-toggle {
+    display: inline-flex;
+  }
+  .ore-app-shell__main {
+    padding: 14px 12px 24px;
+  }
+}
+
+/* OreTopologyCanvas (Pixel-Grid Pannable / Zoomable Orthogonal Tree Graph) */
+.ore-topology {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ore-topology__toolbar {
+  justify-content: space-between;
+}
+.ore-topology__toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ore-topology__hint {
+  font-size: 11.5px;
+  color: var(--ore-muted);
+}
+.ore-topology__toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.ore-topology__viewport {
+  position: relative;
+  border: 2px solid var(--ore-outer-frame);
+  background-color: var(--ore-bg-inset);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  overflow: hidden;
+}
+[data-ore-mode='light'] .ore-topology__viewport {
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+}
+.ore-topology__scroller {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  cursor: grab;
+  user-select: none;
+}
+.ore-topology__scroller--panning {
+  cursor: grabbing;
+}
+.ore-topology__stage {
+  position: relative;
+  min-width: 100%;
+  min-height: 100%;
+}
+.ore-topology__canvas {
+  position: relative;
+}
+.ore-topology__edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ore-topology__edge-path {
+  fill: none;
+  stroke: var(--ore-muted);
+  stroke-width: 2;
+  opacity: 0.72;
+}
+.ore-topology__node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--ore-bg-panel);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow:
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    inset 0 -3px 0 var(--ore-panel-bot-sh);
+  cursor: pointer;
+  transition:
+    border-color var(--ore-dur-fast) var(--ore-ease-standard),
+    box-shadow var(--ore-dur-fast) var(--ore-ease-standard);
+}
+.ore-topology__node::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 32px;
+  height: 2px;
+  background: var(--ore-led-on);
+  transform: translateX(-50%) scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 160ms var(--ore-ease-out),
+    opacity 120ms var(--ore-ease-standard);
+}
+.ore-topology__node:hover {
+  border-color: var(--ore-ctrl-border);
+}
+.ore-topology__node--selected {
+  border-color: var(--ore-led-on);
+  box-shadow:
+    inset 0 2px 0 var(--ore-panel-top-hi),
+    0 0 0 2px var(--ore-accent-soft);
+}
+.ore-topology__node--selected::after {
+  transform: translateX(-50%) scaleX(1);
+  opacity: 1;
+}
+.ore-topology__junction {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+}
+.ore-topology__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  background: var(--ore-b-neutral-face);
+  color: var(--ore-b-neutral-text);
+  border: 2px solid var(--ore-outer-frame);
+  box-shadow: inset 0 0 0 2px var(--ore-b-neutral-rim);
+  font-family: var(--ore-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color var(--ore-dur-fast) var(--ore-ease-standard),
+    color var(--ore-dur-fast) var(--ore-ease-standard);
+}
+.ore-topology__toggle:hover {
+  background: var(--ore-b-neutral-face-hi);
+}
+.ore-topology__toggle--collapsed {
+  background: var(--ore-b-primary-face);
+  color: var(--ore-b-primary-text);
+  border-color: var(--ore-b-primary-border);
+  box-shadow: inset 0 0 0 2px var(--ore-b-primary-rim);
+}
+.ore-topology__inspector {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  width: min(320px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
 }
 
 /* ==========================================================================
@@ -4117,11 +4759,13 @@
   animation: ore-smooth-drawer-left 260ms var(--ore-ease-out);
 }
 [data-ore-motion='smooth'] .ore-popover,
-[data-ore-motion='smooth'] .ore-select__menu {
+[data-ore-motion='smooth'] .ore-select__menu,
+[data-ore-motion='smooth'] .ore-select__portal {
   transform-origin: top center;
   animation: ore-smooth-dropdown-in 175ms var(--ore-ease-out);
 }
-[data-ore-motion='smooth'] .ore-popover--top {
+[data-ore-motion='smooth'] .ore-popover--top,
+[data-ore-motion='smooth'] .ore-select__portal[data-placement='top'] {
   transform-origin: bottom center;
   animation: ore-menu-in-up 175ms var(--ore-ease-out);
 }

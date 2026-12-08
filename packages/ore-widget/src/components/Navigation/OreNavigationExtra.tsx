@@ -177,6 +177,14 @@ export interface OreSidebarProps {
   onExpandedChange?: (ids: string[]) => void;
   /** Highlight palette for active item & ancestor branch ('primary' emerald or 'accent' sky blue) */
   accentTone?: 'primary' | 'accent';
+  /** Docked viewport rail mode: removes top/left/bottom outer frame, keeping only the right 2px divider */
+  docked?: boolean;
+  /** Explicit header height (px) in collapsed mode so header bottom divider aligns with OreHeaderBar */
+  headerHeight?: number;
+  /** Custom icon box size (px), e.g. 32 for 1x crisp pixel item sprites */
+  iconSize?: number;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
 function collectAncestorIds(groups: OreSidebarGroup[], targetId: string): string[] {
@@ -212,6 +220,11 @@ export function OreSidebar({
   expandedIds: controlledExpanded,
   onExpandedChange,
   accentTone = 'primary',
+  docked = false,
+  headerHeight,
+  iconSize,
+  className,
+  style,
 }: OreSidebarProps) {
   const sound = useOreSound();
   const ancestorIds = useMemo(() => new Set(collectAncestorIds(groups, activeId)), [groups, activeId]);
@@ -306,10 +319,26 @@ export function OreSidebar({
     );
   };
 
+  const rootStyle: React.CSSProperties = {
+    width: collapsed ? collapsedWidth : width,
+    flexShrink: 0,
+    ...(headerHeight !== undefined ? ({ '--_sb-header-h': `${headerHeight}px` } as React.CSSProperties) : {}),
+    ...(iconSize !== undefined ? ({ '--_sb-icon-size': `${iconSize}px` } as React.CSSProperties) : {}),
+    ...style,
+  };
+
   return (
     <aside
-      className={`ore-sidebar ore-sidebar--${accentTone}${collapsed ? ' ore-sidebar--collapsed' : ''}`}
-      style={{ width: collapsed ? collapsedWidth : width, flexShrink: 0 }}
+      className={[
+        'ore-sidebar',
+        `ore-sidebar--${accentTone}`,
+        collapsed ? 'ore-sidebar--collapsed' : '',
+        docked ? 'ore-sidebar--docked' : '',
+        className ?? '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={rootStyle}
     >
       {header && <div className="ore-sidebar__header">{header}</div>}
       <nav className="ore-sidebar__body">

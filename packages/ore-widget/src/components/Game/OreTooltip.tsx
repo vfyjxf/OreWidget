@@ -22,6 +22,7 @@ export interface OreTooltipContent {
 export interface OreItemTooltipCardProps extends OreTooltipContent {
   /** 'ore' = Official Bedrock OreUI matte charcoal notched box; 'classic' = Minecraft vertical purple-gradient notched box */
   variant?: OreTooltipVariant;
+  maxWidth?: number;
   style?: React.CSSProperties;
   className?: string;
 }
@@ -76,14 +77,16 @@ function renderStructuredBody({ title, rarity = 'common', enchantments, stats, l
  */
 export function OreItemTooltipCard({
   variant = 'ore',
+  maxWidth,
   style,
   className,
   ...content
 }: OreItemTooltipCardProps) {
+  const mergedStyle = maxWidth !== undefined ? { maxWidth, ...style } : style;
   return (
     <div
       className={`ore-notched ore-tooltip-surface ore-tooltip-surface--${variant}${className ? ` ${className}` : ''}`}
-      style={style}
+      style={mergedStyle}
     >
       {variant === 'classic' ? (
         <div className="ore-tooltip-surface__rim">
@@ -102,6 +105,8 @@ export interface OreTooltipProps {
   variant?: OreTooltipVariant;
   /** 'cursor' tracks pointer (best for inventory slots); 'top' / 'bottom' anchors with pixel caret (best for buttons) */
   placement?: OreTooltipPlacement;
+  /** Max width in px before wrapping tooltip body (default 280) */
+  maxWidth?: number;
   children: React.ReactElement<React.HTMLAttributes<HTMLElement>>;
 }
 
@@ -113,6 +118,7 @@ export function OreTooltip({
   content,
   variant = 'ore',
   placement = 'cursor',
+  maxWidth,
   children,
 }: OreTooltipProps) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -131,7 +137,10 @@ export function OreTooltip({
     : (content as React.ReactNode);
 
   const box = (
-    <div className={`ore-notched ore-tooltip-surface ore-tooltip-surface--${variant}`}>
+    <div
+      className={`ore-notched ore-tooltip-surface ore-tooltip-surface--${variant}`}
+      style={maxWidth !== undefined ? { maxWidth } : undefined}
+    >
       {variant === 'classic' ? (
         <div className="ore-tooltip-surface__rim">
           <div className="ore-tooltip-surface__inner">{innerBody}</div>
@@ -191,7 +200,8 @@ export function OreTooltip({
   });
 
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
-  const left = pos ? Math.min(pos.x + 14, vw - 260) : 0;
+  const boundW = Math.max(180, maxWidth ?? 280);
+  const left = pos ? Math.max(8, Math.min(pos.x + 14, vw - boundW - 12)) : 0;
   const top = pos ? Math.max(12, pos.y - 10) : 0;
 
   return (

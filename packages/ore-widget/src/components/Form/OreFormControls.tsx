@@ -1,4 +1,5 @@
-import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { OreBrick, OreSurface, OreThumb, OreTrack } from '../../base';
 import { OreIcon } from '../../icons';
 import { useOreSound } from '../../audio/OreSoundProvider';
@@ -691,17 +692,55 @@ export interface OreSelectOption<T extends string = string> {
   value: T;
   label: string;
   description?: string;
+  icon?: React.ReactNode;
+  right?: React.ReactNode;
+  searchText?: string;
   disabled?: boolean;
 }
 
 export interface OreSelectProps<T extends string = string> {
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   options: OreSelectOption<T>[];
   value: T;
   onChange: (value: T) => void;
   label?: string;
   placeholder?: string;
   disabled?: boolean;
+  /** Enable inline search filter input at top of dropdown menu */
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  emptyText?: string;
+  /** Custom option matcher (e.g. pinyin / fuzzy). Falls back to case-insensitive substring match. */
+  filterOption?: (query: string, option: OreSelectOption<T>) => boolean;
+  /** Render menu via document.body portal to prevent overflow clipping (default true) */
+  portal?: boolean;
+  /** Minimum dropdown menu width in px (menu grows beyond trigger width if needed) */
+  minMenuWidth?: number;
+  /** Horizontal alignment when menu is wider than trigger */
+  align?: 'left' | 'right';
+  /** Hide current option icon inside trigger button (still shown inside menu) */
+  hideTriggerIcon?: boolean;
+  className?: string;
+  ariaLabel?: string;
+}
+
+interface SelectMenuPos {
+  top?: number;
+  bottom?: number;
+  left: number;
+  width: number;
+  maxListHeight: number;
+  placement: 'bottom' | 'top';
+}
+
+function defaultFilterSelectOption<T extends string>(query: string, option: OreSelectOption<T>): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return (
+    option.label.toLowerCase().includes(q) ||
+    (option.description?.toLowerCase().includes(q) ?? false) ||
+    (option.searchText?.toLowerCase().includes(q) ?? false)
+  );
 }
 
 export function OreSelect<T extends string = string>({
@@ -712,36 +751,283 @@ export function OreSelect<T extends string = string>({
   label,
   placeholder = 'Select...',
   disabled = false,
+  searchable = false,
+  searchPlaceholder = 'Search...',
+  emptyText = 'No matches',
+  filterOption,
+  portal = true,
+  minMenuWidth,
+  align = 'left',
+  hideTriggerIcon = false,
+  className,
+  ariaLabel,
 }: OreSelectProps<T>) {
   const [open, setOpen] = useState(false);
-  const [highlighted, setHighlighted] = useState(-1);
+  const [query, setQuery] = useState('');
+  const [highlighted, setHighlighted] = useState(0);
+  const [menuPos, setMenuPos] = useState<SelectMenuPos | null>(null);
+
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const latestOptionsRef = useRef(options);
+  const latestValueRef = useRef(value);
+  latestOptionsRef.current = options;
+  latestValueRef.current = value;
   const sound = useOreSound();
 
-  const current = options.find((o) => o.value === value);
+  const current = useMemo(() => options.find((o) => o.value === value), [options, value]);
+
+  const filtered = useMemo(() => {
+    if (!searchable || !query.trim()) return options;
+    return options.filter((opt) =>
+      filterOption ? filterOption(query, opt) : defaultFilterSelectOption(query, opt)
+    );
+  }, [options, searchable, query, filterOption]);
+
+  const findNextEnabled = useCallback(
+    (startIdx: number, step: 1 | -1): number => {
+      if (filtered.length === 0) return -1;
+      let idx = startIdx;
+      while (idx >= 0 && idx < filtered.length) {
+        if (!filtered[idx]?.disabled) return idx;
+        idx += step;
+      }
+      return -1;
+    },
+    [filtered]
+  );
+
+  const updateMenuPosition = useCallback(() => {
+    const el = triggerRef.current;
+    if (!el || typeof window === 'undefined') return;
+    const rect = el.getBoundingClientRect();
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    const baseWidth = rect.width > 0 ? rect.width : 200;
+    const desiredWidth = minMenuWidth ? Math.max(baseWidth, minMenuWidth) : baseWidth;
+    const width = Math.min(Math.max(120, vw - 16), desiredWidth);
+
+    let left = align === 'right' ? rect.right - width : rect.left;
+    left = Math.max(8, Math.min(left, vw - width - 8));
+
+    const searchHeaderHeight = searchable ? 44 : 8;
+    const spaceBelow = vh - rect.bottom - 12;
+    const spaceAbove = rect.top - 12;
+    const openUp = spaceBelow < 210 && spaceAbove > spaceBelow;
+    const available = openUp ? spaceAbove : spaceBelow;
+    const maxListHeight = Math.max(96, Math.min(272, available - searchHeaderHeight));
+
+    if (openUp) {
+      setMenuPos({
+        bottom: Math.max(8, vh - rect.top + 4),
+        left,
+        width,
+        maxListHeight,
+        placement: 'top',
+      });
+    } else {
+      setMenuPos({
+        top: rect.bottom + 4,
+        left,
+        width,
+        maxListHeight,
+        placement: 'bottom',
+      });
+    }
+  }, [minMenuWidth, align, searchable]);
+
+  useLayoutEffect(() => {
+    if (!open || !portal) return;
+    updateMenuPosition();
+    const onResize = () => updateMenuPosition();
+    const onScroll = (event: Event) => {
+      if (menuRef.current && event.target instanceof Node && menuRef.current.contains(event.target)) {
+        return;
+      }
+      updateMenuPosition();
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+  }, [open, portal, updateMenuPosition]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setQuery('');
+      return;
+    }
+    const opts = latestOptionsRef.current;
+    const curVal = latestValueRef.current;
+    const selectedIdx = opts.findIndex((o) => o.value === curVal && !o.disabled);
+    const firstEnabled = opts.findIndex((o) => !o.disabled);
+    setHighlighted(selectedIdx >= 0 ? selectedIdx : Math.max(0, firstEnabled));
+
+    const focusTimer = searchable ? window.setTimeout(() => searchRef.current?.focus(), 0) : null;
+
     const onDocClick = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (wrapRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
         setOpen(false);
       }
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
     document.addEventListener('mousedown', onDocClick);
-    document.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey, true);
     return () => {
+      if (focusTimer !== null) window.clearTimeout(focusTimer);
       document.removeEventListener('mousedown', onDocClick);
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey, true);
     };
-  }, [open]);
+  }, [open, searchable]);
+
+  useEffect(() => {
+    const firstEnabled = filtered.findIndex((o) => !o.disabled);
+    setHighlighted(firstEnabled >= 0 ? firstEnabled : 0);
+  }, [query, filtered.length]);
+
+  useEffect(() => {
+    if (!open) return;
+    const el = menuRef.current?.querySelector<HTMLElement>('[data-highlighted="true"]');
+    el?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, highlighted]);
+
+  const selectOption = (opt: OreSelectOption<T>) => {
+    if (opt.disabled) return;
+    sound.play('click');
+    onChange(opt.value);
+    setOpen(false);
+  };
+
+  const handleListKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setHighlighted((i) => {
+        const next = findNextEnabled(i + 1, 1);
+        return next >= 0 ? next : i;
+      });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setHighlighted((i) => {
+        const prev = findNextEnabled(i - 1, -1);
+        return prev >= 0 ? prev : i;
+      });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const picked = filtered[highlighted];
+      if (picked && !picked.disabled) selectOption(picked);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setOpen(false);
+    }
+  };
+
+  const menuBody = (
+    <>
+      {searchable && (
+        <div className="ore-select__search">
+          <OreIcon name="search" size={12} />
+          <input
+            ref={searchRef}
+            type="text"
+            value={query}
+            placeholder={searchPlaceholder}
+            className="ore-select__search-input"
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleListKeyDown}
+          />
+          {query && (
+            <button
+              type="button"
+              className="ore-select__clear"
+              aria-label="Clear search"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setQuery('');
+                searchRef.current?.focus();
+              }}
+            >
+              <OreIcon name="close" size={10} />
+            </button>
+          )}
+        </div>
+      )}
+
+      <div
+        className="ore-select__list"
+        style={portal && menuPos ? { maxHeight: menuPos.maxListHeight } : undefined}
+      >
+        {filtered.length === 0 ? (
+          <div className="ore-select__empty">{emptyText}</div>
+        ) : (
+          filtered.map((opt, idx) => {
+            const selected = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                disabled={opt.disabled}
+                data-selected={selected ? 'true' : undefined}
+                data-highlighted={highlighted === idx ? 'true' : undefined}
+                className="ore-select__option"
+                onMouseEnter={() => setHighlighted(idx)}
+                onClick={() => selectOption(opt)}
+              >
+                <span className="ore-select__opt-main">
+                  {opt.icon && <span className="ore-select__opt-icon">{opt.icon}</span>}
+                  <span className="ore-select__opt-text">
+                    <span className="ore-select__opt-label">{opt.label}</span>
+                    {opt.description && <span className="ore-select__opt-desc">{opt.description}</span>}
+                  </span>
+                </span>
+                <span className="ore-select__opt-tail">
+                  {opt.right}
+                  {selected && <OreIcon name="check" size={12} />}
+                </span>
+              </button>
+            );
+          })
+        )}
+      </div>
+    </>
+  );
+
+  const portalMenu =
+    open && portal && menuPos ? (
+      <div
+        ref={menuRef}
+        role="listbox"
+        data-placement={menuPos.placement}
+        className="ore-root ore-select__portal"
+        style={{
+          top: menuPos.top,
+          bottom: menuPos.bottom,
+          left: menuPos.left,
+          width: menuPos.width,
+        }}
+        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        {menuBody}
+      </div>
+    ) : null;
+
+  const showTriggerIcon = !hideTriggerIcon && Boolean(current?.icon);
 
   return (
-    <div className="ore-field" ref={wrapRef}>
+    <div className={`ore-field${className ? ` ${className}` : ''}`} ref={wrapRef}>
       {label && <span className="ore-field__label">{label}</span>}
-      <div className="ore-select">
+      <div className="ore-select" ref={triggerRef}>
         <OreBrick
           as="button"
           tone="neutral"
@@ -749,55 +1035,54 @@ export function OreSelect<T extends string = string>({
           fullWidth
           interactive
           disabled={disabled}
+          aria-label={ariaLabel}
           aria-haspopup="listbox"
           aria-expanded={open}
-          capStyle={{ justifyContent: 'space-between' }}
-          onClick={() => {
+          capStyle={{
+            justifyContent: 'space-between',
+            gap: 6,
+            ...(size === 'xs' ? { paddingInline: 6 } : {}),
+            ...(showTriggerIcon ? { paddingBlock: 2 } : {}),
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
             if (disabled) return;
             sound.play('click');
             setOpen((v) => !v);
           }}
+          onKeyDown={(e) => {
+            if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+              e.preventDefault();
+              if (!disabled) setOpen(true);
+              return;
+            }
+            if (open && !searchable) {
+              handleListKeyDown(e);
+            }
+          }}
         >
-          <span>{current?.label ?? placeholder}</span>
-          <OreIcon name={open ? 'chevron-up' : 'chevron-down'} size={14} />
+          <span className="ore-select__trigger-content">
+            {showTriggerIcon && <span className="ore-select__opt-icon">{current?.icon}</span>}
+            <span className="ore-select__trigger-label">{current?.label ?? placeholder}</span>
+          </span>
+          <OreIcon name={open ? 'chevron-up' : 'chevron-down'} size={size === 'xs' ? 12 : 14} />
         </OreBrick>
 
-        {open && (
-          <div role="listbox" className="ore-select__menu">
-            {options.map((opt, idx) => {
-              const selected = opt.value === value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  disabled={opt.disabled}
-                  data-selected={selected ? 'true' : undefined}
-                  data-highlighted={highlighted === idx ? 'true' : undefined}
-                  className="ore-select__option"
-                  onMouseEnter={() => setHighlighted(idx)}
-                  onClick={() => {
-                    if (opt.disabled) return;
-                    sound.play('click');
-                    onChange(opt.value);
-                    setOpen(false);
-                  }}
-                >
-                  <span>
-                    <span style={{ display: 'block' }}>{opt.label}</span>
-                    {opt.description && (
-                      <span style={{ display: 'block', fontSize: 11, color: 'var(--ore-muted)' }}>
-                        {opt.description}
-                      </span>
-                    )}
-                  </span>
-                  {selected && <OreIcon name="check" size={12} />}
-                </button>
-              );
-            })}
+        {open && !portal && (
+          <div
+            ref={menuRef}
+            role="listbox"
+            className="ore-select__menu ore-select__menu--paneled"
+            style={{
+              ...(minMenuWidth ? { minWidth: minMenuWidth } : {}),
+              ...(align === 'right' ? { left: 'auto', right: 0 } : {}),
+            }}
+          >
+            {menuBody}
           </div>
         )}
+
+        {portalMenu && (typeof document !== 'undefined' ? createPortal(portalMenu, document.body) : portalMenu)}
       </div>
     </div>
   );

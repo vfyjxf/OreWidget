@@ -41,8 +41,10 @@ export function ControlsAndFormsTab() {
   const [spawnRange, setSpawnRange] = useState<[number, number]>([24, 96]);
   const [tickRate, setTickRate] = useState(20);
   const [maxEntities, setMaxEntities] = useState(128);
+  const [buyoutPrice, setBuyoutPrice] = useState<number | undefined>(42.5);
   const [sleepPct, setSleepPct] = useState(50);
   const [difficulty, setDifficulty] = useState<'peaceful' | 'easy' | 'normal' | 'hard'>('normal');
+  const [biomePick, setBiomePick] = useState<'overworld' | 'nether' | 'end' | 'ocean' | 'lush'>('overworld');
   const [worldType, setWorldType] = useState<'infinite' | 'flat' | 'old'>('infinite');
   const [chatFilter, setChatFilter] = useState<'all' | 'friends' | 'muted'>('all');
   const [bannerDye, setBannerDye] = useState('#3C8527');
@@ -189,9 +191,24 @@ export function ControlsAndFormsTab() {
                 />
               </OreGrid>
               <OreDivider />
-              <OreGrid columns={3} gap={8}>
+              <OreGrid columns={2} gap={8}>
                 <OreNumberInput size="sm" label={bi('刻速率', 'Tick Rate')} min={1} max={200} value={tickRate} onChange={setTickRate} unit="tps" />
-                <OreNumberInput size="md" label={bi('实体上限', 'Max Mobs')} min={10} max={500} step={8} value={maxEntities} onChange={setMaxEntities} />
+                <OreNumberInput size="sm" label={bi('实体上限', 'Max Mobs')} min={10} max={500} step={8} value={maxEntities} onChange={setMaxEntities} />
+                <OreNumberInput
+                  size="sm"
+                  allowEmpty
+                  controls={false}
+                  clearable
+                  selectOnFocus
+                  align="right"
+                  min={0}
+                  precision={2}
+                  label={bi('外购单价（可留空）', 'Buyout (Optional)')}
+                  placeholder={bi('留空按自制', 'Optional')}
+                  value={buyoutPrice}
+                  onChange={setBuyoutPrice}
+                  suffix={<OreIcon name="minecoin" size={14} />}
+                />
                 <OreCounterStepper size="sm" label={bi('跳过夜晚比例', 'Sleep %')} min={0} max={100} step={10} suffix="%" value={sleepPct} onChange={setSleepPct} />
               </OreGrid>
             </OreStack>
@@ -246,6 +263,23 @@ export function ControlsAndFormsTab() {
                   <OreSelect size="md" label={bi('难度 MD', 'Select MD')} value={difficulty} onChange={setDifficulty} options={difficultyOptions} />
                   <OreSelect size="lg" label={bi('难度 LG', 'Select LG')} value={difficulty} onChange={setDifficulty} options={difficultyOptions} />
                 </OreGrid>
+                <OreSelect
+                  size="sm"
+                  searchable
+                  minMenuWidth={280}
+                  label={bi('可搜索图标下拉 (Portal)', 'Searchable Icon Select (Portal)')}
+                  searchPlaceholder={bi('筛选群系或维度...', 'Filter biome or dimension...')}
+                  emptyText={bi('无匹配项', 'No matches')}
+                  value={biomePick}
+                  onChange={setBiomePick}
+                  options={[
+                    { value: 'overworld', label: bi('主世界平原', 'Overworld Plains'), description: 'overworld', icon: <OreIcon name="overworld" size={18} /> },
+                    { value: 'nether', label: bi('下界荒地', 'Nether Wastes'), description: 'the_nether', icon: <OreIcon name="nether-portal" size={18} /> },
+                    { value: 'end', label: bi('末地高地', 'End Highlands'), description: 'the_end', icon: <OreIcon name="challenge" size={18} /> },
+                    { value: 'ocean', label: bi('暖水海洋', 'Warm Ocean'), description: 'ocean', icon: <OreIcon name="compass" size={18} /> },
+                    { value: 'lush', label: bi('繁茂洞穴', 'Lush Caves'), description: 'lush_caves', icon: <OreIcon name="nature" size={18} /> },
+                  ]}
+                />
               </OreStack>
             </OreWindow>
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import { OreBrick, OreSurface } from '../../base';
 import { OreIcon } from '../../icons';
 import { OreBadge } from '../Feedback/OreFeedback';
@@ -176,131 +176,338 @@ export function OreCommandInput({
 }
 
 /* ==========================================================================
-   2. OreNumberInput (Numeric Input with Fused Vertical ▲ / ▼ Spin Bricks)
+   2. OreNumberInput (Decimal Draft Numeric Input with Optional Spin Bricks)
    ========================================================================== */
-export interface OreNumberInputProps {
-  value?: number;
-  defaultValue?: number;
+export interface OreNumberInputBaseProps {
   min?: number;
   max?: number;
   step?: number;
+  precision?: number;
+  allowNegative?: boolean;
+  /** Legacy shorthand text suffix (equivalent to suffix) */
   unit?: string;
+  prefix?: React.ReactNode;
+  suffix?: React.ReactNode;
+  /** Show fused vertical ▲ / ▼ spin bricks on the right (default true) */
+  controls?: boolean;
+  clearable?: boolean;
   size?: 'sm' | 'md' | 'lg';
+  align?: 'left' | 'right';
   label?: string;
-  onChange?: (value: number) => void;
+  placeholder?: string;
+  invalid?: boolean;
+  highlighted?: boolean;
+  selectOnFocus?: boolean;
   disabled?: boolean;
+  id?: string;
+  ariaLabel?: string;
+  className?: string;
 }
 
-export function OreNumberInput({
-  value: controlled,
-  defaultValue = 0,
-  min = -99999,
-  max = 99999,
-  step = 1,
-  unit,
-  size = 'md',
-  label,
-  onChange,
-  disabled = false,
-}: OreNumberInputProps) {
-  const [internal, setInternal] = useState(defaultValue);
-  const sound = useOreSound();
-  const id = useId();
-  const val = controlled !== undefined ? controlled : internal;
+export interface OreNumberInputStrictProps extends OreNumberInputBaseProps {
+  allowEmpty?: false;
+  value?: number;
+  defaultValue?: number;
+  onChange?: (value: number) => void;
+}
 
-  const commit = (n: number) => {
-    const clamped = Math.min(max, Math.max(min, Number.isFinite(n) ? n : 0));
-    if (controlled === undefined) setInternal(clamped);
-    onChange?.(clamped);
+export interface OreNumberInputNullableProps extends OreNumberInputBaseProps {
+  allowEmpty: true;
+  value?: number | null;
+  defaultValue?: number | null;
+  onChange?: (value: number | undefined) => void;
+}
+
+export type OreNumberInputProps = OreNumberInputStrictProps | OreNumberInputNullableProps;
+
+export function formatOreNumericDraft(value: number | null | undefined, precision?: number): string {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '';
+  if (precision === undefined) return String(value);
+  const factor = 10 ** precision;
+  return String(Math.round(value * factor) / factor);
+}
+
+export function clampAndRoundOreNumber(
+  raw: number,
+  options: { min?: number; max?: number; precision?: number }
+): number {
+  let next = raw;
+  if (options.min !== undefined) next = Math.max(options.min, next);
+  if (options.max !== undefined) next = Math.min(options.max, next);
+  if (options.precision !== undefined) {
+    const factor = 10 ** options.precision;
+    next = Math.round(next * factor) / factor;
+  }
+  return Object.is(next, -0) ? 0 : next;
+}
+
+const OreNumberInputInner = forwardRef<HTMLInputElement, OreNumberInputProps>(function OreNumberInput(props, ref) {
+  const {
+    min,
+    max,
+    step = 1,
+    precision,
+    allowNegative,
+    unit,
+    prefix,
+    suffix,
+    controls = true,
+    clearable = false,
+    size = 'md',
+    align = 'left',
+    label,
+    placeholder,
+    invalid = false,
+    highlighted = false,
+    selectOnFocus = false,
+    disabled = false,
+    id: providedId,
+    ariaLabel,
+    className,
+    allowEmpty = false,
+    value: controlled,
+    defaultValue,
+    onChange,
+  } = props;
+
+  const effectiveMin = min ?? (controls && !allowEmpty ? -99999 : undefined);
+  const effectiveMax = max ?? (controls && !allowEmpty ? 99999 : undefined);
+  const allowNeg = allowNegative ?? (effectiveMin === undefined || effectiveMin < 0);
+
+  const initialVal: number | undefined = allowEmpty
+    ? typeof defaultValue === 'number' && Number.isFinite(defaultValue)
+      ? defaultValue
+      : undefined
+    : typeof defaultValue === 'number' && Number.isFinite(defaultValue)
+      ? defaultValue
+      : 0;
+
+  const [internal, setInternal] = useState<number | undefined>(initialVal);
+  const isControlled = Object.prototype.hasOwnProperty.call(props, 'value');
+  const currentVal: number | undefined = isControlled
+    ? typeof controlled === 'number' && Number.isFinite(controlled)
+      ? controlled
+      : undefined
+    : internal;
+
+  const [focused, setFocused] = useState(false);
+  const [draft, setDraft] = useState(() => formatOreNumericDraft(currentVal, precision));
+  const sound = useOreSound();
+  const autoId = useId();
+  const inputId = providedId ?? autoId;
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(formatOreNumericDraft(currentVal, precision));
+    }
+  }, [currentVal, precision, focused]);
+
+  const emitChange = (next: number | undefined) => {
+    if (!isControlled) setInternal(next);
+    if (allowEmpty) {
+      (onChange as ((v: number | undefined) => void) | undefined)?.(next);
+    } else if (typeof next === 'number' && Number.isFinite(next)) {
+      (onChange as ((v: number) => void) | undefined)?.(next);
+    }
+  };
+
+  const commitNumber = (raw: number) => {
+    const normalized = clampAndRoundOreNumber(Number.isFinite(raw) ? raw : 0, {
+      min: effectiveMin,
+      max: effectiveMax,
+      precision,
+    });
+    setDraft(formatOreNumericDraft(normalized, precision));
+    if (currentVal !== normalized) {
+      emitChange(normalized);
+    }
+  };
+
+  const handleTextChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const text = event.target.value;
+    const pattern = allowNeg ? /^-?\d*\.?\d*$/ : /^\d*\.?\d*$/;
+    if (!pattern.test(text)) return;
+
+    setDraft(text);
+
+    if (text === '' || text === '-' || text === '.' || text === '-.') {
+      if (text === '' && allowEmpty) emitChange(undefined);
+      return;
+    }
+
+    const parsed = Number(text);
+    if (!Number.isFinite(parsed)) return;
+    if (effectiveMin !== undefined && parsed < effectiveMin) return;
+    if (effectiveMax !== undefined && parsed > effectiveMax) return;
+    emitChange(parsed);
+  };
+
+  const handleBlur = () => {
+    setFocused(false);
+    const trimmed = draft.trim();
+    if (!trimmed || trimmed === '-' || trimmed === '.' || trimmed === '-.') {
+      if (allowEmpty) {
+        setDraft('');
+        if (currentVal !== undefined) emitChange(undefined);
+      } else {
+        setDraft(formatOreNumericDraft(currentVal ?? 0, precision));
+      }
+      return;
+    }
+
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      setDraft(formatOreNumericDraft(currentVal, precision));
+      return;
+    }
+
+    const normalized = clampAndRoundOreNumber(parsed, {
+      min: effectiveMin,
+      max: effectiveMax,
+      precision,
+    });
+    setDraft(formatOreNumericDraft(normalized, precision));
+    if (currentVal !== normalized) {
+      emitChange(normalized);
+    }
   };
 
   const spinW = size === 'sm' ? 24 : size === 'lg' ? 32 : 28;
+  const resolvedSuffix = suffix ?? (unit ? <span className="ore-num-input__unit">{unit}</span> : null);
+  const numericForSpin = currentVal ?? 0;
+  const hasValue = typeof currentVal === 'number' && Number.isFinite(currentVal);
 
   return (
-    <div className="ore-field">
+    <div className={`ore-field${className ? ` ${className}` : ''}`}>
       {label && (
-        <label htmlFor={id} className="ore-field__label">
+        <label htmlFor={inputId} className="ore-field__label">
           {label}
         </label>
       )}
-      <div style={{ display: 'flex', alignItems: 'stretch' }}>
+      <div style={{ display: 'flex', alignItems: 'stretch', width: '100%' }}>
         <div
-          className={`ore-input-shell${size !== 'md' ? ` ore-input-shell--${size}` : ''}`}
+          className={[
+            'ore-input-shell',
+            size !== 'md' ? `ore-input-shell--${size}` : '',
+            'ore-num-input',
+            highlighted ? 'ore-num-input--highlighted' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           style={{ flex: 1 }}
+          data-error={invalid ? 'true' : undefined}
         >
+          {prefix && <span className="ore-num-input__affix">{prefix}</span>}
           <input
-            id={id}
-            type="number"
-            value={val}
-            min={min}
-            max={max}
-            step={step}
+            ref={ref}
+            id={inputId}
+            type="text"
+            inputMode="decimal"
+            value={draft}
             disabled={disabled}
-            className="ore-input-native"
-            onChange={(e) => commit(Number(e.target.value))}
+            placeholder={placeholder}
+            aria-label={ariaLabel}
+            className={`ore-input-native ore-num-input__native ore-num-input__native--${align}`}
+            onFocus={(event) => {
+              setFocused(true);
+              if (selectOnFocus) event.currentTarget.select();
+            }}
+            onBlur={handleBlur}
+            onChange={handleTextChange}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.currentTarget.blur();
+              } else if (controls && event.key === 'ArrowUp') {
+                event.preventDefault();
+                commitNumber(numericForSpin + step);
+              } else if (controls && event.key === 'ArrowDown') {
+                event.preventDefault();
+                commitNumber(numericForSpin - step);
+              }
+            }}
           />
-          {unit && (
-            <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--ore-muted)', whiteSpace: 'nowrap' }}>
-              {unit}
-            </span>
+          {clearable && allowEmpty && hasValue && !disabled && (
+            <button
+              type="button"
+              className="ore-num-input__clear"
+              aria-label="Clear value"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setDraft('');
+                emitChange(undefined);
+              }}
+            >
+              <OreIcon name="close" size={10} />
+            </button>
           )}
+          {resolvedSuffix && <span className="ore-num-input__affix">{resolvedSuffix}</span>}
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', marginLeft: -2 }}>
-          <button
-            type="button"
-            disabled={disabled || val >= max}
-            aria-label="Increment"
-            onClick={() => {
-              sound.play('click');
-              commit(val + step);
-            }}
-            style={{
-              flex: 1,
-              width: spinW,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'var(--ore-b-neutral-face)',
-              color: 'var(--ore-b-neutral-text)',
-              border: '2px solid var(--ore-ctrl-border)',
-              boxShadow: 'inset 0 0 0 1px var(--ore-b-neutral-rim)',
-              cursor: disabled ? 'not-allowed' : 'pointer',
-              padding: 0,
-            }}
-          >
-            <OreIcon name="chevron-up" size={10} />
-          </button>
-          <button
-            type="button"
-            disabled={disabled || val <= min}
-            aria-label="Decrement"
-            onClick={() => {
-              sound.play('click');
-              commit(val - step);
-            }}
-            style={{
-              flex: 1,
-              width: spinW,
-              marginTop: -2,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'var(--ore-b-neutral-face)',
-              color: 'var(--ore-b-neutral-text)',
-              border: '2px solid var(--ore-ctrl-border)',
-              boxShadow: 'inset 0 0 0 1px var(--ore-b-neutral-rim)',
-              cursor: disabled ? 'not-allowed' : 'pointer',
-              padding: 0,
-            }}
-          >
-            <OreIcon name="chevron-down" size={10} />
-          </button>
-        </div>
+        {controls && (
+          <div style={{ display: 'flex', flexDirection: 'column', marginLeft: -2 }}>
+            <button
+              type="button"
+              disabled={disabled || (effectiveMax !== undefined && numericForSpin >= effectiveMax)}
+              aria-label="Increment"
+              onClick={() => {
+                sound.play('click');
+                commitNumber(numericForSpin + step);
+              }}
+              style={{
+                flex: 1,
+                width: spinW,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'var(--ore-b-neutral-face)',
+                color: 'var(--ore-b-neutral-text)',
+                border: '2px solid var(--ore-ctrl-border)',
+                boxShadow: 'inset 0 0 0 1px var(--ore-b-neutral-rim)',
+                cursor: disabled ? 'not-allowed' : 'pointer',
+                padding: 0,
+              }}
+            >
+              <OreIcon name="chevron-up" size={10} />
+            </button>
+            <button
+              type="button"
+              disabled={disabled || (effectiveMin !== undefined && numericForSpin <= effectiveMin)}
+              aria-label="Decrement"
+              onClick={() => {
+                sound.play('click');
+                commitNumber(numericForSpin - step);
+              }}
+              style={{
+                flex: 1,
+                width: spinW,
+                marginTop: -2,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'var(--ore-b-neutral-face)',
+                color: 'var(--ore-b-neutral-text)',
+                border: '2px solid var(--ore-ctrl-border)',
+                boxShadow: 'inset 0 0 0 1px var(--ore-b-neutral-rim)',
+                cursor: disabled ? 'not-allowed' : 'pointer',
+                padding: 0,
+              }}
+            >
+              <OreIcon name="chevron-down" size={10} />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
+});
+
+export interface OreNumberInputComponent {
+  (props: OreNumberInputStrictProps & React.RefAttributes<HTMLInputElement>): React.ReactElement | null;
+  (props: OreNumberInputNullableProps & React.RefAttributes<HTMLInputElement>): React.ReactElement | null;
+  displayName?: string;
 }
+
+export const OreNumberInput = OreNumberInputInner as unknown as OreNumberInputComponent;
 
 /* ==========================================================================
    3. OreTagInput (Multi-Tag / Chip Input with Presets)

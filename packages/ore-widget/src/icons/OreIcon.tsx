@@ -280,6 +280,10 @@ export type OreGlyphIconName =
   | 'play'
   | 'gear'
   | 'search'
+  | 'menu'
+  | 'sort'
+  | 'sort-asc'
+  | 'sort-desc'
   | 'plus'
   | 'minus'
   | 'check'
@@ -512,6 +516,47 @@ function renderUiGlyph(name: OreIconName): React.ReactNode {
           <rect x="4" y="10" width="6" height="2" fill="currentColor" />
           <rect x="10" y="10" width="2" height="2" fill="currentColor" />
           <rect x="12" y="12" width="2" height="2" fill="currentColor" />
+        </>
+      );
+    case 'menu':
+      return (
+        <>
+          <rect x="2" y="3" width="12" height="2" fill="currentColor" />
+          <rect x="2" y="7" width="12" height="2" fill="currentColor" />
+          <rect x="2" y="11" width="12" height="2" fill="currentColor" />
+        </>
+      );
+    case 'sort':
+      return (
+        <>
+          <rect x="4" y="3" width="2" height="8" fill="currentColor" />
+          <rect x="2" y="5" width="2" height="2" fill="currentColor" />
+          <rect x="6" y="5" width="2" height="2" fill="currentColor" />
+          <rect x="10" y="5" width="2" height="8" fill="currentColor" />
+          <rect x="8" y="9" width="2" height="2" fill="currentColor" />
+          <rect x="12" y="9" width="2" height="2" fill="currentColor" />
+        </>
+      );
+    case 'sort-asc':
+      return (
+        <>
+          <rect x="4" y="3" width="2" height="10" fill="currentColor" />
+          <rect x="2" y="5" width="2" height="2" fill="currentColor" />
+          <rect x="6" y="5" width="2" height="2" fill="currentColor" />
+          <rect x="9" y="11" width="5" height="2" fill="currentColor" />
+          <rect x="9" y="7" width="4" height="2" fill="currentColor" />
+          <rect x="9" y="3" width="2" height="2" fill="currentColor" />
+        </>
+      );
+    case 'sort-desc':
+      return (
+        <>
+          <rect x="4" y="3" width="2" height="10" fill="currentColor" />
+          <rect x="2" y="9" width="2" height="2" fill="currentColor" />
+          <rect x="6" y="9" width="2" height="2" fill="currentColor" />
+          <rect x="9" y="3" width="5" height="2" fill="currentColor" />
+          <rect x="9" y="7" width="4" height="2" fill="currentColor" />
+          <rect x="9" y="11" width="2" height="2" fill="currentColor" />
         </>
       );
     case 'plus':

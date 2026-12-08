@@ -8,6 +8,7 @@ import {
   OreHeaderBar,
   OreIcon,
   OreIconButton,
+  OreKbd,
   OreModal,
   OreSegmentedControl,
   OreSoundProvider,
@@ -108,7 +109,10 @@ function ShowcaseContent() {
                 iconLeft={<OreIcon name="ui-search" size={14} />}
                 onClick={() => setPaletteOpen(true)}
               >
-                ⌘K
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span>{bi('检索', 'Search')}</span>
+                  <OreKbd size="xs">Ctrl+K</OreKbd>
+                </span>
               </OreButton>
               <OreButton
                 size="sm"
@@ -289,6 +293,7 @@ function ShowcaseContent() {
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         placeholder={bi('搜索页面或操作...', 'Search pages or actions...')}
+        emptyText={bi('未找到匹配命令', 'No matching commands found.')}
         items={[
           {
             id: 'nav-data',

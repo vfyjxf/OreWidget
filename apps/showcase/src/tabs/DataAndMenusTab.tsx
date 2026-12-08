@@ -13,7 +13,10 @@ import {
   OreFilterChips,
   OreGrid,
   OreIcon,
+  OreItemTile,
+  OreKbd,
   OreKeyValueList,
+  OreMetricValue,
   OrePagination,
   OrePopover,
   OreSkeleton,
@@ -24,11 +27,12 @@ import {
   OreSwitch,
   OreTable,
   OreTimeline,
+  OreTopologyCanvas,
   OreTreeView,
   OreWindow,
   useOreToast,
 } from '@ore-widget/react';
-import type { OreTableColumn, OreTreeNode } from '@ore-widget/react';
+import type { OreItemTileTier, OreTableColumn, OreTreeNode } from '@ore-widget/react';
 import { ORE_ITEM_SPRITE_ASSETS, OreItemSprite } from '../components/OreItemSprite';
 import { SidebarShowcase } from '../components/SidebarShowcase';
 import { useI18n } from '../i18n';
@@ -86,6 +90,58 @@ const MANIFEST_SNIPPET = `{
     "min_engine_version": [1, 21, 0]
   }
 }`;
+
+interface DemoCraftNode {
+  id: string;
+  zh: string;
+  en: string;
+  sprite: keyof typeof ORE_ITEM_SPRITE_ASSETS;
+  tier: OreItemTileTier;
+  qty: number;
+  cost: number;
+  stationZh?: string;
+  stationEn?: string;
+  children: DemoCraftNode[];
+}
+
+const DEMO_TOPOLOGY: DemoCraftNode = {
+  id: 'netherite-pickaxe',
+  zh: '下界合金镐',
+  en: 'Netherite Pickaxe',
+  sprite: 'netherite-pickaxe',
+  tier: 'legendary',
+  qty: 1,
+  cost: 1280,
+  stationZh: '锻造台',
+  stationEn: 'Smithing',
+  children: [
+    {
+      id: 'diamond-pick',
+      zh: '钻石核心',
+      en: 'Diamond Core',
+      sprite: 'diamond',
+      tier: 'rare',
+      qty: 3,
+      cost: 540,
+      stationZh: '工作台',
+      stationEn: 'Crafting',
+      children: [
+        { id: 'iron-frame', zh: '铁锭框架', en: 'Iron Frame', sprite: 'iron-ingot', tier: 'common', qty: 4, cost: 120, children: [] },
+        { id: 'emerald-lens', zh: '绿宝石棱镜', en: 'Emerald Lens', sprite: 'emerald', tier: 'uncommon', qty: 2, cost: 280, children: [] },
+      ],
+    },
+    {
+      id: 'redstone-flux',
+      zh: '红石充能核',
+      en: 'Redstone Flux',
+      sprite: 'redstone',
+      tier: 'epic',
+      qty: 2,
+      cost: 360,
+      children: [],
+    },
+  ],
+};
 
 export interface DataAndMenusTabProps {
   onOpenPalette: () => void;
@@ -360,8 +416,106 @@ export function DataAndMenusTab({ onOpenPalette }: DataAndMenusTabProps) {
                 </div>
               </OreStack>
             </OreWindow>
+
+            <OreWindow
+              title={bi('物品槽、指标数值与快捷键', 'Item Tile, Metric & Kbd')}
+              variant="elevated"
+            >
+              <OreStack gap={12}>
+                <OreStack direction="row" gap={10} align="center" wrap>
+                  <OreItemTile src={ORE_ITEM_SPRITE_ASSETS['iron-ingot']} alt="Iron" tier="common" nativeSize={16} />
+                  <OreItemTile src={ORE_ITEM_SPRITE_ASSETS['emerald']} alt="Emerald" tier="uncommon" nativeSize={16} />
+                  <OreItemTile src={ORE_ITEM_SPRITE_ASSETS['diamond']} alt="Diamond" tier="rare" nativeSize={16} />
+                  <OreItemTile src={ORE_ITEM_SPRITE_ASSETS['ender-pearl']} alt="Pearl" tier="epic" nativeSize={16} />
+                  <OreItemTile src={ORE_ITEM_SPRITE_ASSETS['netherite-pickaxe']} alt="Netherite" tier="legendary" nativeSize={16} />
+                  <OreItemTile fallbackLabel="Ore" seed="ore-demo" />
+                  <OreItemTile src={ORE_ITEM_SPRITE_ASSETS['redstone']} alt="Redstone" frameless nativeSize={16} />
+                </OreStack>
+                <OreDivider />
+                <OreStack direction="row" gap={16} align="center" wrap>
+                  <OreMetricValue value={24019} size="md" tone="gold" icon={<OreIcon name="minecoin" size={16} />} />
+                  <OreMetricValue value={128.5} size="sm" tone="profit" prefix="+" icon={<OreIcon name="minecoin" size={16} />} />
+                  <OreMetricValue value={-45} size="sm" tone="loss" icon={<OreIcon name="minecoin" size={16} />} />
+                  <OreMetricValue value={null} size="sm" />
+                  <OreKbd keys={['Ctrl', 'K']} size="sm" />
+                </OreStack>
+              </OreStack>
+            </OreWindow>
           </OreStack>
         </OreGrid>
+
+        <OreWindow
+          title={bi('拓扑画布 (OreTopologyCanvas)', 'Topology Canvas (OreTopologyCanvas)')}
+          icon={<OreIcon name="ui-map" size={18} />}
+          variant="elevated"
+        >
+          <OreTopologyCanvas
+            root={DEMO_TOPOLOGY}
+            getId={(n) => n.id}
+            getChildren={(n) => n.children}
+            height={460}
+            layoutOptions={{ nodeWidth: 224, nodeHeight: 96, horizontalGap: 24, verticalGap: 74 }}
+            labels={{
+              nodesBadge: (count) => bi(`${count} 节点`, `${count} nodes`),
+              hint: bi('拖拽平移 · Ctrl+滚轮缩放 · 点击节点查看详情', 'Drag to pan · Ctrl+Wheel to zoom · Click node to inspect'),
+              fitWidth: bi('适宽', 'Fit'),
+              centerRoot: bi('居根', 'Center'),
+            }}
+            renderNode={(entry) => (
+              <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <OreItemTile
+                    src={ORE_ITEM_SPRITE_ASSETS[entry.node.sprite]}
+                    alt={entry.node.en}
+                    size="xs"
+                    tier={entry.node.tier}
+                    nativeSize={16}
+                  />
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {bi(entry.node.zh, entry.node.en)}
+                    </div>
+                    <div style={{ fontSize: 11, color: 'var(--ore-muted)' }}>×{entry.node.qty}</div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: 11, color: 'var(--ore-muted)' }}>{bi('成本', 'Cost')}</span>
+                  <OreMetricValue value={entry.node.cost} size="xs" tone="gold" icon={<OreIcon name="minecoin" size={14} />} />
+                </div>
+              </div>
+            )}
+            renderJunction={(entry, { toggleCollapse }) => (
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                {entry.node.stationZh && (
+                  <OreBadge tone="neutral">{bi(entry.node.stationZh, entry.node.stationEn ?? '')}</OreBadge>
+                )}
+                <button
+                  type="button"
+                  className={`ore-topology__toggle${entry.collapsed ? ' ore-topology__toggle--collapsed' : ''}`}
+                  onClick={toggleCollapse}
+                >
+                  {entry.collapsed ? `+${entry.descendantCount}` : '−'}
+                </button>
+              </div>
+            )}
+            renderInspector={(node, { close }) => (
+              <OreWindow
+                title={bi(node.zh, node.en)}
+                variant="window"
+                bodyPadding="sm"
+                onClose={close}
+              >
+                <OreKeyValueList
+                  items={[
+                    { label: bi('数量', 'Quantity'), value: `×${node.qty}` },
+                    { label: bi('预估成本', 'Cost'), value: `${node.cost}` },
+                    { label: bi('子节点数', 'Children'), value: `${node.children.length}` },
+                  ]}
+                />
+              </OreWindow>
+            )}
+          />
+        </OreWindow>
       </OreStack>
 
       <OreDrawer

@@ -109,6 +109,8 @@ export {
   OreNumberInput,
   OreRating,
   OreTagInput,
+  clampAndRoundOreNumber,
+  formatOreNumericDraft,
 } from './components/Form/OreAdvancedForms';
 export type {
   OreColorPickerProps,
@@ -119,7 +121,11 @@ export type {
   OreKeybindInputProps,
   OreMultiSelectOption,
   OreMultiSelectProps,
+  OreNumberInputBaseProps,
+  OreNumberInputComponent,
+  OreNumberInputNullableProps,
   OreNumberInputProps,
+  OreNumberInputStrictProps,
   OreRatingProps,
   OreTagInputProps,
 } from './components/Form/OreAdvancedForms';
@@ -183,6 +189,9 @@ export type {
   OreStepperProps,
 } from './components/Navigation/OreNavigationExtra';
 
+export { OreAppShell } from './components/Navigation/OreAppShell';
+export type { OreAppShellProps } from './components/Navigation/OreAppShell';
+
 export {
   OreAvatar,
   OreAvatarGroup,
@@ -212,16 +221,41 @@ export type {
   OreTreeViewProps,
 } from './components/Data/OreDataDisplay';
 
-export { OreBadge, OreBanner, OreSpinner, OreWindow } from './components/Feedback/OreFeedback';
+export { OreMetricValue } from './components/Data/OreMetricValue';
+export type { OreMetricTone, OreMetricValueProps } from './components/Data/OreMetricValue';
+
+export { OreTopologyCanvas } from './components/Data/OreTopologyCanvas';
+export type { OreTopologyCanvasLabels, OreTopologyCanvasProps } from './components/Data/OreTopologyCanvas';
+export {
+  DEFAULT_TOPOLOGY_H_GAP,
+  DEFAULT_TOPOLOGY_NODE_HEIGHT,
+  DEFAULT_TOPOLOGY_NODE_WIDTH,
+  DEFAULT_TOPOLOGY_PADDING,
+  DEFAULT_TOPOLOGY_V_GAP,
+  layoutTopologyTree,
+} from './components/Data/topologyLayout';
+export type {
+  OreTopologyLayout,
+  OreTopologyLayoutEdge,
+  OreTopologyLayoutJunction,
+  OreTopologyLayoutNode,
+  OreTopologyLayoutOptions,
+  OreTopologyNodeBase,
+} from './components/Data/topologyLayout';
+
+export { OreBadge, OreBanner, OreKbd, OreSpinner, OreWindow } from './components/Feedback/OreFeedback';
 export type {
   OreBadgeProps,
   OreBadgeTone,
   OreBannerProps,
   OreBannerTone,
+  OreKbdProps,
   OreWindowProps,
 } from './components/Feedback/OreFeedback';
 
 // L3: Game Modules & Overlays
+export { OreItemTile } from './components/Game/OreItemTile';
+export type { OreItemTileProps, OreItemTileTier } from './components/Game/OreItemTile';
 export { OreItemTooltipCard, OreTooltip, RARITY_COLOR } from './components/Game/OreTooltip';
 export type {
   OreItemRarity,

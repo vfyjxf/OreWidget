@@ -338,8 +338,10 @@ export interface OreCommandPaletteItem {
   id: string;
   label: string;
   group?: string;
-  description?: string;
+  description?: React.ReactNode;
+  searchText?: string;
   icon?: React.ReactNode;
+  right?: React.ReactNode;
   shortcut?: string;
   onSelect: () => void;
 }
@@ -349,6 +351,21 @@ export interface OreCommandPaletteProps {
   onClose: () => void;
   items: OreCommandPaletteItem[];
   placeholder?: string;
+  emptyText?: string;
+  maxResults?: number;
+  ariaLabel?: string;
+  /** Custom matcher (e.g. pinyin or fuzzy search). Falls back to case-insensitive substring match. */
+  filterItem?: (query: string, item: OreCommandPaletteItem) => boolean;
+}
+
+function defaultFilterPaletteItem(query: string, item: OreCommandPaletteItem): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  if (item.label.toLowerCase().includes(q)) return true;
+  if (item.group?.toLowerCase().includes(q)) return true;
+  if (item.searchText?.toLowerCase().includes(q)) return true;
+  if (typeof item.description === 'string' && item.description.toLowerCase().includes(q)) return true;
+  return false;
 }
 
 export function OreCommandPalette({
@@ -356,33 +373,54 @@ export function OreCommandPalette({
   onClose,
   items,
   placeholder = 'Search worlds, commands, or actions...',
+  emptyText = 'No matching commands found.',
+  maxResults,
+  ariaLabel = 'Command Palette',
+  filterItem,
 }: OreCommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const sound = useOreSound();
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (i) =>
-        i.label.toLowerCase().includes(q) ||
-        (i.group?.toLowerCase().includes(q) ?? false) ||
-        (i.description?.toLowerCase().includes(q) ?? false)
-    );
-  }, [items, query]);
+    const trimmed = query.trim();
+    const matched = !trimmed
+      ? items
+      : items.filter((item) => (filterItem ? filterItem(trimmed, item) : defaultFilterPaletteItem(trimmed, item)));
+    return maxResults !== undefined && maxResults > 0 ? matched.slice(0, maxResults) : matched;
+  }, [items, query, filterItem, maxResults]);
 
   useEffect(() => {
     if (!open) return;
     setQuery('');
     setActiveIdx(0);
-    window.setTimeout(() => inputRef.current?.focus(), 0);
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 0);
+    const onGlobalKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener('keydown', onGlobalKey, true);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', onGlobalKey, true);
+    };
   }, [open]);
 
   useEffect(() => {
     setActiveIdx(0);
   }, [query]);
+
+  useEffect(() => {
+    if (!open) return;
+    const active = listRef.current?.querySelector<HTMLElement>('[data-active="true"]');
+    active?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, activeIdx]);
 
   if (!open) return null;
 
@@ -397,7 +435,7 @@ export function OreCommandPalette({
       className="ore-root ore-palette-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Command Palette"
+      aria-label={ariaLabel}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -413,10 +451,11 @@ export function OreCommandPalette({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
+                e.stopPropagation();
                 onClose();
               } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                setActiveIdx((i) => Math.min(filtered.length - 1, i + 1));
+                setActiveIdx((i) => Math.min(Math.max(0, filtered.length - 1), i + 1));
               } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
                 setActiveIdx((i) => Math.max(0, i - 1));
@@ -429,10 +468,10 @@ export function OreCommandPalette({
           <OreBadge tone="neutral">ESC</OreBadge>
         </div>
 
-        <div className="ore-palette__list" role="listbox">
+        <div ref={listRef} className="ore-palette__list" role="listbox">
           {filtered.length === 0 ? (
             <div style={{ padding: 20, textAlign: 'center', fontSize: 12.5, color: 'var(--ore-muted)' }}>
-              No matching commands found.
+              {emptyText}
             </div>
           ) : (
             filtered.map((item, idx) => (
@@ -461,6 +500,7 @@ export function OreCommandPalette({
                     </span>
                   )}
                 </span>
+                {item.right}
                 {item.group && <OreBadge tone="neutral">{item.group}</OreBadge>}
                 {item.shortcut && <span className="ore-menu__kbd">{item.shortcut}</span>}
               </button>
