@@ -4,8 +4,7 @@
    H1 Lift · H2 Stepped Contour · H3 Thumb Focus · H4 Semantic Inner Rim
    ========================================================================== */
 
-:root,
-.ore-root {
+:root {
   --ore-font-ui: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
   --ore-font-pixel: 'Pixelify Sans', 'Silkscreen', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --ore-font-mono: 'Silkscreen', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -31,6 +30,20 @@
   --ore-tier-machine: #41bd7a;
 }
 
+[data-ore-mode='dark'] {
+  --ore-tab-indicator: #ffffff;
+  --ore-drop-shadow: rgba(0, 0, 0, 0.36);
+  --ore-drop-shadow-lg: rgba(0, 0, 0, 0.44);
+  --ore-kbd-shadow: rgba(0, 0, 0, 0.25);
+  --ore-gold-ink: #ffd54f;
+  --ore-tier-common: #52c952;
+  --ore-tier-uncommon: #5aa3ff;
+  --ore-tier-rare: #b577ff;
+  --ore-tier-epic: #ffa833;
+  --ore-tier-legendary: #f25c5c;
+  --ore-tier-machine: #41bd7a;
+}
+
 [data-ore-mode='light'] {
   --ore-tab-indicator: #495160;
   --ore-drop-shadow: rgba(42, 49, 62, 0.16);
@@ -43,6 +56,10 @@
   --ore-tier-epic: #b35900;
   --ore-tier-legendary: #b82323;
   --ore-tier-machine: #166e43;
+}
+
+[data-ore-font='ui'] {
+  --ore-font-active: var(--ore-font-ui);
 }
 
 [data-ore-font='pixel'] {
