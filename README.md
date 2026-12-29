@@ -2,6 +2,10 @@
 
 A **Minecraft Bedrock OreUI** React + TypeScript component library built on a fine-grained, composable **L1 Base Primitive** layer — easy for both developers and AI agents to compose into game-authentic interfaces.
 
+## Vue 3
+
+See [@ore-widget/vue](packages/vue/README.md) for the native Vue components, supported exports, and examples. Both packages share the theme tokens, icon definitions, background patterns, and CSS. The API below describes the React package.
+
 ## Highlights
 
 - **Authentic OreUI Craft**: Unified `2px` dark outer borders, full 4-sided `2px` bright inner rims, `4+2px` extruded bottom lips, pixel-notched tooltips, official 9-slice advancement toasts, and 3-band center-luminous XP / Boss HUD bars.
@@ -65,6 +69,7 @@ export function App() {
 ```text
 OreWidget/
 ├── packages/ore-widget/   # @ore-widget/react library (components, themes, CSS, bundled Mojang PNGs)
+├── packages/vue/          # @ore-widget/vue library (native Vue 3 components)
 └── apps/showcase/         # 7-tab interactive Showcase & Playground
 ```
 
@@ -75,5 +80,5 @@ pnpm install       # Install workspace dependencies
 pnpm dev           # Start interactive Showcase (http://127.0.0.1:5173)
 pnpm test          # Run Vitest unit tests
 pnpm typecheck     # Run strict TypeScript checks across all packages
-pnpm build         # Build library (ESM + CJS + d.ts + styles.css) & showcase
+pnpm build         # Build both libraries (ESM + CJS + d.ts + styles.css) & showcase
 ```

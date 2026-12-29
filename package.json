@@ -15,11 +15,11 @@
   },
   "scripts": {
     "dev": "pnpm --filter @ore-widget/showcase dev",
-    "build:lib": "pnpm --filter @ore-widget/react build",
+    "build:lib": "pnpm --filter @ore-widget/react --filter @ore-widget/vue build",
     "build:showcase": "pnpm --filter @ore-widget/showcase build",
     "build": "pnpm build:lib && pnpm build:showcase",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @ore-widget/react test"
+    "test": "pnpm --filter @ore-widget/react --filter @ore-widget/vue test"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

@@ -1,5 +1,3 @@
-import React from 'react';
-
 /**
  * Restrained Mojang Bedrock OreUI Palette (muted, earthy, matte — directly sampled
  * from official chest.png, envelope.png, wrench.png, and command-block.png).
@@ -113,7 +111,7 @@ interface PixelRect {
 
 const COMPILED_CACHE = new Map<OreBespokePixelIconName, PixelRect[]>();
 
-function compileGrid(name: OreBespokePixelIconName): PixelRect[] {
+export function compileGrid(name: OreBespokePixelIconName): PixelRect[] {
   const cached = COMPILED_CACHE.get(name);
   if (cached) return cached;
 
@@ -141,15 +139,4 @@ function compileGrid(name: OreBespokePixelIconName): PixelRect[] {
 
   COMPILED_CACHE.set(name, rects);
   return rects;
-}
-
-export function renderBespokePixelIcon(name: OreBespokePixelIconName): React.ReactNode {
-  const rects = compileGrid(name);
-  return (
-    <>
-      {rects.map((r, idx) => (
-        <rect key={idx} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />
-      ))}
-    </>
-  );
 }
